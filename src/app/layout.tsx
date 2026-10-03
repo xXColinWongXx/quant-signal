@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Navigation } from "@/components/navigation";
+import { StockSearch } from "@/components/stock-search";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -39,10 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </Link>
                 <p className="mt-2 text-sm text-slate-500">Quantitative Market Activity Monitor</p>
               </div>
-              <div className="w-full md:w-72">
-                <label htmlFor="stock-search" className="mb-2 block text-xs font-medium text-slate-500">Stock search · Coming soon</label>
-                <input id="stock-search" type="search" disabled placeholder="Search symbol or company" className="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-500 placeholder:text-slate-500" />
-              </div>
+              <StockSearch />
             </div>
             <Navigation />
           </div>
