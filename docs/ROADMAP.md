@@ -1,0 +1,281 @@
+# QuantSignal Roadmap
+
+## Purpose
+
+This is the implementation-order source of truth.
+
+It should change throughout the project as work is completed, priorities change, or technical discoveries require adjustment.
+
+The goal is to maximize:
+
+> **useful product value / implementation complexity**
+
+## Current Status
+
+### Setup
+
+- [x] Choose project direction
+- [x] Create source-of-truth planning document
+- [x] Create Next.js project
+- [x] Initialize local Git repository
+- [ ] Add compact Codex documentation
+- [ ] Create/push GitHub repository
+- [ ] Confirm local dev server and basic checks
+- [ ] Begin tutorial-derived application shell
+
+Update this section as the actual repository progresses.
+
+# Phase 1 — Application Foundation
+
+## Goal
+
+Get the generic full-stack shell working quickly.
+
+## Scope
+
+- [ ] Next.js application shell
+- [ ] global styling
+- [ ] typography
+- [ ] reusable layout
+- [ ] navigation
+- [ ] QuantSignal branding
+- [ ] stock search UI
+- [ ] stock detail route
+- [ ] historical price chart
+- [ ] basic market-data integration
+
+Use the tutorial for infrastructure concepts, but do not copy its branding, hierarchy, or exact product layout.
+
+### Target Divergence
+`1–2 / 5`
+
+# Phase 2 — Persistence and User Features
+
+- [ ] PostgreSQL setup
+- [ ] Drizzle ORM
+- [ ] initial schema/migrations
+- [ ] authentication
+- [ ] basic watchlists
+- [ ] watchlist item CRUD
+
+# Phase 3 — Quantitative Foundation
+
+- [ ] 1D return
+- [ ] 5D return
+- [ ] 20D return
+- [ ] SMA20
+- [ ] SMA50
+- [ ] relative volume
+- [ ] 20D realized volatility
+- [ ] unit tests
+- [ ] expose metrics on stock detail page
+
+### Target Divergence
+`~3.5 / 5`
+
+# Phase 4 — Smart Watchlist
+
+- [ ] metric columns
+- [ ] sorting
+- [ ] anomaly/activity badges
+- [ ] direct links to analysis
+
+Optional only if inexpensive:
+
+- [ ] multiple watchlists
+- [ ] notes
+
+### Target Divergence
+`~4 / 5`
+
+# Phase 5 — Historical Baselines and Anomaly Engine
+
+- [ ] return z-score
+- [ ] volume z-score
+- [ ] historical percentile helpers
+- [ ] explicit lookback definitions
+- [ ] insufficient-history behavior
+- [ ] deterministic tests
+- [ ] transparent anomaly rules
+
+Example:
+
+```text
+abs(return_zscore) >= 2
+volume_zscore >= 2
+relative_volume >= 2
+```
+
+### Target Divergence
+`5 / 5`
+
+# Phase 6 — Unusual Activity Dashboard
+
+- [ ] unusual-activity query
+- [ ] ranked/sorted activity feed
+- [ ] explanation of why each security was flagged
+- [ ] links to stock analysis
+- [ ] empty/loading/error states
+
+# Phase 7 — Screener
+
+Initial filters:
+
+- [ ] 1D return
+- [ ] 20D return
+- [ ] relative volume
+- [ ] return z-score
+- [ ] volume z-score
+- [ ] realized volatility
+- [ ] price above SMA20
+- [ ] price above SMA50
+
+UX:
+
+- [ ] sortable results
+- [ ] links to stock pages
+- [ ] URL-backed filter state
+- [ ] reset behavior
+- [ ] useful empty state
+
+### Target Divergence
+`5 / 5`
+
+# Phase 8 — First Production Deployment / Polish
+
+- [ ] production database works
+- [ ] migrations reproducible
+- [ ] auth works in production
+- [ ] environment variables configured
+- [ ] market API failures handled
+- [ ] loading states
+- [ ] error states
+- [ ] empty states
+- [ ] responsive layout
+- [ ] lint passes
+- [ ] typecheck passes
+- [ ] tests pass
+- [ ] production build passes
+- [ ] application publicly deployed
+
+# Phase 9 — Historical Signal Explorer
+
+- [ ] historical event queries
+- [ ] similar-condition results
+- [ ] event count/sample size
+- [ ] historical distributions
+- [ ] forward 1D outcome
+- [ ] forward 5D outcome
+- [ ] percentage positive
+- [ ] leakage-safe calculations
+
+This completes a strong V1/V1.5.
+
+# V1 Completion Definition
+
+V1 is complete when users can:
+
+- [ ] sign in,
+- [ ] search securities,
+- [ ] inspect price history,
+- [ ] inspect core quantitative metrics,
+- [ ] understand why activity is unusual,
+- [ ] maintain a smart watchlist,
+- [ ] discover unusual activity,
+- [ ] run quantitative screens,
+- [ ] inspect similar historical events,
+- [ ] use a stable deployed version.
+
+At this point, stop expanding V1 and ship.
+
+# Quick Bolt-On Backlog
+
+- [ ] table sorting improvements
+- [ ] metric tooltips
+- [ ] watchlist notes
+- [ ] multiple watchlists
+- [ ] favorite/star symbol
+- [ ] 1D / 5D / 20D / 3M toggles
+- [ ] SMA state labels
+- [ ] anomaly badges
+- [ ] recent searches
+- [ ] CSV export
+- [ ] dark mode
+- [ ] responsive table improvements
+- [ ] "Why was this flagged?" expandable panel
+
+# V2
+
+## Quantitative Alerts
+
+Examples:
+
+```text
+Relative Volume > 2
+AND
+Daily Return > 4%
+```
+
+```text
+Return Z-Score > 2.5
+```
+
+```text
+Price crosses above SMA50
+```
+
+## Saved Screens
+
+- [ ] save current screener filters
+- [ ] load saved configurations
+
+## Correlation / Comparison Explorer
+
+- [ ] compare multiple securities
+- [ ] returns
+- [ ] volatility
+- [ ] drawdowns
+- [ ] correlations
+
+# V3 Candidate
+
+Preferred candidate:
+
+## Backtesting / Historical Strategy Research
+
+Only after the data and metric engine are mature.
+
+Must account for:
+
+- look-ahead bias,
+- survivorship bias,
+- transaction costs,
+- entry/exit timing,
+- position sizing,
+- corporate actions,
+- missing data.
+
+# Explicitly Deferred
+
+- true tick-level streaming,
+- brokerage integrations,
+- trade execution,
+- social network features,
+- crypto expansion,
+- full options-flow analytics,
+- machine-learning price prediction,
+- AI buy/sell recommendations,
+- institutional order-book analysis,
+- complex tax accounting.
+
+# Roadmap Maintenance
+
+Update this file when:
+
+- a phase is completed,
+- priorities materially change,
+- a feature moves between V1/V2/V3,
+- implementation reveals a major dependency,
+- scope is intentionally reduced or expanded.
+
+Do not update it for every tiny code change.
