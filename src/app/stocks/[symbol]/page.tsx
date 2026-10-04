@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PagePlaceholder } from "@/components/page-placeholder";
+import { PriceChart } from "@/components/price-chart";
+import { getStockPrices } from "@/lib/market-data/service";
+import { dailyChange } from "@/lib/market-data/prices";
 import { findStock } from "@/lib/stocks/catalog";
 
 type Props = { params: Promise<{ symbol: string }> };
@@ -14,12 +16,35 @@ export default async function StockPage({ params }: Props) {
   const stock = findStock((await params).symbol);
   if (!stock) notFound();
 
+  const data = await getStockPrices(stock.symbol);
+  const change = dailyChange(data.quote);
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: data.currency });
+  const signed = (value: number) => `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(2)}`;
+
   return (
-    <PagePlaceholder
-      title={stock.symbol}
-      description={stock.name}
-      heading="Stock details are coming soon"
-      message="This security is part of our sample search catalog. Live prices, historical charts, and market data are not connected yet."
-    />
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">{stock.symbol}</h1>
+        <p className="mt-2 text-slate-600">{stock.name}</p>
+      </div>
+      <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        Demo data · Prices and history are synthetic examples, not actual market data. Live prices are not connected.
+      </p>
+      <section aria-label="Price quote" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 className="text-sm font-medium text-slate-500">Latest sample price · {data.currency}</h2>
+        {data.quote ? (
+          <>
+            <p className="mt-3 text-4xl font-semibold tracking-tight tabular-nums">{money.format(data.quote.price)}</p>
+            {change ? (
+              <p className={`mt-3 font-medium tabular-nums ${change.amount < 0 ? "text-red-700" : change.amount > 0 ? "text-teal-700" : "text-slate-600"}`}>
+                {signed(change.amount)} USD ({signed(change.percent)}%) <span className="font-normal text-slate-500">vs. previous sample close</span>
+              </p>
+            ) : <p className="mt-3 text-sm text-slate-500">Daily change unavailable.</p>}
+            <p className="mt-3 text-sm text-slate-500">Sample date: {data.quote.asOf}</p>
+          </>
+        ) : <p className="mt-3 text-slate-600">No price data available for this security. Try AAPL or MSFT to explore the demo.</p>}
+      </section>
+      <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} />
+    </div>
   );
 }
