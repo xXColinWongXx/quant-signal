@@ -319,3 +319,40 @@ Before adding a new service/dependency, ask:
 6. Is the complexity appropriate now?
 
 Document major architecture changes here.
+
+
+## External Services
+
+### Database
+- Technology: PostgreSQL
+- Hosting provider: Neon
+- ORM/migrations: Drizzle
+- Local secret: `DATABASE_URL`
+- The application should depend on PostgreSQL semantics, not Neon-specific product features unless explicitly justified.
+
+### External-Service Rule
+External providers should be replaceable where practical. Provider-specific logic should stay behind adapters/configuration boundaries.
+
+## External Setup Requirements
+
+When a task requires something outside the repository that you cannot create or access directly, stop before assuming it exists and tell me exactly what I need to do.
+
+Examples include:
+- creating a hosted database/project,
+- obtaining API keys or OAuth credentials,
+- creating external service accounts,
+- configuring deployment-provider settings,
+- adding secrets to `.env.local` or production environment variables,
+- enabling third-party APIs,
+- setting up webhooks,
+- configuring DNS/domains,
+- creating cloud resources.
+
+For these cases:
+1. Explain what external resource is required.
+2. Explain why it is needed.
+3. Tell me exactly where to create/configure it.
+4. Tell me what value or credential I need to obtain.
+5. Tell me where that value should go locally or in deployment settings.
+6. Never ask me to paste real secrets into chat or commit them to Git.
+7. Continue coding only with placeholders/environment-variable references when the real credential is not required to proceed.
