@@ -2,7 +2,35 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Use Node.js 24 (pinned in `.nvmrc`) and the pnpm version specified in
+`package.json`. With nvm installed:
+
+```bash
+nvm install
+nvm use
+node --version
+pnpm install
+pnpm dev
+```
+
+Run `nvm use` in each new terminal before running project commands. The tests
+import TypeScript directly using Node 24's built-in support; older Node versions
+can fail with `ERR_UNKNOWN_FILE_EXTENSION` for `.ts` files.
+
+Validation:
+
+```bash
+pnpm test
+pnpm lint
+pnpm exec next typegen
+pnpm exec tsc --noEmit --incremental false
+pnpm build
+```
+
+The production build currently needs network access to download Google Geist
+fonts through `next/font`.
+
+Other ways to run the development server (with the same Node version):
 
 ```bash
 npm run dev
