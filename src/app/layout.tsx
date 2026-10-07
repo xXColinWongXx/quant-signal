@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Navigation } from "@/components/navigation";
 import { StockSearch } from "@/components/stock-search";
+import { AccountNav } from "@/components/auth/account-nav";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -42,7 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
               <StockSearch />
             </div>
-            <Navigation />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Navigation />
+              <AccountNav />
+            </div>
           </div>
         </header>
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 sm:py-12">
