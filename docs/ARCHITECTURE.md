@@ -235,6 +235,17 @@ Requirements:
 - user-owned watchlists,
 - future alert ownership.
 
+### Initial implementation
+
+Better Auth provides email/password authentication through the Drizzle adapter.
+It reuses `users` (UUID IDs) and adds `sessions`, `accounts`, and `verifications`.
+The `accounts.password` column stores Better Auth password hashes. The account
+page checks database-backed sessions on the server; client header state is only
+presentational. Auth configuration stays server-side and initializes lazily.
+Required variables are `DATABASE_URL`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL`.
+Email delivery, OAuth, and password reset are not enabled. Rate limiting initially
+uses process-local storage; multiple instances require a shared strategy.
+
 ## Caching
 
 Prioritize:
@@ -268,7 +279,7 @@ Examples:
 ```text
 DATABASE_URL
 MARKET_DATA_API_KEY
-AUTH_SECRET
+BETTER_AUTH_SECRET
 ```
 
 Do not commit credentials or tokens.

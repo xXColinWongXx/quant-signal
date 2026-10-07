@@ -65,9 +65,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## PostgreSQL and Drizzle
 
-The initial schema contains only `users`, `stocks`, `watchlists`, and
-`watchlist_items`. Authentication and watchlist application features are not
-implemented. Existing stock search and detail pages still use demo data.
+The schema includes `users`, `stocks`, `watchlists`, and `watchlist_items`, plus
+Better Auth core tables (`sessions`, `accounts`, `verifications`). Watchlist
+application features are not implemented. Stock search and details still use demo data.
 
 1. Create an empty PostgreSQL database named `quant_signal` on your local server
    (or use a dedicated development database from a PostgreSQL provider). Your
@@ -112,11 +112,104 @@ Studio. Migrations are an explicit deployment step, never run during page loads.
 
 Schema decisions:
 
-- Users have UUID IDs, unique emails, optional names, and creation timestamps.
-  Email normalization belongs in the future authentication layer.
+- Users have UUID IDs, unique emails, required names, verification status, and
+  creation/update timestamps. Better Auth manages new credential users.
 - Stocks use the symbol as their key; sector and industry are optional. Future
   writes should preserve the catalog's uppercase-symbol convention.
 - Watchlists belong to users. Deleting a user removes their watchlists and items.
 - Each `(watchlist_id, symbol)` pair is unique. Notes are optional. Referenced
   stocks cannot be deleted while watchlist items still use them.
 - Timestamps use PostgreSQL `timestamptz`. No prices or metrics are persisted yet.
+
+
+## Email/password authentication
+
+Better Auth uses the existing Drizzle/PostgreSQL client. The API is mounted at
+`/api/auth/[...all]`; `/sign-up` and `/sign-in` use the same-origin React client.
+`/account` validates the session on the server before returning profile data and
+redirects anonymous users to `/sign-in`. The header's session state is only UI,
+not an authorization boundary. Sign-out revokes the database session and clears
+the browser cookie. Sessions last up to seven days and refresh after one day;
+there is no client-cookie session cache.
+
+### External setup
+
+No Better Auth cloud account, OAuth provider, or mail service is required.
+Use your existing **development** PostgreSQL database. For Neon, open your
+project's **Connect** dialog, select the development branch/database/role, and
+copy the PostgreSQL connection string, including its required SSL parameters.
+Do not share that string in chat or commit it.
+
+Add these variables to `.env.local` (preserve any existing settings):
+
+```dotenv
+DATABASE_URL=postgresql://YOUR_USER:YOUR_PASSWORD@YOUR_HOST:5432/quant_signal
+BETTER_AUTH_SECRET=REPLACE_WITH_A_RANDOM_SECRET_OF_AT_LEAST_32_CHARACTERS
+BETTER_AUTH_URL=http://localhost:3000
+```
+
+Run `openssl rand -base64 32` locally and replace the secret placeholder with its
+output. Keep this secret stable across restarts. For deployment, configure the
+same variable names in the hosting provider's environment settings, use the
+actual HTTPS origin, and generate a separate production secret. None of these
+variables should have a `NEXT_PUBLIC_` prefix. Always open the exact configured
+origin locally; `localhost` and `127.0.0.1` are different cookie origins.
+
+### Apply and run
+
+```bash
+nvm use
+pnpm install
+pnpm db:check
+pnpm db:migrate
+pnpm dev
+```
+
+Both migrations are committed. `db:migrate` applies only pending migrations; do
+not rerun the initial SQL manually or regenerate it for setup. The auth migration
+adds three tables and user fields, and replaces legacy NULL names with
+`QuantSignal user` before requiring names. It preserves user IDs and existing
+watchlist relationships. Legacy database rows do not gain passwords automatically;
+new credentials must be created through Better Auth.
+
+### Local acceptance test
+
+1. Open `http://localhost:3000/account` in a signed-out/private browser. Expect a
+   redirect to `/sign-in`, with no profile information exposed.
+2. Open `/sign-up`, enter a name, a test email you control, and a password of
+   12–128 characters. Successful signup signs in and opens `/account`.
+3. Reload `/account`; the profile should remain available. The header shows
+   Account and Sign out.
+4. Sign out. Opening `/account` again should redirect to `/sign-in`.
+5. Sign in with the same credentials; then sign out and try an incorrect password.
+   Expect a helpful error and no session. Duplicate signup must not create a second user.
+6. Use a private browser to confirm that the signed-in session is not shared.
+
+Validation:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm db:check
+pnpm build
+```
+
+Auth tests apply both migrations to an isolated in-memory PostgreSQL engine
+(PGlite), including a legacy user/watchlist fixture, and exercise signup,
+password hashing, sign-in, invalid credentials, sign-out, expiration, and origin
+checks. They do not read `.env.local`, connect to Neon, or modify your database.
+A successful local acceptance test is still needed to verify your Neon connection.
+The auth iteration also passed a production build with
+`pnpm exec next build --webpack`; default Turbopack was blocked by an internal
+port-binding restriction in the agent execution environment.
+
+### Initial limitations
+
+Email verification, password reset, OAuth, and profile editing are not configured.
+Email addresses are therefore unverified. The core verification/token columns
+are included for Better Auth compatibility, not as enabled product features.
+Passwords are hashed by Better Auth; no application code stores plaintext passwords.
+Rate limiting is enabled with Better Auth's process-local store. Before deploying
+multiple instances, configure shared rate limiting and trusted proxy/IP handling
+for your hosting environment. No database migration runs automatically on startup.
