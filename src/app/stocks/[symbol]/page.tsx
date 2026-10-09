@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { StockMetrics } from "@/components/stock-metrics";
+import { calculateMetrics } from "@/lib/metrics";
 import { PriceChart } from "@/components/price-chart";
 import { getStockPrices } from "@/lib/market-data/service";
 import { dailyChange } from "@/lib/market-data/prices";
@@ -18,6 +20,7 @@ export default async function StockPage({ params }: Props) {
 
   const data = await getStockPrices(stock.symbol);
   const change = dailyChange(data.quote);
+  const metrics = calculateMetrics(data.history, data.history.at(-1)?.date ?? null);
   const money = new Intl.NumberFormat("en-US", { style: "currency", currency: data.currency });
   const signed = (value: number) => `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(2)}`;
 
@@ -45,6 +48,7 @@ export default async function StockPage({ params }: Props) {
         ) : <p className="mt-3 text-slate-600">No price data available for this security. Try AAPL or MSFT to explore the demo.</p>}
       </section>
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} />
+      <StockMetrics metrics={metrics} currency={data.currency} />
     </div>
   );
 }

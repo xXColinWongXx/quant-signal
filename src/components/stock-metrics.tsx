@@ -1,0 +1,54 @@
+import type { MetricSnapshot } from "@/lib/metrics";
+import type { MetricResult, UnavailableReason } from "@/lib/metrics/types";
+
+const explanations: Record<UnavailableReason, string> = {
+  insufficient_history: "Not enough observations for this window.",
+  invalid_date: "History contains an invalid date.",
+  duplicate_date: "History contains duplicate dates.",
+  missing_evaluation_date: "No observation for the evaluation date.",
+  missing_close: "A closing price is missing in this window.",
+  invalid_close: "A closing price is invalid in this window.",
+  missing_volume: "Volume data not supplied for this window.",
+  invalid_volume: "A volume value is invalid in this window.",
+  zero_volume_baseline: "The prior 20 volumes average to zero.",
+  non_finite_result: "The result exceeds supported numeric limits.",
+};
+
+export function StockMetrics({ metrics, currency }: { metrics: MetricSnapshot; currency: string }) {
+  const percent = new Intl.NumberFormat("en-US", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const signedPercent = new Intl.NumberFormat("en-US", { style: "percent", signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const price = new Intl.NumberFormat("en-US", { style: "currency", currency });
+  const cards: { label: string; result: MetricResult; format: (value: number) => string; description: string }[] = [
+    { label: "1D return", result: metrics.return1d, format: signedPercent.format, description: "Compared with 1 observation earlier." },
+    { label: "5D return", result: metrics.return5d, format: signedPercent.format, description: "Compared with 5 observations earlier." },
+    { label: "20D return", result: metrics.return20d, format: signedPercent.format, description: "Compared with 20 observations earlier." },
+    { label: "SMA20", result: metrics.sma20, format: price.format, description: `Mean of the latest 20 closes · ${currency}.` },
+    { label: "SMA50", result: metrics.sma50, format: price.format, description: `Mean of the latest 50 closes · ${currency}.` },
+    { label: "Relative volume", result: metrics.relativeVolume, format: (value) => `${value.toFixed(2)}x`, description: "Current volume / prior 20-volume mean." },
+    { label: "20D realized volatility", result: metrics.volatility20d, format: percent.format, description: "Annualized · 20 simple daily returns." },
+  ];
+
+  return (
+    <section aria-labelledby="stock-metrics-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+      <h2 id="stock-metrics-heading" className="text-xl font-semibold tracking-tight">Core metrics</h2>
+      <p className="mt-2 text-sm text-slate-600">{metrics.asOf ? `As of ${metrics.asOf} · Calculated from the full supplied history.` : "Metrics will be available when enough history is supplied."}</p>
+      <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map(({ label, result, format, description }) => (
+          <div key={label} className="rounded-xl border border-slate-200 p-4">
+            <dt className="text-sm font-medium text-slate-600">{label}</dt>
+            <dd className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{result.value === null ? <span className="text-lg font-medium text-slate-500">Unavailable</span> : format(result.value)}</dd>
+            <dd className="mt-2 text-xs leading-5 text-slate-500">{description}{result.reason && <span className="mt-1 block text-slate-600">{explanations[result.reason]}</span>}</dd>
+          </div>
+        ))}
+      </dl>
+      <details className="mt-6 text-sm text-slate-600">
+        <summary className="w-fit cursor-pointer rounded font-medium text-teal-800">Calculation details</summary>
+        <div className="mt-3 space-y-2 leading-6">
+          <p>Returns use close(t) / close(t−N) − 1. Moving averages include the evaluation close. Windows count supplied observations, not calendar days.</p>
+          <p>Relative volume excludes the evaluation session from its 20-session baseline. Volatility uses 20 simple returns (21 closes), sample standard deviation with divisor 19, and √252 annualization.</p>
+          <p>The chart timeframe does not change these metrics. Missing values are not filled or skipped. The current demo uses synthetic, unadjusted closes and supplies no volume; its weekdays do not model exchange holidays.</p>
+        </div>
+      </details>
+    </section>
+  );
+}
