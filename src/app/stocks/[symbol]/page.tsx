@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AddToWatchlist } from "@/components/watchlists/add-to-watchlist";
 import { StockMetrics } from "@/components/stock-metrics";
 import { calculateMetrics } from "@/lib/metrics";
 import { PriceChart } from "@/components/price-chart";
@@ -30,6 +31,7 @@ export default async function StockPage({ params }: Props) {
         <h1 className="text-3xl font-semibold tracking-tight">{stock.symbol}</h1>
         <p className="mt-2 text-slate-600">{stock.name}</p>
       </div>
+      <div><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
       <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
         Demo data · Prices and history are synthetic examples, not actual market data. Live prices are not connected.
       </p>
