@@ -1,4 +1,4 @@
-export type PricePoint = { date: string; close: number };
+export type PricePoint = { date: string; close: number; volume?: number | null };
 export type StockPrices = {
   currency: "USD";
   source: "demo";

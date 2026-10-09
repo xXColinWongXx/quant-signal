@@ -82,11 +82,20 @@ Initial lookback:
 20 trading sessions
 ```
 
-Recommended initial convention:
+Implementation convention (confirmed for Phase 3):
 
-> sample standard deviation
+- Use the **20 simple daily returns ending at t**, from r(t-19) through r(t).
+- Each daily return is close(i) / close(i-1) - 1, not a log return.
+- This requires **21 closing observations**, close(t-20) through close(t).
+- Use **sample standard deviation**: subtract the mean of the 20 returns,
+  sum squared deviations, divide by **19**, then take the square root.
+- Multiply by sqrt(252). The result is a decimal internally, formatted as an
+  annualized percentage for display.
+- A constant return series has zero volatility; zero is a valid result.
 
-Document the implementation choice in tests.
+Tests distinguish sample from population standard deviation and verify inclusion
+of the return at t. Scaling before squaring may be used to avoid intermediate
+numeric overflow without changing the formula.
 
 ## 8. Return Z-Score
 
@@ -276,3 +285,63 @@ UI:
 ```
 
 Round only for presentation, not before calculations.
+
+
+## Phase 3 Implementation Contract
+
+Pure functions live in `src/lib/metrics/`. They have no React, database, network,
+or market-provider dependencies. `calculateMetrics(history, asOf)` assembles the
+seven initial metrics. Individual functions can also be called independently.
+Observations contain an ISO `YYYY-MM-DD` date, a close (possibly null), and an
+optional volume (possibly null). `asOf` identifies the exact evaluation session.
+Results are `{ value: number, reason: null }` or an explicit
+`{ value: null, reason: ... }`. Returns/volatility are decimals; SMA values retain
+the close-price units; relative volume is a dimensionless ratio.
+
+### History and data-quality conventions
+
+- Sort a copy chronologically, never the caller's array. Exclude validly dated
+  observations after `asOf` before selecting windows or detecting duplicates.
+- Reject malformed/impossible dates with `invalid_date`. Their position in time
+  cannot be established safely. Reject duplicate dates anywhere in the eligible
+  history with `duplicate_date`, even when the duplicate values match.
+- Require an observation exactly on `asOf`; do not silently substitute a prior
+  date. Empty eligible history returns `insufficient_history`; a missing exact
+  evaluation observation returns `missing_evaluation_date`.
+- Returns require N+1 observations. SMA requires N. Relative volume and 20-return
+  volatility each require 21. Insufficient counts return `insufficient_history`.
+- Validate all observations in the required window, including intermediate
+  closes for multi-session returns. Do not drop invalid rows and extend the
+  window backward to compensate. Missing closes return `missing_close`; zero,
+  negative, NaN, or infinite closes return `invalid_close`.
+- Volume calculations ignore close validity, and price calculations ignore volume
+  validity. Missing volume returns `missing_volume`; negative/non-finite volume
+  returns `invalid_volume`. Zero is a valid volume and stays in the baseline.
+  A zero baseline mean returns `zero_volume_baseline`; zero current volume over
+  a positive baseline produces a valid 0x ratio.
+- Invalid price/volume values outside the selected window do not affect a metric.
+  A result that cannot be represented as a finite number returns
+  `non_finite_result`. No unavailable metric is presented as zero.
+- No exchange calendar is inferred. Windows count supplied observations. Dates
+  may span weekends/holidays/gaps; no missing rows are invented. A future provider
+  adapter is responsible for supplying completed trading-session observations and
+  identifying omitted sessions. A known missing session can be represented by a
+  null-valued observation so affected metrics become unavailable. An omitted row
+  alone cannot be distinguished from a market closure by this engine.
+- Callers must provide one consistent price basis and volume unit across the
+  entire window. Prefer reliable adjusted closes at the provider boundary. Do
+  not mix adjusted and unadjusted closes or invent corporate-action adjustments.
+
+### Current stock-page source
+
+AAPL/MSFT have 262 synthetic close observations from 2025-10-02 to 2026-10-02.
+These are demo weekdays, not an exchange trading calendar. The demo supplies no
+volume or adjusted closes. Six price metrics are calculated; relative volume
+remains unavailable with an explanation. Other catalog securities have no
+history, so their metrics are unavailable. No new API account or environment
+variable is required, and these are not actual market metrics.
+
+The server calculates metrics from the full history at its latest observation.
+The chart's 1M/3M/1Y display range does not change metric windows or evaluation date.
+Round only in the UI. The existing quote helper's percent field is already in
+percentage points; it is not input to this engine, whose returns are decimals.

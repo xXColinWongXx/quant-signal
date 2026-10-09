@@ -60,15 +60,19 @@ Use the tutorial for infrastructure concepts, but do not copy its branding, hier
 
 # Phase 3 — Quantitative Foundation
 
-- [ ] 1D return
-- [ ] 5D return
-- [ ] 20D return
-- [ ] SMA20
-- [ ] SMA50
-- [ ] relative volume
-- [ ] 20D realized volatility
-- [ ] unit tests
-- [ ] expose metrics on stock detail page
+- [x] 1D return
+- [x] 5D return
+- [x] 20D return
+- [x] SMA20
+- [x] SMA50
+- [x] relative volume
+- [x] 20D realized volatility
+- [x] unit tests
+- [x] expose metrics on stock detail page
+
+The engine and stock-page display are implemented against synthetic demo closes.
+Relative volume is implemented and tested, but remains unavailable in the UI
+until the data source supplies volume. No live market-data integration is implied.
 
 ### Target Divergence
 `~3.5 / 5`
