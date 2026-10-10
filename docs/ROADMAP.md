@@ -51,12 +51,12 @@ Use the tutorial for infrastructure concepts, but do not copy its branding, hier
 
 # Phase 2 — Persistence and User Features
 
-- [ ] PostgreSQL setup
-- [ ] Drizzle ORM
-- [ ] initial schema/migrations
-- [ ] authentication
-- [ ] basic watchlists
-- [ ] watchlist item CRUD
+- [x] PostgreSQL setup
+- [x] Drizzle ORM
+- [x] initial schema/migrations
+- [x] authentication
+- [x] basic watchlists
+- [x] watchlist item CRUD
 
 # Phase 3 — Quantitative Foundation
 
@@ -79,15 +79,21 @@ until the data source supplies volume. No live market-data integration is implie
 
 # Phase 4 — Smart Watchlist
 
-- [ ] metric columns
-- [ ] sorting
+- [x] metric columns
+- [x] sorting
 - [ ] anomaly/activity badges
-- [ ] direct links to analysis
+- [x] direct links to analysis
 
 Optional only if inexpensive:
 
-- [ ] multiple watchlists
+- [x] multiple watchlists
 - [ ] notes
+
+Authenticated watchlists now support creation, rename, deletion, stock addition/removal,
+and ownership isolation. Metric columns reuse the Phase 3 engine; sorting keeps
+unavailable values last. Prices/history remain synthetic for AAPL/MSFT, and
+relative volume remains unavailable without source volume. Activity badges and
+notes are deferred; no anomaly logic is included.
 
 ### Target Divergence
 `~4 / 5`

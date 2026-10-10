@@ -1,0 +1,59 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import type { WatchlistRow } from "@/lib/watchlists/rows";
+import { sortWatchlistRows, type SortDirection, type SortKey } from "@/lib/watchlists/sorting";
+import type { MetricResult } from "@/lib/metrics/types";
+import { MutationForm } from "./mutation-form";
+
+const columns: { key: SortKey; label: string }[] = [
+  { key: "symbol", label: "Symbol / company" }, { key: "price", label: "Price" },
+  { key: "return1d", label: "1D return" }, { key: "return20d", label: "20D return" },
+  { key: "relativeVolume", label: "Relative volume" }, { key: "volatility20d", label: "20D volatility" },
+];
+const percent = new Intl.NumberFormat("en-US", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const signedPercent = new Intl.NumberFormat("en-US", { style: "percent", signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function MetricCell({ result, format }: { result: MetricResult; format: (value: number) => string }) {
+  return result.value === null ? <span className="text-slate-500" title={`Unavailable: ${result.reason.replaceAll("_", " ")}`}>Unavailable</span>
+    : <span className="tabular-nums">{format(result.value)}</span>;
+}
+
+export function WatchlistStockTable({ id, name, rows }: { id: string; name: string; rows: WatchlistRow[] }) {
+  const [key, setKey] = useState<SortKey>("symbol");
+  const [direction, setDirection] = useState<SortDirection>("asc");
+  function sort(next: SortKey) {
+    setDirection(next === key ? direction === "asc" ? "desc" : "asc" : next === "symbol" ? "asc" : "desc");
+    setKey(next);
+  }
+  if (!rows.length) return <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">No stocks saved yet. Use stock search above, open a stock, and choose <strong>Add to watchlist</strong>. <Link href="/stocks/AAPL" className="text-teal-800 underline">Explore AAPL</Link>.</p>;
+  return <>
+    <div className="overflow-x-auto rounded-lg border border-slate-200" role="region" aria-label={`${name} stocks`} tabIndex={0}>
+      <table className="w-full min-w-[900px] text-left text-sm">
+        <caption className="sr-only">{name}: saved stocks and demo metrics. Use column buttons to sort. Unavailable values sort last.</caption>
+        <thead className="bg-slate-50 text-slate-600"><tr>
+          {columns.map((column) => <th key={column.key} scope="col" aria-sort={key === column.key ? direction === "asc" ? "ascending" : "descending" : "none"} className="px-4 py-3 font-medium">
+            <button className="rounded text-left hover:text-teal-800" onClick={() => sort(column.key)}>{column.label}<span aria-hidden="true"> {key === column.key ? direction === "asc" ? "↑" : "↓" : "↕"}</span></button>
+          </th>)}
+          <th scope="col" className="px-4 py-3 font-medium">Manage</th>
+        </tr></thead>
+        <tbody className="divide-y divide-slate-100">{sortWatchlistRows(rows, key, direction).map((row) => <tr key={row.symbol}>
+          <th scope="row" className="px-4 py-4 font-normal">
+            <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline underline-offset-2">{row.symbol}</Link>
+            <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
+            <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "No sample history"}</span>
+          </th>
+          <td className="px-4 py-4 tabular-nums">{row.price === null ? <span className="text-slate-500">Unavailable</span> : <>{new Intl.NumberFormat("en-US", { style: "currency", currency: row.currency }).format(row.price)}<span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span></>}</td>
+          <td className="px-4 py-4"><MetricCell result={row.metrics.return1d} format={signedPercent.format} /></td>
+          <td className="px-4 py-4"><MetricCell result={row.metrics.return20d} format={signedPercent.format} /></td>
+          <td className="px-4 py-4"><MetricCell result={row.metrics.relativeVolume} format={(value) => `${value.toFixed(2)}x`} /></td>
+          <td className="px-4 py-4"><MetricCell result={row.metrics.volatility20d} format={percent.format} /></td>
+          <td className="px-4 py-4"><MutationForm command="remove" label={`Remove ${row.symbol}`}>
+            <input type="hidden" name="id" value={id} /><input type="hidden" name="symbol" value={row.symbol} />
+          </MutationForm></td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p className="text-xs leading-5 text-slate-500">Volatility is annualized from 20 daily returns. Relative volume needs the current volume and 20 prior sessions; the demo supplies no volume. Other unavailable metrics lack sufficient valid history. Unavailable values sort last in both directions.</p>
+  </>;
+}
