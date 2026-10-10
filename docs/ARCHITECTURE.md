@@ -367,3 +367,39 @@ For these cases:
 5. Tell me where that value should go locally or in deployment settings.
 6. Never ask me to paste real secrets into chat or commit them to Git.
 7. Continue coding only with placeholders/environment-variable references when the real credential is not required to proceed.
+
+## Authenticated Watchlists
+
+`src/lib/watchlists/repository.ts` uses the existing `watchlists`,
+`watchlist_items`, and `stocks` tables. No additional schema/migration is needed.
+The composite `(watchlist_id, symbol)` primary key prevents duplicate membership.
+Only catalog identity is inserted into `stocks`; price history and metric snapshots
+are not persisted by this workflow.
+
+The command layer receives the user ID from a server-side Better Auth session,
+validates names (trimmed, 1–80 characters), IDs, and supported stock symbols, and
+returns safe errors. App Router server actions provide the UI boundary and
+Next.js origin validation for mutations. A client-supplied user ID is never used.
+Every repository operation scopes access to the authenticated owner. Item
+mutations lock the parent watchlist in a transaction, preventing deletion from
+racing the ownership check. Deleting a list cascades to its items; stock catalog
+records remain. Repeated additions are idempotent. List names need not be unique.
+
+The `/watchlist` page is dynamic and session-scoped. No shared user-data cache is
+introduced. Stock detail pages load the add-to-watchlist selector on demand, so
+public pricing remains independent of authentication/database initialization.
+
+`src/lib/watchlists/rows.ts` loads each distinct symbol once per page request and
+uses `calculateMetrics` on the full supplied history. Individual data failures
+leave the other saved symbols visible. The browser sorts raw metric values and
+formats them for display; it does not calculate quantitative metrics. Unavailable
+values sort last in both directions, with symbol order resolving ties.
+
+The current data remains synthetic: AAPL/MSFT have closes, no symbol has volume,
+and other catalog names have no price history. The UI displays sample dates and
+unavailable states. Watchlist membership itself is stored in PostgreSQL.
+
+No new external setup is required beyond the existing `DATABASE_URL`,
+`BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL`. A new database must receive the
+existing migrations with `pnpm db:migrate`. Tests apply those migrations to an
+isolated PGlite database and do not connect to Neon.
