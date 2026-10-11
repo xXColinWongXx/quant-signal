@@ -32,3 +32,8 @@ export function searchStocks(query: string): Stock[] {
 export function findStock(symbol: string): Stock | undefined {
   return stocks.find((stock) => stock.symbol === symbol.toUpperCase());
 }
+
+/** Full current discovery universe; separate from search's eight-result limit. */
+export function listStocks(): Stock[] {
+  return stocks.map((stock) => ({ ...stock }));
+}
