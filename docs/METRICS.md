@@ -108,13 +108,10 @@ std(historical_daily_returns)
 
 The baseline must use observations prior to the event being evaluated.
 
-Potential initial window:
-
-```text
-20 or 60 prior trading sessions
-```
-
-Choose one explicitly before final implementation.
+Default baseline: **60 prior simple daily returns**, r(t−60) through r(t−1).
+Use sample standard deviation (divisor 59). Compare r(t) against this baseline.
+Requires **62 closing observations**, from close(t−61) through close(t).
+The baseline window is configurable, with a minimum of two prior returns.
 
 ## 9. Volume Z-Score
 
@@ -125,11 +122,9 @@ volume_zscore(t) =
 std(historical_volume)
 ```
 
-Potential initial window:
-
-```text
-20 prior trading sessions
-```
+Default baseline: **20 prior session volumes**, volume(t−20) through volume(t−1).
+Use sample standard deviation (divisor 19). Requires **21 volume observations**
+including volume(t). The baseline window is configurable, with a minimum of two.
 
 ## 10. Percentiles
 
@@ -141,7 +136,22 @@ Daily move:  95th percentile
 Volatility:  82nd percentile
 ```
 
-Use a clearly specified historical lookback.
+Use a clearly specified historical lookback. The initial helper uses midpoint rank:
+
+```text
+percentile = 100 × (count(prior < current) + 0.5 × count(prior = current)) / N
+```
+
+Results use a **0–100** scale. Exact numerical ties receive midpoint rank;
+identical current and baseline values rank at 50. Values below/above every prior
+value rank at 0/100. Require at least two finite prior values.
+
+The initial integration compares current 20-day realized volatility against
+**60 prior rolling 20-day volatility values**, ending at t−60 through t−1.
+Each value reuses the existing sample-standard-deviation volatility calculation
+and uses only closes available on its own evaluation date. Requires **81 closes**,
+from t−80 through t. Rolling windows overlap; these are descriptive ranks, not
+independent observations or calibrated probabilities.
 
 ## 11. Momentum Context
 
@@ -345,3 +355,50 @@ The server calculates metrics from the full history at its latest observation.
 The chart's 1M/3M/1Y display range does not change metric windows or evaluation date.
 Round only in the UI. The existing quote helper's percent field is already in
 percentage points; it is not input to this engine, whose returns are decimals.
+
+
+## Phase 5 Anomaly Contract
+
+`src/lib/anomalies/` exposes deterministic, provider-neutral baseline helpers,
+z-scores, percentile ranks, classification, and `calculateAnomalies(history, asOf,
+overrides?)`. The engine reuses the metric/history functions and shared sample
+deviation rather than adding provider or database dependencies.
+
+User-approved initial rules (all inclusive):
+
+| Rule | Condition | Default prior baseline |
+| --- | --- | --- |
+| Large Price Move | abs(return z-score) >= 2 | 60 daily returns |
+| Elevated Volume | volume z-score >= 2 | 20 volumes |
+| High Relative Volume | relative volume >= 2 | Existing fixed 20-volume mean |
+| Elevated Volatility | volatility percentile >= 80 | 60 rolling volatility values |
+
+Thresholds and normalization lookbacks are explicit configuration. Relative volume
+retains its existing 20-session definition independently of the volume z-score
+lookback. Defaults are adjustable product rules, not universal laws or calibrated
+significance tests. Strong Momentum is deferred pending a defined threshold.
+
+- Baselines exclude the evaluation session. Current rolling volatility may share
+  older observations with prior rolling windows; no prior value includes t.
+- Full windows are required. Do not shorten, pad, or skip invalid observations.
+  Existing date, duplicate, missing-value, and finite-result policies still apply.
+- Zero baseline standard deviation returns `zero_standard_deviation`, including
+  when the current value equals the mean. Never substitute zero or infinity.
+  Constant-series percentile ranks remain valid; all ties rank at 50.
+- Volume validity is independent of closes; genuine zero volume is valid, but
+  relative volume is unavailable if its baseline mean is zero.
+- Each rule reports triggered, not_triggered, or unavailable, with its signed
+  observed value, inclusive threshold, absolute-value comparison flag, units,
+  baseline description, and unavailable reason where applicable.
+- Snapshot status is flagged if any rule triggers, not_flagged only if all four
+  were evaluated and none triggered, incomplete if only some were evaluated and
+  none triggered, and unavailable if none could be evaluated. Triggered reasons
+  and evaluated-rule count preserve incomplete coverage even when flagged.
+- No aggregate numeric signal score, predictions, or trading recommendations.
+  Comparisons use full precision; rounding happens only for presentation.
+
+The demo source can evaluate return z-score and volatility percentile for AAPL
+and MSFT. Both volume rules remain unavailable because volume is absent. Other
+catalog securities lack history. Stock-page output explicitly labels all results
+as synthetic demo context. Full volume behavior is exercised with test fixtures;
+no volume is invented for the application.

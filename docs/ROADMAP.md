@@ -100,13 +100,13 @@ notes are deferred; no anomaly logic is included.
 
 # Phase 5 — Historical Baselines and Anomaly Engine
 
-- [ ] return z-score
-- [ ] volume z-score
-- [ ] historical percentile helpers
-- [ ] explicit lookback definitions
-- [ ] insufficient-history behavior
-- [ ] deterministic tests
-- [ ] transparent anomaly rules
+- [x] return z-score
+- [x] volume z-score
+- [x] historical percentile helpers
+- [x] explicit lookback definitions
+- [x] insufficient-history behavior
+- [x] deterministic tests
+- [x] transparent anomaly rules
 
 Example:
 
@@ -115,6 +115,12 @@ abs(return_zscore) >= 2
 volume_zscore >= 2
 relative_volume >= 2
 ```
+
+Implemented with 60-prior-return and 20-prior-volume z-scores, midpoint
+percentile helpers, and a 60-prior-value volatility percentile. Four configurable
+rules expose reasons and incomplete coverage on stock detail pages. Volume rules
+remain unavailable with the current demo source. Strong Momentum and watchlist
+badges remain deferred; no discovery dashboard or screener is included.
 
 ### Target Divergence
 `5 / 5`
