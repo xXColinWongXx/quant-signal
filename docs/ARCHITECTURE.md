@@ -403,3 +403,23 @@ No new external setup is required beyond the existing `DATABASE_URL`,
 `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL`. A new database must receive the
 existing migrations with `pnpm db:migrate`. Tests apply those migrations to an
 isolated PGlite database and do not connect to Neon.
+
+
+## Historical Normalization and Anomalies
+
+`src/lib/anomalies/` is a pure calculation layer beside `src/lib/metrics/`.
+Baseline construction reuses observation validation, returns, and realized
+volatility; shared sample deviation lives in `src/lib/metrics/statistics.ts`.
+It does not fetch data, write tables, or import UI code. Raw observations remain
+separate from derived anomaly snapshots. No schema migration is required.
+
+Stock detail pages pass the full supplied history and explicit evaluation date
+to `calculateAnomalies`. A small presentation component displays the four rule
+results, evidence, unavailable reasons, and coverage. Chart timeframe selection
+does not alter calculations. Watchlist integration, discovery dashboard,
+screener, and alerts are not added in this milestone.
+
+See METRICS.md for approved baseline windows, sample standard deviations,
+midpoint percentile ranks, configurable thresholds, and aggregate coverage states.
+AAPL/MSFT support the two price-based rules using synthetic data. Volume rules
+await source volume; no new service, dependency, secret, or setup is introduced.
