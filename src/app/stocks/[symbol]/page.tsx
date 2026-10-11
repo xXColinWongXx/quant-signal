@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AddToWatchlist } from "@/components/watchlists/add-to-watchlist";
+import { StockAnomalies } from "@/components/stock-anomalies";
+import { calculateAnomalies } from "@/lib/anomalies";
 import { StockMetrics } from "@/components/stock-metrics";
 import { calculateMetrics } from "@/lib/metrics";
 import { PriceChart } from "@/components/price-chart";
@@ -22,6 +24,7 @@ export default async function StockPage({ params }: Props) {
   const data = await getStockPrices(stock.symbol);
   const change = dailyChange(data.quote);
   const metrics = calculateMetrics(data.history, data.history.at(-1)?.date ?? null);
+  const anomalies = calculateAnomalies(data.history, metrics.asOf);
   const money = new Intl.NumberFormat("en-US", { style: "currency", currency: data.currency });
   const signed = (value: number) => `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(2)}`;
 
@@ -51,6 +54,7 @@ export default async function StockPage({ params }: Props) {
       </section>
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} />
       <StockMetrics metrics={metrics} currency={data.currency} />
+      <StockAnomalies snapshot={anomalies} />
     </div>
   );
 }
