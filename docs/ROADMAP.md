@@ -127,11 +127,19 @@ badges remain deferred; no discovery dashboard or screener is included.
 
 # Phase 6 — Unusual Activity Dashboard
 
-- [ ] unusual-activity query
-- [ ] ranked/sorted activity feed
-- [ ] explanation of why each security was flagged
-- [ ] links to stock analysis
-- [ ] empty/loading/error states
+- [x] unusual-activity query
+- [x] ranked/sorted activity feed
+- [x] explanation of why each security was flagged
+- [x] links to stock analysis
+- [x] empty/loading/error states
+
+The Market homepage now scans the full 12-security sample catalog, includes only
+engine-flagged results, ranks by named metrics, and explains engine-provided
+reasons. Coverage distinguishes partial evaluation, missing history, and load
+failures. The unchanged demo currently produces no flags: AAPL/MSFT have partial
+price-only coverage; ten catalog names lack history. Populated results are tested
+with isolated fixtures, not fabricated application data. No live market discovery
+is implied.
 
 # Phase 7 — Screener
 
