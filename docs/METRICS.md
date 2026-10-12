@@ -402,3 +402,22 @@ and MSFT. Both volume rules remain unavailable because volume is absent. Other
 catalog securities lack history. Stock-page output explicitly labels all results
 as synthetic demo context. Full volume behavior is exercised with test fixtures;
 no volume is invented for the application.
+
+
+## Screener comparison conventions
+
+The screener compares existing metric snapshots without changing their formulas.
+`return1d`, `return20d`, and `volatility` URL/form thresholds are percentage points
+(10 means 10%, converted to 0.10 before comparing). `volatility` uses the existing
+20-session annualized realized volatility. `relVolume` is a ratio.
+`returnZScore` and `volumeZScore` remain signed, unlike discovery ranking by
+absolute return z-score. Numeric operators are `gte` (default), `gt`, `lte`, `lt`,
+specified with the matching `Op` parameter, e.g. `return20dOp=gt`.
+
+`aboveSma20=true` and `aboveSma50=true` require price strictly above the SMA;
+`false` means at or below, including equality. Price and metric dates must match.
+Missing prices or averages cannot pass either condition. Blank controls are
+inactive, all active conditions combine with AND, and comparisons use unrounded
+values. Sorting uses signed raw values, unavailable values last in either
+direction, and alphabetical symbol ties. No anomaly flag or composite score is
+required for screener inclusion.

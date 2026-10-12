@@ -145,22 +145,27 @@ is implied.
 
 Initial filters:
 
-- [ ] 1D return
-- [ ] 20D return
-- [ ] relative volume
-- [ ] return z-score
-- [ ] volume z-score
-- [ ] realized volatility
-- [ ] price above SMA20
-- [ ] price above SMA50
+- [x] 1D return
+- [x] 20D return
+- [x] relative volume
+- [x] return z-score
+- [x] volume z-score
+- [x] realized volatility
+- [x] price above SMA20
+- [x] price above SMA50
 
 UX:
 
-- [ ] sortable results
-- [ ] links to stock pages
-- [ ] URL-backed filter state
-- [ ] reset behavior
-- [ ] useful empty state
+- [x] sortable results
+- [x] links to stock pages
+- [x] URL-backed filter state
+- [x] reset behavior
+- [x] useful empty state
+
+Implemented against the 12-symbol demo catalog. AAPL/MSFT support price-based
+filters; volume filters explicitly exclude unavailable observations. URL filters,
+operators, sorting, reset, and coverage states are tested. No saved screens or
+new provider are included. Live-market usefulness remains limited by demo data.
 
 ### Target Divergence
 `5 / 5`
