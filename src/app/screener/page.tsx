@@ -1,15 +1,29 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/page-placeholder";
+import Link from "next/link";
+import { ScreenerFilterForm } from "@/components/screener/filter-form";
+import { ScreenerResultsTable } from "@/components/screener/results-table";
+import { parseScreenerQuery, type QueryParams } from "@/lib/screener/filters";
+import { screenRows } from "@/lib/screener/evaluate";
+import { getUnusualActivity } from "@/lib/unusual-activity/query";
 
 export const metadata: Metadata = { title: "Screener" };
+export const dynamic = "force-dynamic";
 
-export default function ScreenerPage() {
-  return (
-    <PagePlaceholder
-      title="Screener"
-      description="Explore securities using the conditions that matter to you."
-      heading="Find activity on your terms"
-      message="Screening by price moves, volume, trend, and volatility will be available here. Filters and results are coming in a future update."
-    />
-  );
+export default async function ScreenerPage({ searchParams }: { searchParams: Promise<QueryParams> }) {
+  const params = await searchParams;
+  const { state, errors } = parseScreenerQuery(params);
+  const report = errors.length ? null : await getUnusualActivity();
+  if (report?.status === "error") throw new Error("Screener data could not be loaded.");
+  const results = report ? screenRows(report.rows, state) : null;
+  const incomplete = results?.excluded.filter((item) => item.status === "unavailable" || item.status === "failed") ?? [];
+  return <div className="space-y-6">
+    <header><p className="text-sm font-medium uppercase tracking-wider text-teal-800">Quantitative discovery</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Stock Screener</h1><p className="mt-3 text-slate-600">Find securities that meet your conditions using QuantSignal’s shared metrics.</p></header>
+    <aside className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">Demo catalog: 12 securities. Only AAPL and MSFT have synthetic price history; no symbols have volume history. These are sample observations, not live market data. Unavailable values are never treated as zero.</aside>
+    <ScreenerFilterForm params={params} state={state} errors={errors} />
+    {results && <section aria-labelledby="screener-results-heading" className="space-y-4">
+      <div><h2 id="screener-results-heading" className="text-xl font-semibold">Matches ({results.matches.length})</h2><p className="mt-2 text-sm text-slate-600">{results.counts.total} securities screened · {results.counts.nonMatching} do not match · {results.counts.unavailable} lack an active filter’s data · {results.counts.failed} failed to load.</p><p className="mt-1 text-xs text-slate-500">With no active filters, all successfully loaded catalog entries appear, including those without history. Sort any column; unavailable values stay last.</p></div>
+      {results.matches.length > 0 ? <ScreenerResultsTable rows={results.matches} state={state} /> : <div className="rounded-xl border border-slate-200 bg-white p-6"><h3 className="font-semibold">No matching securities</h3><p className="mt-2 text-sm text-slate-600">No evaluable securities meet every active condition. Adjust or reset the filters.{results.counts.unavailable > 0 ? " Missing data prevented some securities from being evaluated; this does not mean their values are below your thresholds." : ""}</p></div>}
+      {incomplete.length > 0 && <details className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm"><summary className="cursor-pointer font-medium">Data coverage: {incomplete.length} securities could not be fully evaluated</summary><ul className="mt-3 space-y-2">{incomplete.map((item) => <li key={item.row.symbol}><Link className="font-medium text-teal-800 underline" href={`/stocks/${encodeURIComponent(item.row.symbol)}`}>{item.row.symbol}</Link>: {item.status === "failed" ? "Data request failed. Try reloading the page." : `Unavailable: ${item.missing.join(", ")}.`}</li>)}</ul></details>}
+    </section>}
+  </div>;
 }

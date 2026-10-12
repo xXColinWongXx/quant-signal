@@ -452,10 +452,33 @@ are explicit; the page does not claim the fixed demo data is current market data
 descending. Alternatives: absolute 1D return, signed 20D return, relative volume,
 signed volume z-score, annualized volatility (all descending), or symbol ascending.
 Unavailable values sort last and ties sort alphabetically. There is no composite
-score, filter persistence, or screener. `formatting.ts` handles presentation only.
+score or saved filters. `formatting.ts` handles presentation only.
 
 The current source yields zero flags, two partially evaluated securities, and ten
 without history. Volume is missing for all securities. Tests inject controlled
 histories to verify populated results and failures without altering provider data.
 Before expanding the catalog materially, reassess provider batching, concurrency,
 and caching rather than treating this small demo scan as exchange-scale ingestion.
+
+
+## Quantitative Screener
+
+The dynamic `/screener` route reuses `getUnusualActivity()` as the existing
+market snapshot query, consuming **all rows**, not only anomaly flags. It uses
+the same catalog, provider, metric engine, and anomaly engine as discovery.
+No database/schema changes, credentials, dependencies, or migration are needed.
+
+`src/lib/screener/filters.ts` validates and serializes bookmarkable query state.
+`evaluate.ts` compares existing raw snapshot values and sorts without mutating
+inputs; it contains no return, volatility, volume, or z-score formulas.
+Components handle controls and display through shared formatting helpers.
+Native GET submissions and sort links preserve applied URL state. Reset navigates
+to the bare route, also clearing unsent form edits. Invalid query values, repeated
+parameters, and unknown keys block results rather than silently broadening a scan.
+
+All active filters combine with AND. Failed requests never match. Missing active
+metrics exclude a row; inactive missing metrics do not. Incomplete evaluation is
+reported before a known false condition when both occur. An entirely failed
+query raises the route error boundary. Partial failures retain valid results.
+The current source supports price-based filters for AAPL/MSFT and no volume
+filters; the remaining ten symbols have no history.
