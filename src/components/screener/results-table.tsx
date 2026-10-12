@@ -1,0 +1,54 @@
+import Link from "next/link";
+import type { ActivityRow } from "@/lib/unusual-activity/query";
+import { formatActivityValue, unavailableMessage, type ActivityFormat } from "@/lib/unusual-activity/formatting";
+import { screenerMetric, smaComparison } from "@/lib/screener/evaluate";
+import { screenerUrl, smaFilters, type NumericKey, type ScreenerState, type SortKey } from "@/lib/screener/filters";
+
+const columns: { key: NumericKey; label: string; format: ActivityFormat }[] = [
+  { key: "return1d", label: "1D return", format: "return" },
+  { key: "return20d", label: "20D return", format: "return" },
+  { key: "relVolume", label: "Relative volume", format: "ratio" },
+  { key: "volatility", label: "20D volatility · annualized", format: "volatility" },
+  { key: "returnZScore", label: "Return z-score", format: "z-score" },
+  { key: "volumeZScore", label: "Volume z-score", format: "z-score" },
+];
+
+export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; state: ScreenerState }) {
+  function heading(key: SortKey, label: string, active = false) {
+    const selected = state.sort === key;
+    const direction = selected ? state.direction === "asc" ? "desc" : "asc" : key === "symbol" ? "asc" : "desc";
+    return <th key={key} scope="col" aria-sort={selected ? state.direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${active ? "bg-teal-50" : ""}`}>
+      <Link href={screenerUrl({ ...state, sort: key, direction })} className="rounded hover:text-teal-800">{label}<span aria-hidden="true"> {selected ? state.direction === "asc" ? "↑" : "↓" : "↕"}</span></Link>
+      {active && <span className="mt-1 block text-xs text-teal-800">Filter active</span>}
+    </th>;
+  }
+  return <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" role="region" aria-label="Screener results" tabIndex={0}>
+    <table className="w-full min-w-[1250px] text-left text-sm">
+      <caption className="sr-only">Matching securities. Column links sort results and preserve filters. Unavailable values sort last.</caption>
+      <thead className="bg-slate-50 text-slate-600"><tr>
+        {heading("symbol", "Symbol / company")}{heading("price", "Price")}
+        {columns.map((column) => heading(column.key, column.label, !!state.numeric[column.key]))}
+        {smaFilters.map((key) => heading(key, key === "aboveSma20" ? "Price vs. SMA20" : "Price vs. SMA50", state.sma[key] !== undefined))}
+      </tr></thead>
+      <tbody className="divide-y divide-slate-100">{rows.map((row) => <tr key={row.symbol}>
+        <th scope="row" className="px-4 py-4 font-normal">
+          <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline">{row.symbol}</Link>
+          <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
+          <span className="mt-1 block text-xs text-slate-500">{row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "No sample history"}</span>
+        </th>
+        <td className="px-4 py-4 tabular-nums">{formatActivityValue(row.price, "price", row.currency)}{row.priceAsOf && <span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span>}</td>
+        {columns.map((column) => {
+          const result = screenerMetric(row, column.key);
+          return <td key={column.key} className="px-4 py-4 tabular-nums" title={unavailableMessage(result.reason)}>{formatActivityValue(result.value, column.format)}</td>;
+        })}
+        {smaFilters.map((key) => {
+          const comparison = smaComparison(row, key);
+          const sma = key === "aboveSma20" ? row.metrics.sma20 : row.metrics.sma50;
+          return <td key={key} className="px-4 py-4" title={comparison.reason ?? ""}>{comparison.value === null ? "Unavailable" : comparison.value ? "Above" : "At or below"}
+            {sma.value !== null && <span className="mt-1 block text-xs text-slate-500">SMA: {formatActivityValue(sma.value, "price", row.currency)}</span>}
+          </td>;
+        })}
+      </tr>)}</tbody>
+    </table>
+  </div>;
+}
