@@ -1,0 +1,58 @@
+import { calculateAnomalies, type AnomalySnapshot } from "../anomalies/index.ts";
+import { calculateMetrics, type MetricSnapshot } from "../metrics/index.ts";
+import { getStockPrices } from "../market-data/service.ts";
+import type { StockPrices } from "../market-data/prices.ts";
+import { listStocks, type Stock } from "../stocks/catalog.ts";
+
+export type ActivityRow = Stock & {
+  price: number | null;
+  currency: string;
+  priceAsOf: string | null;
+  metrics: MetricSnapshot;
+  anomalies: AnomalySnapshot;
+  failed: boolean;
+};
+export type ActivityReport = {
+  rows: ActivityRow[];
+  flagged: ActivityRow[];
+  status: "ready" | "partial" | "error";
+  coverage: { total: number; evaluated: number; complete: number; unavailable: number; failed: number };
+};
+
+/** One request per catalog symbol; no persistence, changed thresholds, or invented history. */
+export async function getUnusualActivity(
+  universe: readonly Stock[] = listStocks(),
+  loadPrices: (symbol: string) => Promise<StockPrices> = getStockPrices,
+): Promise<ActivityReport> {
+  const unique = [...new Map(universe.map((stock) => [stock.symbol, stock])).values()];
+  const rows = await Promise.all(unique.map(async (stock): Promise<ActivityRow> => {
+    try {
+      const data = await loadPrices(stock.symbol);
+      const asOf = data.history.reduce<string | null>((latest, point) => latest === null || point.date > latest ? point.date : latest, null);
+      const price = data.quote?.price;
+      return {
+        ...stock,
+        price: price !== undefined && Number.isFinite(price) && price > 0 ? price : null,
+        currency: data.currency,
+        priceAsOf: data.quote?.asOf ?? null,
+        metrics: calculateMetrics(data.history, asOf),
+        anomalies: calculateAnomalies(data.history, asOf),
+        failed: false,
+      };
+    } catch {
+      return { ...stock, price: null, currency: "USD", priceAsOf: null,
+        metrics: calculateMetrics([], null), anomalies: calculateAnomalies([], null), failed: true };
+    }
+  }));
+  const coverage = {
+    total: rows.length,
+    evaluated: rows.filter((row) => !row.failed && row.anomalies.evaluatedRules > 0).length,
+    complete: rows.filter((row) => !row.failed && row.anomalies.evaluatedRules === row.anomalies.rules.length).length,
+    unavailable: rows.filter((row) => !row.failed && row.anomalies.evaluatedRules === 0).length,
+    failed: rows.filter((row) => row.failed).length,
+  };
+  return { rows, coverage,
+    flagged: rows.filter((row) => !row.failed && row.anomalies.status === "flagged"),
+    status: coverage.total > 0 && coverage.failed === coverage.total ? "error"
+      : coverage.complete < coverage.total ? "partial" : "ready" };
+}

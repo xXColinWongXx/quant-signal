@@ -423,3 +423,39 @@ See METRICS.md for approved baseline windows, sample standard deviations,
 midpoint percentile ranks, configurable thresholds, and aggregate coverage states.
 AAPL/MSFT support the two price-based rules using synthetic data. Volume rules
 await source volume; no new service, dependency, secret, or setup is introduced.
+
+
+## Unusual Activity Discovery
+
+The dynamic Market homepage (`/`) calls `src/lib/unusual-activity/query.ts`.
+Its current universe is `listStocks()` from the existing sample stock catalog,
+independent of search's eight-result limit. It loads each distinct symbol once
+per scan through the internal market-data service, then calls `calculateMetrics`
+and `calculateAnomalies` with the full supplied history at its latest date.
+No database access, ingestion, cache service, migration, or new credentials are
+introduced. The catalog is not an exchange-wide universe.
+
+Only snapshots whose anomaly-engine status is `flagged` appear in discovery
+results. The UI consumes the engine's reasons, thresholds, baseline descriptions,
+and unavailable states. It neither reimplements conditions nor adjusts thresholds
+to fill an empty page. A partially evaluated stock can qualify if an available
+rule triggers. Per-symbol errors preserve other results; an entirely failed load
+raises the route error state rather than reporting no unusual activity.
+
+Coverage reports total securities, at least partly evaluated securities, fully
+evaluated securities, unavailable securities, and failed loads. Full evaluation
+is a subset of evaluated, not an additional group. Catalog details link to stock
+analysis even when a symbol is unflagged or unavailable. Analysis and price dates
+are explicit; the page does not claim the fixed demo data is current market data.
+
+`sorting.ts` orders by one selected raw metric. Default: absolute return z-score
+descending. Alternatives: absolute 1D return, signed 20D return, relative volume,
+signed volume z-score, annualized volatility (all descending), or symbol ascending.
+Unavailable values sort last and ties sort alphabetically. There is no composite
+score, filter persistence, or screener. `formatting.ts` handles presentation only.
+
+The current source yields zero flags, two partially evaluated securities, and ten
+without history. Volume is missing for all securities. Tests inject controlled
+histories to verify populated results and failures without altering provider data.
+Before expanding the catalog materially, reassess provider batching, concurrency,
+and caching rather than treating this small demo scan as exchange-scale ingestion.

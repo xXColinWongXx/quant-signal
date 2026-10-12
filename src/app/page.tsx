@@ -1,12 +1,12 @@
-import { PagePlaceholder } from "@/components/page-placeholder";
+import type { Metadata } from "next";
+import { getUnusualActivity } from "@/lib/unusual-activity/query";
+import { ActivityOverview } from "@/components/unusual-activity/overview";
 
-export default function MarketPage() {
-  return (
-    <PagePlaceholder
-      title="Market"
-      description="Discover market activity worth a closer look."
-      heading="A clearer view of unusual activity"
-      message="This space will highlight securities with unusual price and volume activity, with transparent metrics to explain what stands out. Market data is not available yet."
-    />
-  );
+export const metadata: Metadata = { title: "Unusual Activity" };
+export const dynamic = "force-dynamic";
+
+export default async function MarketPage() {
+  const report = await getUnusualActivity();
+  if (report.status === "error") throw new Error("Unusual activity data could not be loaded.");
+  return <ActivityOverview report={report} />;
 }
