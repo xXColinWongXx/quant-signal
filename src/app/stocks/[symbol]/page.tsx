@@ -8,18 +8,23 @@ import { calculateMetrics } from "@/lib/metrics";
 import { PriceChart } from "@/components/price-chart";
 import { getStockPrices } from "@/lib/market-data/service";
 import { dailyChange } from "@/lib/market-data/prices";
+import { MarketDataNotice } from "@/components/market-data-notice";
+import { isSupportedSymbol } from "@/lib/stocks/universe";
 import { findStock } from "@/lib/stocks/catalog";
 
 type Props = { params: Promise<{ symbol: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const stock = findStock((await params).symbol);
+  const stock = await findStock((await params).symbol);
   return { title: stock ? `${stock.symbol} — ${stock.name}` : "Stock not found" };
 }
 
 export default async function StockPage({ params }: Props) {
-  const stock = findStock((await params).symbol);
-  if (!stock) notFound();
+  const stock = await findStock((await params).symbol);
+  if (!stock) {
+    if (!isSupportedSymbol((await params).symbol)) notFound();
+    return <section role="status"><h1 className="text-2xl font-semibold">Market data unavailable</h1><p className="mt-3">Reference data has not been loaded for this supported security.</p></section>;
+  }
 
   const data = await getStockPrices(stock.symbol);
   const change = dailyChange(data.quote);
@@ -35,24 +40,22 @@ export default async function StockPage({ params }: Props) {
         <p className="mt-2 text-slate-600">{stock.name}</p>
       </div>
       <div><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
-      <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        Demo data · Prices and history are synthetic examples, not actual market data. Live prices are not connected.
-      </p>
+      <MarketDataNotice freshness={data.freshness} />
       <section aria-label="Price quote" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 className="text-sm font-medium text-slate-500">Latest sample price · {data.currency}</h2>
+        <h2 className="text-sm font-medium text-slate-500">Latest daily close · {data.currency}</h2>
         {data.quote ? (
           <>
             <p className="mt-3 text-4xl font-semibold tracking-tight tabular-nums">{money.format(data.quote.price)}</p>
             {change ? (
               <p className={`mt-3 font-medium tabular-nums ${change.amount < 0 ? "text-red-700" : change.amount > 0 ? "text-teal-700" : "text-slate-600"}`}>
-                {signed(change.amount)} USD ({signed(change.percent)}%) <span className="font-normal text-slate-500">vs. previous sample close</span>
+                {signed(change.amount)} USD ({signed(change.percent)}%) <span className="font-normal text-slate-500">vs. previous daily close</span>
               </p>
             ) : <p className="mt-3 text-sm text-slate-500">Daily change unavailable.</p>}
-            <p className="mt-3 text-sm text-slate-500">Sample date: {data.quote.asOf}</p>
+            <p className="mt-3 text-sm text-slate-500">Session date: {data.quote.asOf}</p>
           </>
-        ) : <p className="mt-3 text-slate-600">No price data available for this security. Try AAPL or MSFT to explore the demo.</p>}
+        ) : <p className="mt-3 text-slate-600">No price data available for this security. Historical data has not been loaded yet.</p>}
       </section>
-      <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} />
+      <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />
       <StockMetrics metrics={metrics} currency={data.currency} />
       <StockAnomalies snapshot={anomalies} />
     </div>

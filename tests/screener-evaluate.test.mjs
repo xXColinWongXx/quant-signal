@@ -1,3 +1,5 @@
+import { getStockPrices } from "./fixtures/demo-prices.ts";
+import { listStocks } from "./fixtures/demo-catalog.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getUnusualActivity } from "../src/lib/unusual-activity/query.ts";
@@ -5,7 +7,7 @@ import { parseScreenerQuery } from "../src/lib/screener/filters.ts";
 import { evaluateStock, screenRows, smaComparison, sortScreenerRows } from "../src/lib/screener/evaluate.ts";
 const state = (params = {}) => parseScreenerQuery(params).state;
 const value = (value) => ({ value, reason: null });
-const report = await getUnusualActivity();
+const report = await getUnusualActivity(listStocks(), getStockPrices);
 const base = report.rows[0];
 test("no filters includes all successful catalog rows, not only anomaly flags", () => {
   assert.equal(report.flagged.length, 0);

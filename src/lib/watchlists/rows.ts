@@ -9,6 +9,7 @@ export type WatchlistRow = Stock & {
   priceAsOf: string | null;
   metrics: MetricSnapshot;
   dataError: boolean;
+  freshness?: StockPrices["freshness"];
 };
 
 /** Fetch each unique symbol once per request, including symbols shared by several lists. */
@@ -26,6 +27,7 @@ export async function watchlistRows(items: Stock[], loadPrices: (symbol: string)
         priceAsOf: data.quote?.asOf ?? null,
         metrics: calculateMetrics(data.history, asOf),
         dataError: false,
+        freshness: data.freshness,
       };
     } catch {
       // A failed symbol must not hide the user's other saved securities.

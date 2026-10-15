@@ -9,7 +9,7 @@ const failure = (message: string): ActionResult => ({ ok: false, message });
 const signedOut = { ok: false as const, unauthenticated: true, message: "Sign in to manage your watchlists." };
 
 /** Inject session lookup and lazy persistence so anonymous requests never open a database query here. */
-export function watchlistCommands(getUserId: () => Promise<string | null>, getRepository: () => WatchlistRepository) {
+export function watchlistCommands(getUserId: () => Promise<string | null>, getRepository: () => WatchlistRepository, resolveStock = findStock) {
   return {
     async list(): Promise<ListResult> {
       try {
@@ -44,7 +44,7 @@ export function watchlistCommands(getUserId: () => Promise<string | null>, getRe
             ? { ok: true, message: `${symbol} removed.` } : failure("Watchlist item not found. Refresh and try again.");
         }
         if (command === "add") {
-          const stock = findStock(symbol);
+          const stock = await resolveStock(symbol);
           if (!stock) return failure("Choose a stock from the supported catalog.");
           const result = await repository.add(userId, id, stock);
           if (result === "not_found") return failure("Watchlist not found. Refresh and try again.");

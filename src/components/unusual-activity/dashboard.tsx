@@ -43,7 +43,8 @@ function ActivityCard({ row }: { row: ActivityRow }) {
         <p className="mt-1 text-sm text-slate-600">{row.name}</p>
         <p className="mt-2 text-xs text-slate-500">Analysis date: {row.anomalies.asOf ?? "Unavailable"}</p>
       </div>
-      <div><p className="text-xs text-slate-500">Latest sample price · {row.currency}</p>
+      <div><p className="text-xs text-slate-500">Latest daily close · {row.currency}</p>
+      {row.freshness?.status === "stale" && <p className="text-xs text-amber-800">Stored data · refresh overdue or failed</p>}
         <p className="mt-1 text-xl font-semibold tabular-nums">{formatActivityValue(row.price, "price", row.currency)}</p>
         {row.priceAsOf && <p className="mt-1 text-xs text-slate-500">Price date: {row.priceAsOf}</p>}
       </div>

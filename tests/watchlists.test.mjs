@@ -1,3 +1,4 @@
+import { findStock } from "./fixtures/demo-catalog.ts";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -20,7 +21,7 @@ const form = (values) => {
 test("watchlist persistence and authenticated commands against isolated PostgreSQL", async (t) => {
   const pg = new PGlite();
   t.after(() => pg.close());
-  for (const file of ["0000_initial_schema.sql", "0001_better_auth.sql"]) {
+  for (const file of ["0000_initial_schema.sql", "0001_better_auth.sql", "0002_amused_purple_man.sql"]) {
     await pg.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
   }
   const db = drizzle(pg, { schema });
@@ -32,7 +33,7 @@ test("watchlist persistence and authenticated commands against isolated PostgreS
     { id: stranger, name: "Stranger", email: "stranger@example.test" },
   ]);
   let userId = owner;
-  const commands = watchlistCommands(async () => userId, () => repository);
+  const commands = watchlistCommands(async () => userId, () => repository, async (symbol) => findStock(symbol));
   const mutate = (command, values) => commands.mutate(command, form(values));
   let id;
   let second;
@@ -117,7 +118,7 @@ test("watchlist persistence and authenticated commands against isolated PostgreS
     }));
     assert.equal(signup.status, 200);
     const cookie = signup.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
-    const sessionCommands = watchlistCommands(async () => (await auth.api.getSession({ headers: new Headers({ cookie }) }))?.user.id ?? null, () => repository);
+    const sessionCommands = watchlistCommands(async () => (await auth.api.getSession({ headers: new Headers({ cookie }) }))?.user.id ?? null, () => repository, async (symbol) => findStock(symbol));
     assert.equal((await sessionCommands.mutate("create", form({ name: "Session list" }))).ok, true);
     assert.equal((await sessionCommands.list()).lists.length, 1);
     assert.equal((await sessionCommands.mutate("delete", form({ id }))).ok, false);
