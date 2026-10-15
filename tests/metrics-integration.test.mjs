@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateMetrics } from "../src/lib/metrics/index.ts";
-import { getStockPrices } from "../src/lib/market-data/service.ts";
+import { getStockPrices } from "./fixtures/demo-prices.ts";
 
 const keys = ["return1d", "return5d", "return20d", "sma20", "sma50", "relativeVolume", "volatility20d"];
 

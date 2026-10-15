@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { pricesForTimeframe, dailyChange } from "../src/lib/market-data/prices.ts";
-import { getStockPrices } from "../src/lib/market-data/service.ts";
+import { getStockPrices } from "./fixtures/demo-prices.ts";
 
 test("calendar windows clamp month ends and keep boundary observations", () => {
   const history = [
