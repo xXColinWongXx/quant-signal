@@ -162,13 +162,29 @@ UX:
 - [x] reset behavior
 - [x] useful empty state
 
-Implemented against the 12-symbol demo catalog. AAPL/MSFT support price-based
-filters; volume filters explicitly exclude unavailable observations. URL filters,
-operators, sorting, reset, and coverage states are tested. No saved screens or
-new provider are included. Live-market usefulness remains limited by demo data.
+Implemented against a configurable supported universe. URL filters, operators,
+sorting, reset, and coverage states are tested. The market-data milestone replaces
+runtime demo observations with persisted real daily OHLCV; no saved screens.
 
 ### Target Divergence
 `5 / 5`
+
+# Market Data Foundation — before deployment
+
+- [x] centralized initial 12-symbol universe
+- [x] provider-backed reference metadata
+- [x] normalized daily OHLCV adapter
+- [x] PostgreSQL persistence and idempotent ingestion
+- [x] five-year backfill and incremental refresh
+- [x] cached product reads without provider downloads
+- [x] EOD/freshness/unavailable presentation
+- [ ] production scheduled refresh configured
+- [ ] public display and storage permissions confirmed
+
+The daily pipeline uses Twelve Data. Existing metrics/anomaly formulas are
+unchanged. Local ingestion is explicit; production scheduling and provider rights
+remain deployment prerequisites. Earlier phase descriptions record their original
+synthetic-data implementation, not the current runtime source.
 
 # Phase 8 — First Production Deployment / Polish
 

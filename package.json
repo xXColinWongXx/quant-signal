@@ -15,7 +15,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:check": "drizzle-kit check",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "market:sync": "node scripts/sync-market-data.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.7",
