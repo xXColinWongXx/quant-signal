@@ -15,6 +15,13 @@
       "when": 1791085313304,
       "tag": "0001_better_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792022190701,
+      "tag": "0002_amused_purple_man",
+      "breakpoints": true
     }
   ]
 }

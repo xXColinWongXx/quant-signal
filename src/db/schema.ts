@@ -1,4 +1,4 @@
-import { boolean, uniqueIndex, index, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { date, doublePrecision, boolean, uniqueIndex, index, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -13,6 +13,12 @@ export const users = pgTable("users", {
 export const stocks = pgTable("stocks", {
   symbol: text("symbol").primaryKey(),
   companyName: text("company_name").notNull(),
+  providerSymbol: text("provider_symbol"),
+  exchange: text("exchange"),
+  mic: text("mic"),
+  currency: text("currency"),
+  timezone: text("timezone"),
+  referenceUpdatedAt: timestamp("reference_updated_at", { withTimezone: true }),
   sector: text("sector"),
   industry: text("industry"),
 });
@@ -73,3 +79,26 @@ export const verifications = pgTable("verifications", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull().$onUpdate(() => new Date()),
 }, (table) => [index("verifications_identifier_idx").on(table.identifier)]);
+
+// Normalized observations remain separate from calculated metrics and user data.
+export const dailyPrices = pgTable("daily_prices", {
+  symbol: text("symbol").notNull().references(() => stocks.symbol, { onDelete: "restrict", onUpdate: "cascade" }),
+  date: date("date").notNull(),
+  open: doublePrecision("open"), high: doublePrecision("high"), low: doublePrecision("low"),
+  close: doublePrecision("close"), volume: doublePrecision("volume"),
+  source: text("source").notNull(),
+  adjustment: text("adjustment").notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull(),
+}, (table) => [primaryKey({ columns: [table.symbol, table.date] })]);
+
+export const marketRefresh = pgTable("market_refresh", {
+  symbol: text("symbol").primaryKey(),
+  leaseToken: uuid("lease_token"),
+  leaseUntil: timestamp("lease_until", { withTimezone: true }),
+  attemptedAt: timestamp("attempted_at", { withTimezone: true }),
+  succeededAt: timestamp("succeeded_at", { withTimezone: true }),
+  reconciledAt: timestamp("reconciled_at", { withTimezone: true }),
+  checkedThrough: date("checked_through"),
+  retryAfter: timestamp("retry_after", { withTimezone: true }),
+  errorCode: text("error_code"),
+});

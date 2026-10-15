@@ -2,8 +2,8 @@ import "server-only";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { getDatabaseUrl } from "./env";
-import * as schema from "./schema";
+import { getDatabaseUrl } from "./env.ts";
+import * as schema from "./schema.ts";
 
 function createDatabase() {
   const client = postgres(getDatabaseUrl(), {
