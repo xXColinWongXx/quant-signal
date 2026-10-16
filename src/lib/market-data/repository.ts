@@ -1,0 +1,56 @@
+import { and, asc, eq, or, isNull, lt, sql } from "drizzle-orm";
+import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import * as schema from "../../db/schema.ts";
+import type { DailyBar, StockReference } from "./types.ts";
+const { stocks, dailyPrices, marketRefresh } = schema;
+export function marketRepository(db: PostgresJsDatabase<typeof schema>) {
+  return {
+    async reference(symbol: string): Promise<StockReference | null> {
+      const [row] = await db.select().from(stocks).where(eq(stocks.symbol, symbol));
+      if (!row?.providerSymbol || !row.exchange || !row.mic || !row.currency || !row.timezone || !row.referenceUpdatedAt) return null;
+      return { symbol: row.symbol, name: row.companyName, providerSymbol: row.providerSymbol, exchange: row.exchange, mic: row.mic, currency: row.currency, timezone: row.timezone };
+    },
+    async history(symbol: string) {
+      return db.select().from(dailyPrices).where(eq(dailyPrices.symbol, symbol)).orderBy(asc(dailyPrices.date));
+    },
+    async state(symbol: string) {
+      const [row] = await db.select().from(marketRefresh).where(eq(marketRefresh.symbol, symbol));
+      return row ?? null;
+    },
+    async acquire(symbol: string, token: string, now: Date) {
+      const values = { symbol, leaseToken: token, leaseUntil: new Date(now.getTime() + 10 * 60_000), attemptedAt: now };
+      const rows = await db.insert(marketRefresh).values(values).onConflictDoUpdate({
+        target: marketRefresh.symbol, set: values,
+        setWhere: and(or(isNull(marketRefresh.leaseUntil), lt(marketRefresh.leaseUntil, now)), or(isNull(marketRefresh.retryAfter), lt(marketRefresh.retryAfter, now))),
+      }).returning({ token: marketRefresh.leaseToken });
+      return rows.length === 1;
+    },
+    async release(symbol: string, token: string) {
+      await db.update(marketRefresh).set({ leaseToken: null, leaseUntil: null }).where(and(eq(marketRefresh.symbol, symbol), eq(marketRefresh.leaseToken, token)));
+    },
+    async complete(symbol: string, token: string, reference: StockReference, bars: DailyBar[], through: string, full: boolean, now: Date) {
+      return db.transaction(async (tx) => {
+        const [lease] = await tx.select().from(marketRefresh).where(and(eq(marketRefresh.symbol, symbol), eq(marketRefresh.leaseToken, token))).for("update");
+        if (!lease || !lease.leaseUntil || lease.leaseUntil < now) return false;
+        await tx.insert(stocks).values({ symbol, companyName: reference.name, ...referenceColumns(reference), referenceUpdatedAt: now }).onConflictDoUpdate({ target: stocks.symbol, set: { companyName: reference.name, ...referenceColumns(reference), referenceUpdatedAt: now } });
+        // Full reconciliation replaces the retained provider window atomically, including corrections/removals.
+        if (full && bars.length) await tx.delete(dailyPrices).where(eq(dailyPrices.symbol, symbol));
+        for (let offset = 0; offset < bars.length; offset += 250) {
+          await tx.insert(dailyPrices).values(bars.slice(offset, offset + 250).map((bar) => ({ ...bar, symbol, source: "twelve-data", adjustment: "splits", fetchedAt: now }))).onConflictDoUpdate({
+            target: [dailyPrices.symbol, dailyPrices.date],
+            set: { open: sql`excluded.open`, high: sql`excluded.high`, low: sql`excluded.low`, close: sql`excluded.close`, volume: sql`excluded.volume`, source: sql`excluded.source`, adjustment: sql`excluded.adjustment`, fetchedAt: now },
+          });
+        }
+        await tx.update(marketRefresh).set({ leaseToken: null, leaseUntil: null, succeededAt: now, checkedThrough: through, errorCode: null, retryAfter: null, ...(full ? { reconciledAt: now } : {}) }).where(eq(marketRefresh.symbol, symbol));
+        return true;
+      });
+    },
+    async fail(symbol: string, token: string, code: string, now: Date) {
+      await db.update(marketRefresh).set({ leaseToken: null, leaseUntil: null, errorCode: code, retryAfter: new Date(now.getTime() + 15 * 60_000) }).where(and(eq(marketRefresh.symbol, symbol), eq(marketRefresh.leaseToken, token)));
+    },
+  };
+}
+function referenceColumns(reference: StockReference) {
+  return { providerSymbol: reference.providerSymbol, exchange: reference.exchange, mic: reference.mic, currency: reference.currency, timezone: reference.timezone };
+}
+export type MarketRepository = ReturnType<typeof marketRepository>;

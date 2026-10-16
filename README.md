@@ -66,8 +66,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## PostgreSQL and Drizzle
 
 The schema includes `users`, `stocks`, `watchlists`, and `watchlist_items`, plus
-Better Auth core tables (`sessions`, `accounts`, `verifications`). Watchlist
-application features are not implemented. Stock search and details still use demo data.
+Better Auth core tables (`sessions`, `accounts`, `verifications`), daily prices, and
+market refresh state. Watchlists and provider-backed daily market data are implemented.
 
 1. Create an empty PostgreSQL database named `quant_signal` on your local server
    (or use a dedicated development database from a PostgreSQL provider). Your
@@ -106,9 +106,8 @@ before applying it. Do not edit already-applied migrations; generate a new one.
 
 Import `getDb` from `@/db` in server-side code when persistence is needed.
 The client and small connection pool are created lazily and reused across hot
-reloads. No database is needed to render the current demo pages or to generate
-migrations. A real PostgreSQL connection is needed for queries, migrations, and
-Studio. Migrations are an explicit deployment step, never run during page loads.
+reloads. Generating migrations works offline. A real PostgreSQL connection is
+needed for market pages, authentication, watchlists, migrations, and Studio. Migrations are an explicit deployment step, never run during page loads.
 
 Schema decisions:
 
@@ -213,3 +212,33 @@ Passwords are hashed by Better Auth; no application code stores plaintext passwo
 Rate limiting is enabled with Better Auth's process-local store. Before deploying
 multiple instances, configure shared rate limiting and trusted proxy/IP handling
 for your hosting environment. No database migration runs automatically on startup.
+
+## Real daily market data
+
+Use Node 24.20+. Keep `DATABASE_URL` and `TWELVE_DATA_API_KEY` in `.env.local`.
+Never use a `NEXT_PUBLIC_` key or commit credentials. Twelve Data display/storage
+permissions must be confirmed separately before public deployment.
+
+```bash
+pnpm db:migrate
+pnpm market:sync                  # all configured securities, paced requests
+pnpm market:sync AAPL MSFT        # optional subset
+pnpm market:sync --reconcile      # explicit five-year reconciliation
+pnpm dev
+```
+
+The supported US universe is configured once in `src/lib/stocks/universe.ts`.
+Provider reference metadata and daily OHLCV are persisted separately. The first
+sync downloads approximately five years; later runs fetch a recent overlap and
+new sessions. Same-cutoff successful runs use a six-hour cache; later runs can pick up delayed publication. Full reconciliation is
+also performed monthly or after an overlapping adjusted price changes.
+
+Pages read PostgreSQL and never trigger downloads. Without ingestion, history and
+reference metadata are unavailable. Refresh failures retain stored observations
+and show freshness warnings. Rerunning after an error waits for a 15-minute retry
+backoff. An interrupted job lease expires after ten minutes.
+
+Data is daily/EOD, not real-time. Schedule the command on your existing deployment
+infrastructure after 02:00 America/New_York, allowing retries for delayed provider
+publication. This repository does not provision a hosted scheduler. See
+`docs/ARCHITECTURE.md` for cutoffs, retention, adjustment, and freshness assumptions.

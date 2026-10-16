@@ -3,12 +3,12 @@ import test from "node:test";
 import { watchlistRows } from "../src/lib/watchlists/rows.ts";
 import { sortWatchlistRows } from "../src/lib/watchlists/sorting.ts";
 import { calculateMetrics } from "../src/lib/metrics/index.ts";
-import { getStockPrices } from "../src/lib/market-data/service.ts";
+import { getStockPrices } from "./fixtures/demo-prices.ts";
 
 const stocks = [{ symbol: "AAPL", name: "Apple" }, { symbol: "MSFT", name: "Microsoft" }, { symbol: "NVDA", name: "Nvidia" }];
 
 test("watchlists reuse full stock-page metric history and keep missing data unavailable", async () => {
-  const rows = await watchlistRows(stocks);
+  const rows = await watchlistRows(stocks, getStockPrices);
   const data = await getStockPrices("AAPL");
   assert.deepEqual(rows[0].metrics, calculateMetrics(data.history, data.history.at(-1).date));
   assert.equal(rows[0].price, data.quote.price);
@@ -41,7 +41,7 @@ test("empty lists never fetch and invalid quotes are not rendered as prices", as
 });
 
 test("all numeric columns sort raw values, keep null last in both directions, and do not mutate", async () => {
-  const rows = await watchlistRows(stocks);
+  const rows = await watchlistRows(stocks, getStockPrices);
   const original = structuredClone(rows);
   for (const key of ["price", "return1d", "return20d", "relativeVolume", "volatility20d"]) {
     const value = (row) => key === "price" ? row.price : row.metrics[key].value;
@@ -57,7 +57,7 @@ test("all numeric columns sort raw values, keep null last in both directions, an
 });
 
 test("numeric sorting treats zero and negatives as valid and breaks ties by symbol", async () => {
-  const base = (await watchlistRows([stocks[0]]))[0];
+  const base = (await watchlistRows([stocks[0]], getStockPrices))[0];
   const rows = [
     { ...base, symbol: "Z", price: 0 }, { ...base, symbol: "A", price: 0 },
     { ...base, symbol: "B", price: -0.1 }, { ...base, symbol: "N", price: null },

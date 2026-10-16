@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { listStocks } from "../src/lib/stocks/catalog.ts";
+import { listStocks } from "./fixtures/demo-catalog.ts";
 import { getUnusualActivity } from "../src/lib/unusual-activity/query.ts";
-import { getStockPrices } from "../src/lib/market-data/service.ts";
+import { getStockPrices } from "./fixtures/demo-prices.ts";
 import { calculateAnomalies } from "../src/lib/anomalies/index.ts";
 import { calculateMetrics } from "../src/lib/metrics/index.ts";
 
@@ -13,7 +13,7 @@ test("full catalog is independent of search limits and cannot be mutated by call
   assert.equal(listStocks()[0].symbol, "AAPL");
 });
 test("current demo has zero flags, two partially evaluated stocks, and ten unavailable", async () => {
-  const report = await getUnusualActivity();
+  const report = await getUnusualActivity(listStocks(), getStockPrices);
   assert.deepEqual(report.coverage, { total: 12, evaluated: 2, complete: 0, unavailable: 10, failed: 0 });
   assert.equal(report.status, "partial");
   assert.deepEqual(report.flagged, []);

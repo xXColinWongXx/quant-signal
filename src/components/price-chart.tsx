@@ -3,10 +3,12 @@
 import { useId, useState } from "react";
 import { pricesForTimeframe, type PricePoint, type Timeframe } from "@/lib/market-data/prices";
 
-export function PriceChart({ history, symbol }: { history: PricePoint[]; symbol: string }) {
+export function PriceChart({ history, symbol, currency = "USD" }: { history: PricePoint[]; symbol: string; currency?: string }) {
   const [timeframe, setTimeframe] = useState<Timeframe>("1M");
   const titleId = useId();
-  const points = pricesForTimeframe(history, timeframe);
+  const window = pricesForTimeframe(history, timeframe);
+  const points = window.filter((point): point is PricePoint & { close: number } => point.close !== null);
+  const gaps = window.length !== points.length;
   const first = points[0];
   const last = points[points.length - 1];
   const min = points.length ? Math.min(...points.map((point) => point.close)) : 0;
@@ -25,7 +27,7 @@ export function PriceChart({ history, symbol }: { history: PricePoint[]; symbol:
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 id={titleId} className="text-xl font-semibold tracking-tight">Price history</h2>
-          <p className="mt-1 text-sm text-slate-500">Synthetic daily closes · USD</p>
+          <p className="mt-1 text-sm text-slate-500">Daily closes · {currency}</p>
         </div>
         <div role="group" aria-label="Chart timeframe" className="flex gap-1 rounded-lg bg-slate-100 p-1">
           {(["1M", "3M", "1Y"] as const).map((range) => (
@@ -40,15 +42,16 @@ export function PriceChart({ history, symbol }: { history: PricePoint[]; symbol:
         <p role="status" className="py-16 text-center text-slate-600">Not enough price history to draw a chart for this period.</p>
       ) : (
         <>
-          <p role="status" className="mt-5 text-sm text-slate-500">{first.date} to {last.date} · {points.length} sample observations</p>
-          <svg viewBox="0 0 800 290" role="img" aria-label={`${symbol} synthetic closing prices in USD, ${timeframe}, ${first.date} to ${last.date}. Starts at ${first.close.toFixed(2)} and ends at ${last.close.toFixed(2)}.`} className="mt-4 w-full">
+          <p role="status" className="mt-5 text-sm text-slate-500">{first.date} to {last.date} · {points.length} observations</p>
+          {gaps && <p className="text-sm text-amber-800">Some closes are missing; the connecting line is omitted to avoid bridging data gaps.</p>}
+          <svg viewBox="0 0 800 290" role="img" aria-label={`${symbol} daily closing prices in ${currency}, ${timeframe}, ${first.date} to ${last.date}. Starts at ${first.close.toFixed(2)} and ends at ${last.close.toFixed(2)}.`} className="mt-4 w-full">
             {[low, (low + high) / 2, high].map((value) => (
               <g key={value}>
                 <line x1="64" x2="776" y1={y(value)} y2={y(value)} stroke="#e2e8f0" />
                 <text x="54" y={y(value) + 4} textAnchor="end" fill="#64748b" fontSize="12">{value.toFixed(2)}</text>
               </g>
             ))}
-            <polyline points={line} fill="none" stroke="#0f766e" strokeWidth="2.5" strokeLinejoin="round" />
+            {!gaps && <polyline points={line} fill="none" stroke="#0f766e" strokeWidth="2.5" strokeLinejoin="round" />}
             <text x="64" y="283" fill="#64748b" fontSize="12">{first.date}</text>
             <text x="776" y="283" textAnchor="end" fill="#64748b" fontSize="12">{last.date}</text>
           </svg>
@@ -56,8 +59,8 @@ export function PriceChart({ history, symbol }: { history: PricePoint[]; symbol:
             <summary className="w-fit cursor-pointer rounded text-teal-800">View price data</summary>
             <div className="mt-3 max-h-64 overflow-auto">
               <table className="w-full text-left tabular-nums">
-                <caption className="sr-only">{symbol} synthetic prices for {timeframe}</caption>
-                <thead><tr><th scope="col" className="py-2">Date</th><th scope="col" className="py-2 text-right">Close (USD)</th></tr></thead>
+                <caption className="sr-only">{symbol} daily prices for {timeframe}</caption>
+                <thead><tr><th scope="col" className="py-2">Date</th><th scope="col" className="py-2 text-right">Close ({currency})</th></tr></thead>
                 <tbody>{points.map((point) => <tr key={point.date} className="border-t border-slate-100"><td className="py-2">{point.date}</td><td className="py-2 text-right">{point.close.toFixed(2)}</td></tr>)}</tbody>
               </table>
             </div>

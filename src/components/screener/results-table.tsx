@@ -34,7 +34,8 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
         <th scope="row" className="px-4 py-4 font-normal">
           <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline">{row.symbol}</Link>
           <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
-          <span className="mt-1 block text-xs text-slate-500">{row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "No sample history"}</span>
+          <span className="mt-1 block text-xs text-slate-500">{row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "History unavailable"}</span>
+          {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Stored data · refresh overdue or failed</span>}
         </th>
         <td className="px-4 py-4 tabular-nums">{formatActivityValue(row.price, "price", row.currency)}{row.priceAsOf && <span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span>}</td>
         {columns.map((column) => {

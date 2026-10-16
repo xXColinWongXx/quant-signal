@@ -344,17 +344,19 @@ the close-price units; relative volume is a dimensionless ratio.
 
 ### Current stock-page source
 
-AAPL/MSFT have 262 synthetic close observations from 2025-10-02 to 2026-10-02.
-These are demo weekdays, not an exchange trading calendar. The demo supplies no
-volume or adjusted closes. Six price metrics are calculated; relative volume
-remains unavailable with an explanation. Other catalog securities have no
-history, so their metrics are unavailable. No new API account or environment
-variable is required, and these are not actual market metrics.
+The service reads normalized, persisted Twelve Data daily observations. Initial
+backfill retains approximately five years where available. The selected adjustment
+mode is `splits`; returns are price returns, not dividend-reinvested total returns.
+Volume is provider-reported daily shares; no synthetic volume or corporate-action
+adjustment is invented. Provider volume adjustment semantics must be considered
+before interpreting split-spanning volume windows as comparable activity.
 
-The server calculates metrics from the full history at its latest observation.
-The chart's 1M/3M/1Y display range does not change metric windows or evaluation date.
-Round only in the UI. The existing quote helper's percent field is already in
-percentage points; it is not input to this engine, whose returns are decimals.
+Only completed-through dates enter ingestion, and analytics use the latest stored
+observation. The chart's 1M/3M/1Y range does not change metric windows. Null closes
+and volumes remain in calculation history; charts must not silently filter the
+analytic input. Quotes use the same daily price basis/date as metrics. Price
+freshness is displayed independently from successful formula evaluation.
+
 
 
 ## Phase 5 Anomaly Contract
@@ -397,11 +399,10 @@ significance tests. Strong Momentum is deferred pending a defined threshold.
 - No aggregate numeric signal score, predictions, or trading recommendations.
   Comparisons use full precision; rounding happens only for presentation.
 
-The demo source can evaluate return z-score and volatility percentile for AAPL
-and MSFT. Both volume rules remain unavailable because volume is absent. Other
-catalog securities lack history. Stock-page output explicitly labels all results
-as synthetic demo context. Full volume behavior is exercised with test fixtures;
-no volume is invented for the application.
+Anomaly calculations consume the same persisted daily observations as stock metrics.
+Volume rules can evaluate when the required daily volumes are present and valid.
+Insufficient history and zero standard deviation remain unavailable; no values or
+flags are fabricated to populate discovery. Synthetic histories remain test fixtures.
 
 
 ## Screener comparison conventions
