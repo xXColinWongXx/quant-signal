@@ -395,9 +395,9 @@ leave the other saved symbols visible. The browser sorts raw metric values and
 formats them for display; it does not calculate quantitative metrics. Unavailable
 values sort last in both directions, with symbol order resolving ties.
 
-The current data remains synthetic: AAPL/MSFT have closes, no symbol has volume,
-and other catalog names have no price history. The UI displays sample dates and
-unavailable states. Watchlist membership itself is stored in PostgreSQL.
+Market data now comes from persisted Twelve Data daily observations. Watchlist
+membership remains stored separately in PostgreSQL. Rows expose observation dates
+and stale/unavailable states; navigating a watchlist never downloads market history.
 
 No new external setup is required beyond the existing `DATABASE_URL`,
 `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL`. A new database must receive the
@@ -454,9 +454,8 @@ signed volume z-score, annualized volatility (all descending), or symbol ascendi
 Unavailable values sort last and ties sort alphabetically. There is no composite
 score or saved filters. `formatting.ts` handles presentation only.
 
-The current source yields zero flags, two partially evaluated securities, and ten
-without history. Volume is missing for all securities. Tests inject controlled
-histories to verify populated results and failures without altering provider data.
+Discovery results now depend on persisted real daily observations. Tests inject
+controlled histories to verify populated results and failures without altering provider data.
 Before expanding the catalog materially, reassess provider batching, concurrency,
 and caching rather than treating this small demo scan as exchange-scale ingestion.
 
@@ -480,5 +479,58 @@ All active filters combine with AND. Failed requests never match. Missing active
 metrics exclude a row; inactive missing metrics do not. Incomplete evaluation is
 reported before a known false condition when both occur. An entirely failed
 query raises the route error boundary. Partial failures retain valid results.
-The current source supports price-based filters for AAPL/MSFT and no volume
-filters; the remaining ten symbols have no history.
+All configured securities can use persisted daily closes and volume when available;
+provider gaps and insufficient history remain explicit unavailable results.
+
+
+## Persisted daily market data
+
+The runtime synthetic provider has been removed. Its deterministic examples live
+only in `tests/fixtures/`. `src/lib/stocks/universe.ts` is the single configuration
+for the initial 12 US listings. Supported symbols are separate from provider-backed
+company/exchange/currency/timezone metadata in `stocks`. Existing watchlist keys
+are preserved. Missing reference metadata is explicitly unavailable.
+
+`market-data/twelve-data.ts` translates Twelve Data responses into internal
+`StockReference` and `DailyBar` values. `repository.ts` stores normalized OHLCV in
+`daily_prices`, keyed by `(symbol, date)`. Prices use the explicitly requested
+split-adjusted basis; source, adjustment and retrieval timestamps are persisted.
+No derived metric tables or provider technical-indicator endpoints are added.
+
+`pnpm market:sync` ingests the configured universe; optional positional symbols
+restrict the run. `--reconcile` refreshes the retained five-year window. Initial
+backfill requests five years; incremental updates request from the latest stored
+session minus 14 calendar days. A changed overlapping close triggers a full
+reconciliation, as does a 30-day reconciliation age. Full replacement is atomic,
+retains approximately five years, and rejects an unexpectedly truncated response.
+Short listing history is allowed on initial ingestion; metric windows stay strict.
+
+A database lease fences writes for each symbol; a job lease prevents overlapping
+CLI runs from sharing the API budget. Leases expire after ten minutes. Request
+starts are paced eight seconds apart. Failures retain last-good data, store only a
+safe error code, and back off for 15 minutes. Access/rate-limit errors stop the run.
+Successful same-cutoff runs are cached for six hours, permitting a later incremental
+retry for delayed publication. No automatic retry loop spends an unbounded number
+of credits.
+
+Completed-through is the previous New York date with a two-hour publication buffer.
+No same-day bar is admitted. The provider supplies actual sessions; weekends are
+not fabricated. This cutoff is conservative, not an exchange calendar or guarantee
+of provider finality. Missing known observations remain null; an entirely omitted
+session cannot be inferred reliably without a calendar. Provider corrections are
+reconciled rather than treated as immutable observations.
+
+Product reads use PostgreSQL only, never the provider. Quotes are the latest stored
+close and previous stored close. History is ascending and preserves null values for
+analytics. Charts omit connecting lines when their selected range contains missing
+closes. Freshness is stale after a failed refresh, 36 hours without a successful
+refresh, or a latest session more than four calendar days behind the cutoff. This
+is a conservative operational heuristic, not a market-open calendar. Latest session
+and refresh dates are distinct. Existing metric/anomaly formulas are unchanged.
+
+Local sync requires DATABASE_URL and server-only TWELVE_DATA_API_KEY. Production
+needs an external scheduled invocation (recommended daily after 02:00 New York,
+with an additional later retry if publication is delayed); no hosted scheduler is
+provisioned by this branch. No WebSockets, live quotes, new service, or Redis.
+Public display/storage/attribution rights must be confirmed with Twelve Data before
+public deployment. Never log request URLs, credentials, or raw provider errors.

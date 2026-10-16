@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateAnomalies } from "../src/lib/anomalies/index.ts";
 import { historicalBaseline } from "../src/lib/anomalies/baselines.ts";
-import { getStockPrices } from "../src/lib/market-data/service.ts";
+import { getStockPrices } from "./fixtures/demo-prices.ts";
 const fixture = () => Array.from({ length: 100 }, (_, i) => ({ date: new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10), close: 100 + i * 0.2 + Math.sin(i), volume: 100 + i % 10 }));
 
 test("demo source evaluates price rules and leaves both volume rules explicitly unavailable", async () => {

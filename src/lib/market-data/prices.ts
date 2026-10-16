@@ -1,7 +1,8 @@
-export type PricePoint = { date: string; close: number; volume?: number | null };
+export type PricePoint = { date: string; close: number | null; volume?: number | null };
 export type StockPrices = {
-  currency: "USD";
-  source: "demo";
+  currency: string;
+  source: "twelve-data" | "demo";
+  freshness?: { status: "current" | "stale" | "unavailable"; lastSuccess: string | null; latestSession: string | null };
   quote: { price: number; previousClose: number | null; asOf: string } | null;
   history: PricePoint[];
 };

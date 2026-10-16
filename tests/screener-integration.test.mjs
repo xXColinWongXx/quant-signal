@@ -1,9 +1,11 @@
+import { getStockPrices } from "./fixtures/demo-prices.ts";
+import { listStocks } from "./fixtures/demo-catalog.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import "./helpers/register-tsx.mjs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { getUnusualActivity } from "../src/lib/unusual-activity/query.ts";
+const { getUnusualActivity } = await import("../src/lib/unusual-activity/query.ts");
 import { parseScreenerQuery, screenerUrl } from "../src/lib/screener/filters.ts";
 import { screenRows } from "../src/lib/screener/evaluate.ts";
 const { default: Page } = await import("../src/app/screener/page.tsx");
@@ -12,7 +14,7 @@ const { default: ErrorState } = await import("../src/app/screener/error.tsx");
 const page = async (params) => renderToStaticMarkup(await Page({ searchParams: Promise.resolve(params) }));
 
 test("actual demo catalog supports price filters but preserves missing volume", async () => {
-  const report = await getUnusualActivity();
+  const report = await getUnusualActivity(listStocks(), getStockPrices);
   const state = parseScreenerQuery({ return1d: "-100", return20d: "-100", volatility: "0", returnZScore: "-100" }).state;
   const result = screenRows(report.rows, state);
   assert.deepEqual(result.matches.map((row) => row.symbol), ["AAPL", "MSFT"]);
@@ -24,14 +26,14 @@ test("actual demo catalog supports price filters but preserves missing volume", 
   }
 });
 test("URL roundtrip preserves applied results and sort order", async () => {
-  const report = await getUnusualActivity();
+  const report = await getUnusualActivity(listStocks(), getStockPrices);
   const first = parseScreenerQuery({ return20d: "100", return20dOp: "lt", sort: "return1d", direction: "desc" }).state;
   const restored = parseScreenerQuery(Object.fromEntries(new URL(screenerUrl(first), "https://example.test").searchParams)).state;
   assert.deepEqual(screenRows(report.rows, restored), screenRows(report.rows, first));
 });
 test("page renders all catalog entries, metric columns, sorting and reset", async () => {
   const html = await page({});
-  for (const text of ["Matches (12)", "Relative volume", "Return z-score", "Volume z-score", "Unavailable", "Apply filters", "Reset all", "synthetic"]) assert.ok(html.includes(text), text);
+  for (const text of ["Matches (12)", "Relative volume", "Return z-score", "Volume z-score", "Unavailable", "Apply filters", "Reset all", "Daily / end-of-day data"]) assert.ok(html.includes(text), text);
   assert.match(html, /href="\/stocks\/AAPL"/);
   assert.match(html, /href="\/stocks\/BRK.B"/);
   assert.match(html, /method="get"/);

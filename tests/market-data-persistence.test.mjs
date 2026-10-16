@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+import { drizzle } from 'drizzle-orm/pglite';
+import * as schema from '../src/db/schema.ts';
+import { marketRepository } from '../src/lib/market-data/repository.ts';
+import { ingestSymbol, completedThrough } from '../src/lib/market-data/ingest.ts';
+import { readPrices } from '../src/lib/market-data/read.ts';
+const reference = {symbol:'AAPL',name:'Apple',providerSymbol:'AAPL',currency:'USD',exchange:'NASDAQ',mic:'XNGS',timezone:'America/New_York'};
+const bar=(date,close=100)=>({date,open:close,high:close+1,low:close-1,close,volume:1000});
+test('daily persistence is idempotent, incremental, lease-protected and retains last-good data',async(t)=>{
+ const pg=new PGlite();t.after(()=>pg.close());
+ for(const file of ['0000_initial_schema.sql','0001_better_auth.sql','0002_amused_purple_man.sql'])await pg.exec(await readFile(new URL('../drizzle/'+file,import.meta.url),'utf8'));
+ const repo=marketRepository(drizzle(pg,{schema}));let calls=[];
+ let bars=[bar('2026-10-08'),bar('2026-10-09',101)];
+ const provider={reference:async()=>reference,history:async(r,start,end)=>{calls.push({start,end});return bars;}};
+ const now=new Date('2026-10-10T12:00:00Z');
+ assert.equal((await ingestSymbol(repo,provider,'AAPL',{now})).status,'updated');
+ assert.ok(calls[0].start<'2022-01-01');
+ assert.equal((await repo.history('AAPL')).length,2);
+ assert.equal((await ingestSymbol(repo,provider,'AAPL',{now})).status,'cached');assert.equal(calls.length,1);
+ assert.equal((await ingestSymbol(repo,provider,'AAPL',{now,reconcile:true})).status,'updated');
+ assert.equal((await repo.history('AAPL')).length,2);
+ bars=[...bars,bar('2026-10-12',102)];
+ const later=new Date('2026-10-13T12:00:00Z');
+ await ingestSymbol(repo,provider,'AAPL',{now:later});assert.equal(calls.at(-1).start,'2026-09-25');
+ assert.equal((await repo.history('AAPL')).length,3);
+ const data=await readPrices(repo,'AAPL',later);assert.equal(data.quote.price,102);assert.equal(data.quote.previousClose,101);assert.equal(data.freshness.status,'current');
+ const result=await ingestSymbol(repo,{...provider,history:async()=>{throw Error('private provider details');}},'AAPL',{now:new Date('2026-10-14T12:00:00Z')});
+ assert.equal(result.status,'failed');assert.ok(!JSON.stringify(result).includes('private'));
+ assert.equal((await repo.history('AAPL')).length,3);assert.equal((await readPrices(repo,'AAPL')).freshness.status,'stale');
+ const token='00000000-0000-4000-8000-000000000001';const next=new Date('2026-10-15T12:00:00Z');
+ assert.equal(await repo.acquire('AAPL',token,next),true);
+ assert.equal(await repo.acquire('AAPL','00000000-0000-4000-8000-000000000002',next),false);
+ assert.equal(await repo.complete('AAPL','00000000-0000-4000-8000-000000000002',reference,bars,'2026-10-14',false,next),false);
+});
+test('completed-session cutoff respects New York date and publication buffer',()=>{
+ assert.equal(completedThrough(new Date('2026-10-14T05:00:00Z')),'2026-10-12');
+ assert.equal(completedThrough(new Date('2026-10-14T07:00:00Z')),'2026-10-13');
+ assert.equal(completedThrough(new Date('2026-01-14T08:00:00Z')),'2026-01-13');
+});
+test('adjusted overlap revisions trigger full reconciliation; malformed shortened backfills preserve data',async(t)=>{
+ const pg=new PGlite();t.after(()=>pg.close());
+ for(const file of ['0000_initial_schema.sql','0001_better_auth.sql','0002_amused_purple_man.sql'])await pg.exec(await readFile(new URL('../drizzle/'+file,import.meta.url),'utf8'));
+ const repo=marketRepository(drizzle(pg,{schema}));
+ let inputs=[];let history=[bar('2026-08-03'),bar('2026-10-09')];
+ const provider={reference:async()=>reference,history:async(r,start,end)=>{inputs.push(start);return history.filter(b=>b.date>=start&&b.date<=end);}};
+ await ingestSymbol(repo,provider,'AAPL',{now:new Date('2026-10-10T12:00:00Z')});
+ history=[bar('2026-08-03',50),bar('2026-10-09',50),bar('2026-10-12',51)];
+ assert.equal((await ingestSymbol(repo,provider,'AAPL',{now:new Date('2026-10-13T12:00:00Z')})).status,'updated');
+ assert.equal(inputs.length,3);assert.ok(inputs[2]<'2022-01-01');
+ assert.equal((await repo.history('AAPL'))[0].close,50);
+ history=[bar('2026-10-12',51)];
+ assert.equal((await ingestSymbol(repo,provider,'AAPL',{now:new Date('2026-10-14T12:00:00Z'),reconcile:true})).status,'failed');
+ assert.equal((await repo.history('AAPL')).length,3);
+});
+test('empty stored history remains unavailable; no provider access is needed to read',async()=>{
+ const repo={reference:async()=>null,history:async()=>[],state:async()=>null};
+ const data=await readPrices(repo,'AAPL');assert.equal(data.quote,null);assert.deepEqual(data.history,[]);assert.equal(data.freshness.status,'unavailable');
+});
+test('same-cutoff cache expires so delayed publication can be picked up',async()=>{
+ const now=new Date('2026-10-14T15:00:00Z');let requests=0;
+ const repo={state:async()=>({checkedThrough:'2026-10-13',succeededAt:new Date('2026-10-14T07:00:00Z'),reconciledAt:new Date('2026-10-14T07:00:00Z')}),acquire:async()=>true,history:async()=>[bar('2026-10-12')],reference:async()=>reference,complete:async()=>true,fail:async()=>assert.fail('should succeed')};
+ const provider={reference:async()=>reference,history:async()=>{requests++;return [bar('2026-10-12'),bar('2026-10-13')];}};
+ assert.equal((await ingestSymbol(repo,provider,'AAPL',{now})).status,'updated');assert.equal(requests,1);
+});

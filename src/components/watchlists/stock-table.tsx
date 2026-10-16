@@ -26,11 +26,11 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
     setDirection(next === key ? direction === "asc" ? "desc" : "asc" : next === "symbol" ? "asc" : "desc");
     setKey(next);
   }
-  if (!rows.length) return <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">No stocks saved yet. Use stock search above, open a stock, and choose <strong>Add to watchlist</strong>. <Link href="/stocks/AAPL" className="text-teal-800 underline">Explore AAPL</Link>.</p>;
+  if (!rows.length) return <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">No stocks saved yet. Use stock search above, open a stock, and choose <strong>Add to watchlist</strong>. <Link href="/screener" className="text-teal-800 underline">Explore supported stocks</Link>.</p>;
   return <>
     <div className="overflow-x-auto rounded-lg border border-slate-200" role="region" aria-label={`${name} stocks`} tabIndex={0}>
       <table className="w-full min-w-[900px] text-left text-sm">
-        <caption className="sr-only">{name}: saved stocks and demo metrics. Use column buttons to sort. Unavailable values sort last.</caption>
+        <caption className="sr-only">{name}: saved stocks and daily metrics. Use column buttons to sort. Unavailable values sort last.</caption>
         <thead className="bg-slate-50 text-slate-600"><tr>
           {columns.map((column) => <th key={column.key} scope="col" aria-sort={key === column.key ? direction === "asc" ? "ascending" : "descending" : "none"} className="px-4 py-3 font-medium">
             <button className="rounded text-left hover:text-teal-800" onClick={() => sort(column.key)}>{column.label}<span aria-hidden="true"> {key === column.key ? direction === "asc" ? "↑" : "↓" : "↕"}</span></button>
@@ -41,7 +41,8 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
           <th scope="row" className="px-4 py-4 font-normal">
             <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline underline-offset-2">{row.symbol}</Link>
             <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
-            <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "No sample history"}</span>
+            <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "History unavailable"}</span>
+            {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Stored data · refresh overdue or failed</span>}
           </th>
           <td className="px-4 py-4 tabular-nums">{row.price === null ? <span className="text-slate-500">Unavailable</span> : <>{new Intl.NumberFormat("en-US", { style: "currency", currency: row.currency }).format(row.price)}<span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span></>}</td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.return1d} format={signedPercent.format} /></td>
@@ -54,6 +55,6 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
         </tr>)}</tbody>
       </table>
     </div>
-    <p className="text-xs leading-5 text-slate-500">Volatility is annualized from 20 daily returns. Relative volume needs the current volume and 20 prior sessions; the demo supplies no volume. Other unavailable metrics lack sufficient valid history. Unavailable values sort last in both directions.</p>
+    <p className="text-xs leading-5 text-slate-500">Volatility is annualized from 20 daily returns. Relative volume needs the current volume and 20 prior sessions; missing volume remains unavailable. Other unavailable metrics lack sufficient valid history. Unavailable values sort last in both directions.</p>
   </>;
 }

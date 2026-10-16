@@ -11,6 +11,7 @@ export type ActivityRow = Stock & {
   metrics: MetricSnapshot;
   anomalies: AnomalySnapshot;
   failed: boolean;
+  freshness?: StockPrices["freshness"];
 };
 export type ActivityReport = {
   rows: ActivityRow[];
@@ -21,10 +22,10 @@ export type ActivityReport = {
 
 /** One request per catalog symbol; no persistence, changed thresholds, or invented history. */
 export async function getUnusualActivity(
-  universe: readonly Stock[] = listStocks(),
+  universe?: readonly Stock[],
   loadPrices: (symbol: string) => Promise<StockPrices> = getStockPrices,
 ): Promise<ActivityReport> {
-  const unique = [...new Map(universe.map((stock) => [stock.symbol, stock])).values()];
+  const unique = [...new Map((universe ?? await listStocks()).map((stock) => [stock.symbol, stock])).values()];
   const rows = await Promise.all(unique.map(async (stock): Promise<ActivityRow> => {
     try {
       const data = await loadPrices(stock.symbol);
@@ -38,6 +39,7 @@ export async function getUnusualActivity(
         metrics: calculateMetrics(data.history, asOf),
         anomalies: calculateAnomalies(data.history, asOf),
         failed: false,
+        freshness: data.freshness,
       };
     } catch {
       return { ...stock, price: null, currency: "USD", priceAsOf: null,

@@ -25,7 +25,7 @@ export function StockAnomalies({ snapshot }: { snapshot: AnomalySnapshot }) {
   return <section aria-labelledby="anomalies-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
     <h2 id="anomalies-heading" className="text-xl font-semibold tracking-tight">Historical activity context</h2>
     <p className="mt-2 text-sm text-slate-600">{summaries[snapshot.status]}</p>
-    <p className="mt-2 text-xs text-slate-500">{snapshot.asOf ? `As of ${snapshot.asOf} · ` : ""}{snapshot.evaluatedRules} of {snapshot.rules.length} rules evaluated · Synthetic demo data</p>
+    <p className="mt-2 text-xs text-slate-500">{snapshot.asOf ? `As of ${snapshot.asOf} · ` : ""}{snapshot.evaluatedRules} of {snapshot.rules.length} rules evaluated · Completed daily observations</p>
     {snapshot.reasons.length > 0 && <ul aria-label="Flagged activity" className="mt-4 flex flex-wrap gap-2">
       {snapshot.reasons.map((reason) => <li key={reason.id} className="rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-900">{reason.label}</li>)}
     </ul>}

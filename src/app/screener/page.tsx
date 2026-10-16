@@ -1,3 +1,4 @@
+import { MarketDataNotice } from "@/components/market-data-notice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ScreenerFilterForm } from "@/components/screener/filter-form";
@@ -18,7 +19,7 @@ export default async function ScreenerPage({ searchParams }: { searchParams: Pro
   const incomplete = results?.excluded.filter((item) => item.status === "unavailable" || item.status === "failed") ?? [];
   return <div className="space-y-6">
     <header><p className="text-sm font-medium uppercase tracking-wider text-teal-800">Quantitative discovery</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Stock Screener</h1><p className="mt-3 text-slate-600">Find securities that meet your conditions using QuantSignal’s shared metrics.</p></header>
-    <aside className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">Demo catalog: 12 securities. Only AAPL and MSFT have synthetic price history; no symbols have volume history. These are sample observations, not live market data. Unavailable values are never treated as zero.</aside>
+    <MarketDataNotice />
     <ScreenerFilterForm params={params} state={state} errors={errors} />
     {results && <section aria-labelledby="screener-results-heading" className="space-y-4">
       <div><h2 id="screener-results-heading" className="text-xl font-semibold">Matches ({results.matches.length})</h2><p className="mt-2 text-sm text-slate-600">{results.counts.total} securities screened · {results.counts.nonMatching} do not match · {results.counts.unavailable} lack an active filter’s data · {results.counts.failed} failed to load.</p><p className="mt-1 text-xs text-slate-500">With no active filters, all successfully loaded catalog entries appear, including those without history. Sort any column; unavailable values stay last.</p></div>

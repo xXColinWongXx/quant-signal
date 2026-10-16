@@ -46,7 +46,7 @@ export function StockMetrics({ metrics, currency }: { metrics: MetricSnapshot; c
         <div className="mt-3 space-y-2 leading-6">
           <p>Returns use close(t) / close(t−N) − 1. Moving averages include the evaluation close. Windows count supplied observations, not calendar days.</p>
           <p>Relative volume excludes the evaluation session from its 20-session baseline. Volatility uses 20 simple returns (21 closes), sample standard deviation with divisor 19, and √252 annualization.</p>
-          <p>The chart timeframe does not change these metrics. Missing values are not filled or skipped. The current demo uses synthetic, unadjusted closes and supplies no volume; its weekdays do not model exchange holidays.</p>
+          <p>The chart timeframe does not change these metrics. Missing values are not filled or skipped. Data uses completed daily observations. Missing volume or closes remain unavailable.</p>
         </div>
       </details>
     </section>
