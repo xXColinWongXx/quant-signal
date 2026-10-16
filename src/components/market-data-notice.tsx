@@ -1,10 +1,22 @@
 import type { StockPrices } from "@/lib/market-data/prices";
+
+const refreshDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
+});
+
 export function MarketDataNotice({ freshness }: { freshness?: StockPrices["freshness"] }) {
-  return <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-    Daily/EOD data · Twelve Data · Split-adjusted prices. Analytics use completed daily observations, not real-time quotes.
-    {freshness && <> {freshness.status === "unavailable" ? "History unavailable." : freshness.status === "stale" ? "Refresh overdue or failed; showing stored observations." : "Stored data refreshed recently."}
-      {freshness.latestSession && <> Latest stored session: {freshness.latestSession}.</>}
-      {freshness.lastSuccess && <> Last successful refresh: {freshness.lastSuccess}.</>}
-    </>}
-  </p>;
+  const needsAttention = freshness?.status === "stale" || freshness?.status === "unavailable";
+  const refreshedAt = freshness?.lastSuccess ? new Date(freshness.lastSuccess) : null;
+  const validRefresh = refreshedAt && Number.isFinite(refreshedAt.getTime());
+  return <aside aria-label="Market data information" className={`rounded-xl border p-4 text-sm leading-6 ${needsAttention ? "border-amber-200 bg-amber-50 text-amber-950" : "border-slate-200 bg-slate-50 text-slate-600"}`}>
+    <p className="font-medium">Daily / end-of-day data · Twelve Data</p>
+    <p>Split-adjusted prices from completed daily observations. Not real-time quotes.</p>
+    {freshness && <div className="mt-2 border-t border-current/15 pt-2">
+      <p className="font-medium">{freshness.status === "unavailable" ? "History unavailable" : freshness.status === "stale" ? "Stored data may be out of date" : "Stored data refreshed recently"}</p>
+      {freshness.status === "stale" && <p>The refresh is overdue or failed. Values below reflect the stored sessions.</p>}
+      {freshness.status === "unavailable" && <p>No stored history is available. Missing observations are not treated as zero.</p>}
+      {freshness.latestSession && <p>Latest stored session: <time dateTime={freshness.latestSession}>{freshness.latestSession}</time></p>}
+      {validRefresh && <p>Last successful refresh: <time dateTime={freshness.lastSuccess!}>{refreshDate.format(refreshedAt)} UTC</time></p>}
+    </div>}
+  </aside>;
 }

@@ -15,7 +15,7 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
       <div><h1 className="text-3xl font-semibold tracking-tight">Unusual Activity</h1><p className="mt-2 text-slate-600">Discover securities meeting historical activity conditions, and understand why.</p></div>
       <RetryActivity />
     </div>
-    <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+    <div className="space-y-2 text-sm leading-6 text-slate-600">
       <MarketDataNotice />
       <p>Coverage: {coverage.total} supported securities. This is not a whole-market scan.</p>
       <p>{dates.length ? `Available analysis dates: ${dates[0]}${dates.length > 1 ? ` to ${dates.at(-1)}` : ""}.` : "No analysis dates available."} Conditions describe unusual activity, not predictions or trading recommendations.</p>

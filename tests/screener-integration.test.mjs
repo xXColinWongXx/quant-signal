@@ -33,7 +33,7 @@ test("URL roundtrip preserves applied results and sort order", async () => {
 });
 test("page renders all catalog entries, metric columns, sorting and reset", async () => {
   const html = await page({});
-  for (const text of ["Matches (12)", "Relative volume", "Return z-score", "Volume z-score", "Unavailable", "Apply filters", "Reset all", "Daily/EOD"]) assert.ok(html.includes(text), text);
+  for (const text of ["Matches (12)", "Relative volume", "Return z-score", "Volume z-score", "Unavailable", "Apply filters", "Reset all", "Daily / end-of-day data"]) assert.ok(html.includes(text), text);
   assert.match(html, /href="\/stocks\/AAPL"/);
   assert.match(html, /href="\/stocks\/BRK.B"/);
   assert.match(html, /method="get"/);
