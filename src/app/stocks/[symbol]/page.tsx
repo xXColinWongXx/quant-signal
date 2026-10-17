@@ -55,9 +55,9 @@ export default async function StockPage({ params }: Props) {
           </>
         ) : <p className="mt-3 text-slate-600">No price data available for this security. Historical data has not been loaded yet.</p>}
       </section>
+      <StockAnomalies snapshot={anomalies} />
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />
       <StockMetrics metrics={metrics} currency={data.currency} />
-      <StockAnomalies snapshot={anomalies} />
     </div>
   );
 }

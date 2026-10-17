@@ -1,3 +1,4 @@
+import { ActivityReasons } from "@/components/unusual-activity/reasons";
 import type { AnomalySnapshot } from "@/lib/anomalies";
 import type { AnomalyResult } from "@/lib/anomalies/types";
 
@@ -26,9 +27,9 @@ export function StockAnomalies({ snapshot }: { snapshot: AnomalySnapshot }) {
     <h2 id="anomalies-heading" className="text-xl font-semibold tracking-tight">Historical activity context</h2>
     <p className="mt-2 text-sm text-slate-600">{summaries[snapshot.status]}</p>
     <p className="mt-2 text-xs text-slate-500">{snapshot.asOf ? `As of ${snapshot.asOf} · ` : ""}{snapshot.evaluatedRules} of {snapshot.rules.length} rules evaluated · Completed daily observations</p>
-    {snapshot.reasons.length > 0 && <ul aria-label="Flagged activity" className="mt-4 flex flex-wrap gap-2">
-      {snapshot.reasons.map((reason) => <li key={reason.id} className="rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-900">{reason.label}</li>)}
-    </ul>}
+    {snapshot.reasons.length > 0 && <div className="mt-4">
+      <ActivityReasons anomalies={snapshot} />
+    </div>}
     <dl className="mt-6 grid gap-4 sm:grid-cols-2">
       {snapshot.rules.map((rule) => <div key={rule.id} className="rounded-xl border border-slate-200 p-4">
         <dt className="font-medium">{rule.label}</dt>
