@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { registerHooks } from "node:module";
+import "./helpers/register-tsx.mjs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { parseScreenerQuery } from "../src/lib/screener/filters.ts";
+import { calculateMetrics } from "../src/lib/metrics/index.ts";
+import { calculateAnomalies } from "../src/lib/anomalies/index.ts";
+
+// Table presentation does not need to invoke authenticated mutation actions.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === "./mutation-form" && context.parentURL?.endsWith("/stock-table.tsx")) {
+      return { url: "data:text/javascript,export function MutationForm(){return null}", shortCircuit: true };
+    }
+    return nextResolve(specifier, context);
+  },
+});
+const { ScreenerFilterForm } = await import("../src/components/screener/filter-form.tsx");
+const { ScreenerResultsTable } = await import("../src/components/screener/results-table.tsx");
+const { WatchlistStockTable } = await import("../src/components/watchlists/stock-table.tsx");
+const { PriceChart } = await import("../src/components/price-chart.tsx");
+const render = (component, props) => renderToStaticMarkup(createElement(component, props));
+const history = Array.from({ length: 70 }, (_, i) => ({
+  date: new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10),
+  close: 100 + i + Math.sin(i),
+}));
+const row = {
+  symbol: "TEST", name: "A long company name that must wrap inside its column", currency: "USD",
+  price: history.at(-1).close, priceAsOf: history.at(-1).date,
+  metrics: calculateMetrics(history, history.at(-1).date),
+  anomalies: calculateAnomalies(history, history.at(-1).date),
+};
+
+test("responsive filter controls retain every input, URL values, and reset navigation", () => {
+  const params = { return20d: "10", return20dOp: "lt", aboveSma20: "true" };
+  const html = render(ScreenerFilterForm, { params, state: parseScreenerQuery(params).state, errors: [] });
+  assert.match(html, /method="get"/);
+  assert.match(html, /grid-cols-\[minmax\(0,3fr\)_minmax\(0,2fr\)\]/);
+  assert.equal((html.match(/inputMode="decimal"/g) ?? []).length, 2);
+  for (const key of ["return1d", "return20d", "relVolume", "volatility", "returnZScore", "volumeZScore", "aboveSma20", "aboveSma50"]) {
+    assert.ok(html.includes('name="' + key + '"'));
+  }
+  assert.match(html, /value="lt" selected/);
+  assert.match(html, /value="10"/);
+  assert.match(html, /href="\/screener"/);
+  assert.match(html, /min-h-11/);
+});
+
+test("wide tables retain all metrics with keyboard scroll regions and pinned security cells", () => {
+  const state = parseScreenerQuery({ return20d: "10" }).state;
+  for (const [component, props, label] of [
+    [ScreenerResultsTable, { rows: [row], state }, "Screener results"],
+    [WatchlistStockTable, { id: "list", name: "My list", rows: [row] }, "My list stocks"],
+  ]) {
+    const html = render(component, props);
+    assert.ok(html.includes('aria-label="' + label + '"'));
+    assert.match(html, /aria-describedby="[^"]+"/);
+    assert.match(html, /tabindex="0"/);
+    assert.match(html, /Scroll horizontally/);
+    assert.match(html, /sticky left-0/);
+    assert.match(html, /break-words/);
+    for (const text of ["TEST", row.name, "1D return", "20D return", "Relative volume", "20D volatility", "Unavailable"]) {
+      assert.ok(html.includes(text), text);
+    }
+    assert.match(html, /href="\/stocks\/TEST"/);
+  }
+  const screener = render(ScreenerResultsTable, { rows: [row], state });
+  assert.match(screener, /return20d=10/);
+  assert.match(screener, /Volume z-score/);
+  assert.match(screener, /Price vs. SMA50/);
+});
+
+test("chart provides mobile text labels and preserves desktop axes, controls, and price data", () => {
+  const html = render(PriceChart, { history, symbol: "TEST" });
+  assert.match(html, /h-56 w-full min-w-0 sm:aspect-\[800\/290\] sm:h-auto/);
+  assert.match(html, /text-xs tabular-nums/);
+  assert.match(html, /class="hidden sm:block"/);
+  assert.match(html, /vector-effect="non-scaling-stroke"/);
+  assert.match(html, /role="img"/);
+  for (const text of ["1M", "3M", "1Y", "View price data", history.at(-1).date, history.at(-1).close.toFixed(2)]) {
+    assert.ok(html.includes(text), text);
+  }
+  assert.match(html, /aria-label="TEST price observations" tabindex="0"/);
+});
+
+test("responsive chart keeps missing and insufficient history explicit", () => {
+  const missing = history.map((point, index) => index === history.length - 3 ? { ...point, close: null } : point);
+  const html = render(PriceChart, { history: missing, symbol: "TEST" });
+  assert.match(html, /Some closes are missing/);
+  assert.ok(!html.includes("<polyline"));
+  const empty = render(PriceChart, { history: [], symbol: "TEST" });
+  assert.match(empty, /Not enough price history/);
+  assert.ok(!empty.includes("<svg"));
+});
