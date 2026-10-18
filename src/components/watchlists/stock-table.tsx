@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { WatchlistRow } from "@/lib/watchlists/rows";
 import { sortWatchlistRows, type SortDirection, type SortKey } from "@/lib/watchlists/sorting";
 import type { MetricResult } from "@/lib/metrics/types";
@@ -20,6 +20,7 @@ function MetricCell({ result, format }: { result: MetricResult; format: (value: 
 }
 
 export function WatchlistStockTable({ id, name, rows }: { id: string; name: string; rows: WatchlistRow[] }) {
+  const scrollHintId = useId();
   const [key, setKey] = useState<SortKey>("symbol");
   const [direction, setDirection] = useState<SortDirection>("asc");
   function sort(next: SortKey) {
@@ -28,17 +29,18 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
   }
   if (!rows.length) return <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">No stocks saved yet. Use stock search above, open a stock, and choose <strong>Add to watchlist</strong>. <Link href="/screener" className="text-teal-800 underline">Explore supported stocks</Link>.</p>;
   return <>
-    <div className="overflow-x-auto rounded-lg border border-slate-200" role="region" aria-label={`${name} stocks`} tabIndex={0}>
+    <p id={scrollHintId} className="text-xs leading-5 text-slate-500">Scroll horizontally to see all metrics and stock actions. The security column stays visible.</p>
+    <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-slate-200" role="region" aria-label={`${name} stocks`} aria-describedby={scrollHintId} tabIndex={0}>
       <table className="w-full min-w-[900px] text-left text-sm">
         <caption className="sr-only">{name}: saved stocks and daily metrics. Use column buttons to sort. Unavailable values sort last.</caption>
         <thead className="bg-slate-50 text-slate-600"><tr>
-          {columns.map((column) => <th key={column.key} scope="col" aria-sort={key === column.key ? direction === "asc" ? "ascending" : "descending" : "none"} className="px-4 py-3 font-medium">
-            <button className="rounded text-left hover:text-teal-800" onClick={() => sort(column.key)}>{column.label}<span aria-hidden="true"> {key === column.key ? direction === "asc" ? "↑" : "↓" : "↕"}</span></button>
+          {columns.map((column) => <th key={column.key} scope="col" aria-sort={key === column.key ? direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${column.key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-slate-50 sm:w-48 sm:min-w-48 sm:max-w-48" : ""}`}>
+            <button className="min-h-11 rounded text-left hover:text-teal-800" onClick={() => sort(column.key)}>{column.label}<span aria-hidden="true"> {key === column.key ? direction === "asc" ? "↑" : "↓" : "↕"}</span></button>
           </th>)}
           <th scope="col" className="px-4 py-3 font-medium">Manage</th>
         </tr></thead>
         <tbody className="divide-y divide-slate-100">{sortWatchlistRows(rows, key, direction).map((row) => <tr key={row.symbol}>
-          <th scope="row" className="px-4 py-4 font-normal">
+          <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-white px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
             <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline underline-offset-2">{row.symbol}</Link>
             <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
             <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "History unavailable"}</span>

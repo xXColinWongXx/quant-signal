@@ -1,3 +1,4 @@
+import { useId } from "react";
 import Link from "next/link";
 import type { ActivityRow } from "@/lib/unusual-activity/query";
 import { formatActivityValue, unavailableMessage, type ActivityFormat } from "@/lib/unusual-activity/formatting";
@@ -14,15 +15,18 @@ const columns: { key: NumericKey; label: string; format: ActivityFormat }[] = [
 ];
 
 export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; state: ScreenerState }) {
+  const scrollHintId = useId();
   function heading(key: SortKey, label: string, active = false) {
     const selected = state.sort === key;
     const direction = selected ? state.direction === "asc" ? "desc" : "asc" : key === "symbol" ? "asc" : "desc";
-    return <th key={key} scope="col" aria-sort={selected ? state.direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${active ? "bg-teal-50" : ""}`}>
-      <Link href={screenerUrl({ ...state, sort: key, direction })} className="rounded hover:text-teal-800">{label}<span aria-hidden="true"> {selected ? state.direction === "asc" ? "↑" : "↓" : "↕"}</span></Link>
+    return <th key={key} scope="col" aria-sort={selected ? state.direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-slate-50 sm:w-48 sm:min-w-48 sm:max-w-48" : ""} ${active ? "bg-teal-50" : ""}`}>
+      <Link href={screenerUrl({ ...state, sort: key, direction })} className="inline-flex min-h-11 items-center rounded hover:text-teal-800">{label}<span aria-hidden="true"> {selected ? state.direction === "asc" ? "↑" : "↓" : "↕"}</span></Link>
       {active && <span className="mt-1 block text-xs text-teal-800">Filter active</span>}
     </th>;
   }
-  return <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" role="region" aria-label="Screener results" tabIndex={0}>
+  return <>
+    <p id={scrollHintId} className="text-xs leading-5 text-slate-500">Scroll horizontally to see all metrics. The security column stays visible.</p>
+    <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 bg-white" role="region" aria-label="Screener results" aria-describedby={scrollHintId} tabIndex={0}>
     <table className="w-full min-w-[1250px] text-left text-sm">
       <caption className="sr-only">Matching securities. Column links sort results and preserve filters. Unavailable values sort last.</caption>
       <thead className="bg-slate-50 text-slate-600"><tr>
@@ -31,7 +35,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
         {smaFilters.map((key) => heading(key, key === "aboveSma20" ? "Price vs. SMA20" : "Price vs. SMA50", state.sma[key] !== undefined))}
       </tr></thead>
       <tbody className="divide-y divide-slate-100">{rows.map((row) => <tr key={row.symbol}>
-        <th scope="row" className="px-4 py-4 font-normal">
+        <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-white px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
           <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline">{row.symbol}</Link>
           <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
           <span className="mt-1 block text-xs text-slate-500">{row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "History unavailable"}</span>
@@ -51,5 +55,6 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
         })}
       </tr>)}</tbody>
     </table>
-  </div>;
+  </div>
+  </>;
 }
