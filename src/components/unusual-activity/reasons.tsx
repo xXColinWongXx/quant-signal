@@ -4,12 +4,12 @@ import { unavailableMessage } from "@/lib/unusual-activity/formatting";
 /** The engine supplies the triggered reasons and thresholds; this component only explains them. */
 export function ActivityReasons({ anomalies }: { anomalies: AnomalySnapshot }) {
   const unavailable = anomalies.rules.filter((rule) => rule.status === "unavailable");
-  return <div className="space-y-4">
+  return <div className="space-y-4 rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+    <h3 className="text-sm font-semibold text-amber-950">Why flagged</h3>
     <div className="flex flex-wrap gap-2" aria-label="Activity labels">
-      {anomalies.reasons.map((reason) => <span key={reason.id} className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">{reason.label}</span>)}
+      {anomalies.reasons.map((reason) => <span key={reason.id} className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">{reason.label}</span>)}
     </div>
     <div>
-      <h3 className="text-sm font-semibold">Why flagged</h3>
       <ul className="mt-2 space-y-2 text-sm text-slate-600">
         {anomalies.reasons.map((reason) => <li key={reason.id}>
           <span className="font-medium text-slate-800">{reason.label}: </span>

@@ -32,7 +32,7 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
         <div role="group" aria-label="Chart timeframe" className="flex gap-1 rounded-lg bg-slate-100 p-1">
           {(["1M", "3M", "1Y"] as const).map((range) => (
             <button key={range} type="button" aria-pressed={timeframe === range} onClick={() => setTimeframe(range)}
-              className={`rounded-md px-3 py-2 text-sm font-medium ${timeframe === range ? "bg-white text-teal-800 shadow-sm" : "text-slate-600 hover:bg-white/60"}`}>
+              className={`min-h-11 rounded-md px-3 py-2 text-sm font-medium ${timeframe === range ? "bg-white text-teal-800 shadow-sm" : "text-slate-600 hover:bg-white/60"}`}>
               {range}
             </button>
           ))}
@@ -44,20 +44,26 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
         <>
           <p role="status" className="mt-5 text-sm text-slate-500">{first.date} to {last.date} · {points.length} observations</p>
           {gaps && <p className="text-sm text-amber-800">Some closes are missing; the connecting line is omitted to avoid bridging data gaps.</p>}
-          <svg viewBox="0 0 800 290" role="img" aria-label={`${symbol} daily closing prices in ${currency}, ${timeframe}, ${first.date} to ${last.date}. Starts at ${first.close.toFixed(2)} and ends at ${last.close.toFixed(2)}.`} className="mt-4 w-full">
+          <div className="mt-4 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-1 sm:block">
+            <div aria-hidden="true" className="flex h-56 flex-col justify-between pb-5 pt-3 text-xs tabular-nums text-slate-500 sm:hidden">
+              {[high, (low + high) / 2, low].map((value) => <span key={value}>{value.toFixed(2)}</span>)}
+            </div>
+          <svg preserveAspectRatio="none" viewBox="0 0 800 290" role="img" aria-label={`${symbol} daily closing prices in ${currency}, ${timeframe}, ${first.date} to ${last.date}. Starts at ${first.close.toFixed(2)} and ends at ${last.close.toFixed(2)}.`} className="h-56 w-full min-w-0 sm:aspect-[800/290] sm:h-auto">
             {[low, (low + high) / 2, high].map((value) => (
               <g key={value}>
                 <line x1="64" x2="776" y1={y(value)} y2={y(value)} stroke="#e2e8f0" />
-                <text x="54" y={y(value) + 4} textAnchor="end" fill="#64748b" fontSize="12">{value.toFixed(2)}</text>
+                <text className="hidden sm:block" x="54" y={y(value) + 4} textAnchor="end" fill="#64748b" fontSize="12">{value.toFixed(2)}</text>
               </g>
             ))}
-            {!gaps && <polyline points={line} fill="none" stroke="#0f766e" strokeWidth="2.5" strokeLinejoin="round" />}
-            <text x="64" y="283" fill="#64748b" fontSize="12">{first.date}</text>
-            <text x="776" y="283" textAnchor="end" fill="#64748b" fontSize="12">{last.date}</text>
+            {!gaps && <polyline points={line} fill="none" stroke="#0f766e" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />}
+            <text className="hidden sm:block" x="64" y="283" fill="#64748b" fontSize="12">{first.date}</text>
+            <text className="hidden sm:block" x="776" y="283" textAnchor="end" fill="#64748b" fontSize="12">{last.date}</text>
           </svg>
+          </div>
+          <div aria-hidden="true" className="mt-1 flex flex-wrap justify-between gap-2 text-xs tabular-nums text-slate-500 sm:hidden"><span>{first.date}</span><span>{last.date}</span></div>
           <details className="mt-4 text-sm text-slate-600">
             <summary className="w-fit cursor-pointer rounded text-teal-800">View price data</summary>
-            <div className="mt-3 max-h-64 overflow-auto">
+            <div className="mt-3 max-h-64 overflow-auto" role="region" aria-label={`${symbol} price observations`} tabIndex={0}>
               <table className="w-full text-left tabular-nums">
                 <caption className="sr-only">{symbol} daily prices for {timeframe}</caption>
                 <thead><tr><th scope="col" className="py-2">Date</th><th scope="col" className="py-2 text-right">Close ({currency})</th></tr></thead>

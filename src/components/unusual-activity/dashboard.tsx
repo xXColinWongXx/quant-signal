@@ -49,6 +49,7 @@ function ActivityCard({ row }: { row: ActivityRow }) {
         {row.priceAsOf && <p className="mt-1 text-xs text-slate-500">Price date: {row.priceAsOf}</p>}
       </div>
     </div>
+    <ActivityReasons anomalies={row.anomalies} />
     <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
       {metrics.map((metric) => <div key={metric.label}>
         <dt className="text-xs text-slate-500">{metric.label}</dt>
@@ -56,7 +57,6 @@ function ActivityCard({ row }: { row: ActivityRow }) {
         {metric.result.reason && <dd className="mt-1 text-xs text-slate-500">{unavailableMessage(metric.result.reason)}</dd>}
       </div>)}
     </dl>
-    <div className="border-t border-slate-100 pt-4"><ActivityReasons anomalies={row.anomalies} /></div>
     <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="inline-block rounded text-sm font-medium text-teal-800 underline">Analyze {row.symbol}</Link>
   </article>;
 }
