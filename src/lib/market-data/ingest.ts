@@ -40,6 +40,10 @@ export async function ingestSymbol(repository: MarketRepository, provider: Marke
     if (reconciled && existing.length) {
       const retainedStart = existing.find((bar) => bar.date >= backfillStart)?.date;
       if (retainedStart && bars[0].date > shiftDate(retainedStart, 7)) throw new MarketDataError("invalid_data");
+      // A replacement must reach the latest known session in the requested window.
+      // A successful but truncated response must not erase newer stored history.
+      const retainedEnd = existing.findLast((bar) => bar.date >= backfillStart && bar.date <= through)?.date;
+      if (retainedEnd && bars.at(-1)!.date < retainedEnd) throw new MarketDataError("invalid_data");
     }
     if (!await repository.complete(symbol, token, reference, bars, through, reconciled, options.now ?? new Date())) throw new MarketDataError("unavailable");
     return { symbol, status: "updated" as const, bars: bars.length };
