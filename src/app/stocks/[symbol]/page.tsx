@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AddToWatchlist } from "@/components/watchlists/add-to-watchlist";
-import { StockAnomalies } from "@/components/stock-anomalies";
+import { StockAnomalies, StockActivitySummary } from "@/components/stock-anomalies";
 import { calculateAnomalies } from "@/lib/anomalies";
 import { StockMetrics } from "@/components/stock-metrics";
 import { calculateMetrics } from "@/lib/metrics";
@@ -40,7 +40,6 @@ export default async function StockPage({ params }: Props) {
         <p className="mt-2 text-slate-600">{stock.name}</p>
       </div>
       <div><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
-      <MarketDataNotice freshness={data.freshness} />
       <section aria-label="Price quote" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
         <h2 className="text-sm font-medium text-slate-500">Latest daily close · {data.currency}</h2>
         {data.quote ? (
@@ -55,9 +54,14 @@ export default async function StockPage({ params }: Props) {
           </>
         ) : <p className="mt-3 text-slate-600">No price data available for this security. Historical data has not been loaded yet.</p>}
       </section>
-      <StockAnomalies snapshot={anomalies} />
+      <MarketDataNotice freshness={data.freshness} />
+      <StockActivitySummary snapshot={anomalies} />
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />
       <StockMetrics metrics={metrics} currency={data.currency} />
+      <details className="rounded-2xl border border-slate-200 p-5">
+        <summary className="cursor-pointer font-medium text-teal-800">Activity calculation and rule details</summary>
+        <div className="mt-4"><StockAnomalies snapshot={anomalies} /></div>
+      </details>
     </div>
   );
 }
