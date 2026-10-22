@@ -12,16 +12,29 @@ The goal is to maximize:
 
 ## Current Status
 
+### Product-completion pass
+
+- [x] Existing stock pages, watchlists, metrics, anomaly detection, unusual activity, and URL-based screener implemented.
+- [x] Market shows daily gainers/declines, relative volume, volatility, and 20-session momentum even without anomalies. Rankings reuse existing outputs and do not imply anomaly qualification.
+- [x] Stock detail places compact activity context and the existing chart before grouped metrics and expandable diagnostics.
+- [x] Renewable ingestion job lease and normal incremental refresh verified for the bootstrap universe.
+- [ ] Configure and verify production EOD scheduling and operational failure monitoring.
+- [ ] Confirm provider daily quota and public display/storage licensing.
+- [ ] Expand the centralized 12-symbol development universe to the approved 50-stock V1 target after those gates.
+- [ ] Complete QA hardening and deployment verification.
+
+See `docs/MARKET_OPERATIONS.md` for refresh commands, measured results, limitations, and release gates. Historical similar-event exploration is not implemented by this pass; current historical normalization should not be represented as a complete explorer.
+
 ### Setup
 
 - [x] Choose project direction
 - [x] Create source-of-truth planning document
 - [x] Create Next.js project
 - [x] Initialize local Git repository
-- [ ] Add compact Codex documentation
+- [x] Add compact Codex documentation
 - [ ] Create/push GitHub repository
-- [ ] Confirm local dev server and basic checks
-- [ ] Begin tutorial-derived application shell
+- [x] Confirm local dev server and basic checks
+- [x] Begin tutorial-derived application shell
 
 Update this section as the actual repository progresses.
 
