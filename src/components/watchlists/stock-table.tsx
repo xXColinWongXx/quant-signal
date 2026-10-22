@@ -44,7 +44,7 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
             <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline underline-offset-2">{row.symbol}</Link>
             <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
             <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "History unavailable"}</span>
-            {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Stored data · refresh overdue or failed</span>}
+            {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Older session · data out of date</span>}
           </th>
           <td className="px-4 py-4 tabular-nums">{row.price === null ? <span className="text-slate-500">Unavailable</span> : <>{new Intl.NumberFormat("en-US", { style: "currency", currency: row.currency }).format(row.price)}<span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span></>}</td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.return1d} format={signedPercent.format} /></td>

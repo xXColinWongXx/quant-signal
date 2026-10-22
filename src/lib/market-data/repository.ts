@@ -1,4 +1,4 @@
-import { and, asc, eq, or, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, eq, or, isNull, lt, gt, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "../../db/schema.ts";
 import type { DailyBar, StockReference } from "./types.ts";
@@ -23,6 +23,12 @@ export function marketRepository(db: PostgresJsDatabase<typeof schema>) {
         target: marketRefresh.symbol, set: values,
         setWhere: and(or(isNull(marketRefresh.leaseUntil), lt(marketRefresh.leaseUntil, now)), or(isNull(marketRefresh.retryAfter), lt(marketRefresh.retryAfter, now))),
       }).returning({ token: marketRefresh.leaseToken });
+      return rows.length === 1;
+    },
+    async renew(symbol: string, token: string, now: Date) {
+      const rows = await db.update(marketRefresh).set({ leaseUntil: new Date(now.getTime() + 10 * 60_000) })
+        .where(and(eq(marketRefresh.symbol, symbol), eq(marketRefresh.leaseToken, token), gt(marketRefresh.leaseUntil, now)))
+        .returning({ token: marketRefresh.leaseToken });
       return rows.length === 1;
     },
     async release(symbol: string, token: string) {

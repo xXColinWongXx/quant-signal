@@ -70,3 +70,20 @@ test("complete corrections remain idempotent and retry backoff blocks provider c
   assert.equal(calls, before);
   assert.equal((await ingestSymbol(repo, provider, "AAPL", { now: new Date(now.getTime() + 16 * 60_000), reconcile: true })).status, "updated");
 });
+test("job leases renew beyond ten minutes but cannot revive expired or stolen ownership", async (t) => {
+  const { repo } = await setup(t);
+  const token = "00000000-0000-4000-8000-000000000003";
+  const other = "00000000-0000-4000-8000-000000000004";
+  await repo.acquire("__market_sync__", token, now);
+  for (const minutes of [8, 16, 24]) {
+    const time = new Date(now.getTime() + minutes * 60_000);
+    assert.equal(await repo.renew("__market_sync__", token, time), true);
+    assert.equal(await repo.acquire("__market_sync__", other, time), false);
+  }
+  const expired = new Date(now.getTime() + 35 * 60_000);
+  assert.equal(await repo.renew("__market_sync__", token, expired), false);
+  assert.equal(await repo.acquire("__market_sync__", other, expired), true);
+  assert.equal(await repo.renew("__market_sync__", token, expired), false);
+  await repo.release("__market_sync__", token);
+  assert.equal((await repo.state("__market_sync__")).leaseToken, other);
+});

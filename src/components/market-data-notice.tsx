@@ -12,10 +12,10 @@ export function MarketDataNotice({ freshness }: { freshness?: StockPrices["fresh
     <p className="font-medium">Daily / end-of-day data · Twelve Data</p>
     <p>Split-adjusted prices from completed daily observations. Not real-time quotes.</p>
     {freshness && <div className="mt-2 border-t border-current/15 pt-2">
-      <p className="font-medium">{freshness.status === "unavailable" ? "History unavailable" : freshness.status === "stale" ? "Stored data may be out of date" : "Stored data refreshed recently"}</p>
-      {freshness.status === "stale" && <p>The refresh is overdue or failed. Values below reflect the stored sessions.</p>}
-      {freshness.status === "unavailable" && <p>No stored history is available. Missing observations are not treated as zero.</p>}
-      {freshness.latestSession && <p>Latest stored session: <time dateTime={freshness.latestSession}>{freshness.latestSession}</time></p>}
+      <p className="font-medium">{freshness.status === "unavailable" ? "History unavailable" : freshness.status === "stale" ? "Daily data is out of date" : "Daily data updated recently"}</p>
+      {freshness.status === "stale" && <p>{freshness.refreshFailed ? "The latest update failed. Showing the last available session." : "Data is out of date. Showing the last available session."}</p>}
+      {freshness.status === "unavailable" && <p>Price history is not available yet.</p>}
+      {freshness.latestSession && <p>Latest available session: <time dateTime={freshness.latestSession}>{freshness.latestSession}</time></p>}
       {validRefresh && <p>Last successful refresh: <time dateTime={freshness.lastSuccess!}>{refreshDate.format(refreshedAt)} UTC</time></p>}
     </div>}
   </aside>;
