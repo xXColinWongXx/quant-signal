@@ -13,6 +13,6 @@ export async function readPrices(repository: MarketRepository, symbol: string, n
     currency: reference?.currency ?? "USD", source: "twelve-data",
     quote: latest?.close != null ? { price: latest.close, previousClose: previous?.close ?? null, asOf: latest.date } : null,
     history: history.map(({ date, close, volume }) => ({ date, close, volume })),
-    freshness: { status: !history.length ? "unavailable" : stale ? "stale" : "current", lastSuccess, latestSession: latest?.date ?? null },
+    freshness: { status: !history.length ? "unavailable" : stale ? "stale" : "current", lastSuccess, latestSession: latest?.date ?? null, refreshFailed: !!state?.errorCode },
   };
 }

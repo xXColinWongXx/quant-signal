@@ -534,3 +534,9 @@ with an additional later retry if publication is delayed); no hosted scheduler i
 provisioned by this branch. No WebSockets, live quotes, new service, or Redis.
 Public display/storage/attribution rights must be confirmed with Twelve Data before
 public deployment. Never log request URLs, credentials, or raw provider errors.
+
+## Market experience and ingestion lease renewal
+
+`market-leaders.ts` ranks existing `ActivityReport.rows` values on the latest available analysis session. It never computes metrics or changes anomaly qualification. Presentation formatting remains separate. The original anomaly results supply all flagged labels.
+
+The CLI renews its owned job lease before each symbol and each paced request; expired ownership cannot be revived. Per-symbol transactional write protection remains in place. No database migration or provider format change is introduced. Production scheduling remains an external deployment gate; see `MARKET_OPERATIONS.md`.

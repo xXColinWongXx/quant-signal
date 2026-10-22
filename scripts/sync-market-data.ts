@@ -24,16 +24,23 @@ try {
   client = postgres(getDatabaseUrl(), { max: 1, connect_timeout: 10 });
   repository = marketRepository(drizzle(client, { schema }));
   if (!await repository.acquire("__market_sync__", jobToken, new Date())) throw new Error("Another sync is running.");
+  // Renew at every unit of work and immediately before each bounded API request.
+  // Never revive an expired lease or continue after another runner takes ownership.
+  const ensureLease = async () => {
+    if (!await repository!.renew("__market_sync__", jobToken, new Date())) throw new Error("Refresh lease lost.");
+  };
   let lastRequest = 0;
   // Shared pacing for reference and history requests: <= 7.5 credits/minute.
   const request: typeof fetch = async (input, init) => {
     const wait = Math.max(0, lastRequest + 8000 - Date.now());
     if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+    await ensureLease();
     lastRequest = Date.now();
     return fetch(input, init);
   };
   const provider = twelveData(key, request);
   for (const symbol of symbols) {
+    await ensureLease();
     const result = await ingestSymbol(repository, provider, symbol, { reconcile });
     console.log(`${result.symbol}: ${result.status}; ${result.bars} observations${"code" in result ? `; ${result.code}` : ""}`);
     if (result.status === "failed") { process.exitCode = 1; if (result.code === "rate_limit" || result.code === "access") break; }

@@ -292,3 +292,11 @@ Before adding a major feature:
 4. Can it be implemented fully rather than half-built?
 
 If not, defer it.
+
+## Implemented Market experience and V1 release scope
+
+Market combines anomaly-qualified results with descriptive rankings of existing daily returns, relative volume, annualized realized volatility, and 20-session momentum. A ranking is not an anomaly signal. Comparisons use the newest available common session represented in the report; older-session securities and missing values are omitted from those rankings, with coverage and dates shown. This is a tracked-universe view, not a whole-market scan.
+
+Stock analysis follows quote/session → compact activity explanation → historical chart → performance, trend, volume and volatility → expandable calculation/rule evidence. The existing 1M/3M/1Y chart is retained. The chart range does not alter metric calculations.
+
+The current 12-stock universe is a bootstrap limitation; 50 curated US stocks is the approved V1 target, pending quota, licensing, refresh and operational verification. Daily data is explicitly delayed/EOD. Production scheduling and public data rights remain release gates. Historical similar-event exploration remains outside this implementation; Validate currently means transparent historical baselines rather than a complete event-research workflow.

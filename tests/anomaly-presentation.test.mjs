@@ -87,8 +87,9 @@ test("quiet, incomplete, and unavailable assessments never claim to be flagged",
 
 test("stock route places activity context after quote and before chart and metrics", async () => {
   const html = renderToStaticMarkup(await StockPage({ params: Promise.resolve({ symbol: "AAPL" }) }));
-  before(html, 'aria-label="Price quote"', "Historical activity context");
-  before(html, "Historical activity context", "Price history");
-  before(html, "Historical activity context", "Core metrics");
+  before(html, 'aria-label="Price quote"', "Activity summary");
+  before(html, "Activity summary", "Price history");
+  before(html, "Price history", "Core metrics");
+  before(html, "Core metrics", "Historical activity context");
   assert.equal(html.split('id="anomalies-heading"').length - 1, 1);
 });

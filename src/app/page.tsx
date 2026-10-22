@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getUnusualActivity } from "@/lib/unusual-activity/query";
 import { ActivityOverview } from "@/components/unusual-activity/overview";
 
-export const metadata: Metadata = { title: "Unusual Activity" };
+export const metadata: Metadata = { title: "Market" };
 export const dynamic = "force-dynamic";
 
 export default async function MarketPage() {

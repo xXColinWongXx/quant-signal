@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import './helpers/register-tsx.mjs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { marketLeaders } from '../src/lib/unusual-activity/market-leaders.ts';
+const { MarketLeaders } = await import('../src/components/unusual-activity/market-leaders.tsx');
+const metric = (value) => ({ value, reason: value === null ? 'missing_volume' : null });
+const row = (symbol, change, overrides = {}) => ({ symbol, name: symbol + ' Company', failed: false, anomalies: { status: 'not_flagged' }, metrics: { asOf: '2026-10-20', return1d: metric(change), return20d: metric(change), relativeVolume: metric(null), volatility20d: metric(.2) }, ...overrides });
+test('signed leaders remain useful without anomalies; deterministic ties and missing metrics', () => {
+ const rows = [row('B', .1), row('A', .1), row('C', -.2), row('D', 0)];
+ const original = structuredClone(rows);
+ const result = marketLeaders(rows);
+ assert.deepEqual(result.groups[0].rows.map(({row})=>row.symbol), ['A','B']);
+ assert.deepEqual(result.groups[1].rows.map(({row})=>row.symbol), ['C']);
+ assert.equal(result.groups[2].rows.length, 0);
+ assert.deepEqual(rows, original);
+ const html = renderToStaticMarkup(createElement(MarketLeaders, { rows }));
+ assert.match(html, /Top daily gainers/);
+ assert.match(html, /href="\/stocks\/A"/);
+ assert.match(html, /No qualifying values/);
+ assert.ok(!html.includes('Unusual activity flagged'));
+});
+test('failed and older sessions are excluded rather than compared with newer data', () => {
+ const old = row('OLD', 9); old.metrics.asOf = '2026-10-19';
+ const invalid = row('INVALID', Infinity);
+ const result = marketLeaders([old, row('NEW', .01), row('FAIL', 100, {failed:true}), invalid]);
+ assert.equal(result.asOf, '2026-10-20');
+ assert.deepEqual(result.groups[0].rows.map(({row})=>row.symbol), ['NEW']);
+ assert.equal(marketLeaders([]).asOf, null);
+ assert.ok(marketLeaders([]).groups.every(group => !group.rows.length));
+});
