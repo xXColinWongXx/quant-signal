@@ -1,5 +1,6 @@
 "use client";
 
+import { Sparkline } from "@/components/market/sparkline";
 import Link from "next/link";
 import { useState } from "react";
 import type { ActivityRow } from "@/lib/unusual-activity/query";
@@ -12,15 +13,15 @@ export function ActivityDashboard({ rows }: { rows: ActivityRow[] }) {
   const [sort, setSort] = useState<ActivitySort>("returnZScore");
   return <section aria-labelledby="activity-results-heading" className="space-y-5">
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <h2 id="activity-results-heading" className="text-xl font-semibold">Flagged securities ({rows.length})</h2>
-      <label className="grid gap-2 text-sm font-medium">Sort results
+      <h2 id="activity-results-heading" className="text-xl font-semibold">Unusual activity ({rows.length})</h2>
+      <label className="flex flex-wrap items-center gap-2 text-xs font-medium">Sort results
         <select value={sort} onChange={(event) => setSort(event.target.value as ActivitySort)} className="max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
           {activitySortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </label>
     </div>
-    <p className="text-xs text-slate-500">Ordered by one metric, with unavailable values last and alphabetical ties. Sorting does not change which securities qualify.</p>
-    <div className="grid gap-6 lg:grid-cols-2">
+
+    <div className="grid gap-4 lg:grid-cols-2">
       {sortActivity(rows, sort).map((row) => <ActivityCard key={row.symbol} row={row} />)}
     </div>
   </section>;
@@ -36,7 +37,7 @@ function ActivityCard({ row }: { row: ActivityRow }) {
     { label: "Volume z-score", result: ruleValue("volumeZScore"), format: "z-score" },
     { label: "20D volatility · annualized", result: row.metrics.volatility20d, format: "volatility" },
   ];
-  return <article aria-labelledby={`activity-${row.symbol}`} className="min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+  return <article aria-labelledby={`activity-${row.symbol}`} className="panel min-w-0 space-y-4 border-t-2 border-t-amber-500 p-4">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         <h3 id={`activity-${row.symbol}`} className="text-xl font-semibold"><Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="rounded text-teal-800 underline underline-offset-4">{row.symbol}</Link></h3>
@@ -49,6 +50,7 @@ function ActivityCard({ row }: { row: ActivityRow }) {
         {row.priceAsOf && <p className="mt-1 text-xs text-slate-500">Price date: {row.priceAsOf}</p>}
       </div>
     </div>
+    <div className="flex items-center justify-between gap-3 border-y border-slate-100 py-2"><span className="text-xs text-slate-500">1M close history · independent scale</span><Sparkline history={row.sparkline} symbol={row.symbol} /></div>
     <ActivityReasons anomalies={row.anomalies} />
     <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
       {metrics.map((metric) => <div key={metric.label}>
