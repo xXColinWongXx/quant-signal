@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AccountPage() {
   const { user } = await requireSession();
   return (
-    <section className="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+    <section className="max-w-2xl panel p-5">
       <h1 className="text-3xl font-semibold tracking-tight">Your account</h1>
       <p className="mt-3 text-slate-600">You’re signed in to QuantSignal.</p>
       <dl className="my-8 space-y-5">

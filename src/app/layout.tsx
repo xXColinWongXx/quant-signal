@@ -31,28 +31,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-lg focus:bg-white focus:p-3">
           Skip to content
         </a>
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-6 sm:px-8">
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div>
-                <Link href="/" className="inline-flex items-center gap-3 rounded text-xl font-semibold tracking-tight">
-                  <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-lg bg-teal-800 font-mono text-sm text-white">QS</span>
-                  QuantSignal
-                </Link>
-                <p className="mt-2 text-sm text-slate-500">Quantitative Market Activity Monitor</p>
-              </div>
-              <StockSearch />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <Navigation />
-              <AccountNav />
-            </div>
+        <header className="workspace-header border-b border-slate-200 bg-white">
+          <div className="workspace-width flex flex-wrap items-center gap-x-8 gap-y-3 py-3">
+            <Link href="/" className="inline-flex items-center gap-2 rounded text-lg font-semibold tracking-tight">
+              <span aria-hidden="true" className="flex size-8 items-center justify-center rounded bg-teal-900 font-mono text-xs text-white">QS</span>
+              QuantSignal
+            </Link>
+            <div className="order-3 w-full border-t border-slate-100 pt-2 md:order-none md:w-auto md:border-0 md:pt-0"><Navigation /></div>
+            <div className="order-4 w-full md:order-none md:ml-auto md:w-auto"><StockSearch /></div>
+            <div className="ml-auto md:ml-0"><AccountNav /></div>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 sm:py-12">
+        <main id="main-content" tabIndex={-1} className="workspace-width min-w-0 flex-1 py-6">
           {children}
         </main>
-        <footer className="mx-auto w-full max-w-6xl px-5 py-6 text-xs text-slate-500 sm:px-8">
+        <footer className="workspace-width border-t border-slate-200 py-4 text-xs text-slate-500">
           Discover · Understand · Track · Validate
         </footer>
       </body>
