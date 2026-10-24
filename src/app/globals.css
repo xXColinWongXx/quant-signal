@@ -23,3 +23,18 @@ body {
   outline: 2px solid #0f766e;
   outline-offset: 4px;
 }
+
+/* Analytical workspace: shared rhythm, surfaces and numeric alignment. */
+.workspace-width { width: 100%; max-width: 1600px; margin-inline: auto; padding-inline: clamp(1rem, 2.5vw, 2.5rem); }
+.workspace-header { border-top: 3px solid #134e4a; }
+.panel { min-width: 0; border: 1px solid #dbe2e8; border-radius: .5rem; background: white; }
+.panel-heading { padding: 1rem; border-bottom: 1px solid #e2e8f0; }
+.eyebrow { font-size: .6875rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #64748b; }
+.numeric { font-variant-numeric: tabular-nums; }
+.data-table td { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.data-table tbody tr:hover > * { background-color: #f0fdfa; }
+.data-table th:not(:first-child) { text-align: right; }
+.data-table th:not(:first-child) a { justify-content: flex-end; }
+.data-table td, .data-table th { padding-top: .65rem; padding-bottom: .65rem; }
+summary { min-height: 2rem; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }

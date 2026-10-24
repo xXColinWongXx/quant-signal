@@ -1,0 +1,3 @@
+export function WorkspaceLoading({ title, message }: { title: string; message: string }) {
+  return <section role="status" aria-busy="true" className="space-y-4"><div><h1 className="text-2xl font-semibold">{title}</h1><p className="mt-2 text-sm text-slate-500">{message}</p></div><div aria-hidden="true" className="panel p-4"><div className="h-4 w-40 bg-slate-100" /><div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">{[0,1,2,3].map(index => <div key={index} className="h-16 bg-slate-100" />)}</div></div><div aria-hidden="true" className="panel space-y-4 p-4">{[0,1,2,3].map(index => <div key={index} className="h-10 border-b border-slate-100" />)}</div></section>;
+}

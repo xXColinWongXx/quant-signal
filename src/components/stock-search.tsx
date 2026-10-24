@@ -59,12 +59,12 @@ export function StockSearch() {
     : state.status === "success" ? `${state.results.length} results available.` : "";
 
   return (
-    <div className="relative w-full md:w-72" onBlur={(event) => {
+    <div className="relative w-full md:w-64" onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) { setOpen(false); setActive(-1); }
     }} onKeyDown={(event) => {
       if (event.key === "Escape") { setOpen(false); setActive(-1); input.current?.focus(); }
     }}>
-      <label htmlFor={id} className="mb-2 block text-xs font-medium text-slate-500">Stock search · Supported securities</label>
+      <label htmlFor={id} className="sr-only">Stock search · Supported securities</label>
       <input
         ref={input}
         id={id}

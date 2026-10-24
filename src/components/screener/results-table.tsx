@@ -1,3 +1,4 @@
+import { MetricValue, UnavailableValue } from "@/components/market/presentation";
 import { useId } from "react";
 import Link from "next/link";
 import type { ActivityRow } from "@/lib/unusual-activity/query";
@@ -27,7 +28,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
   return <>
     <p id={scrollHintId} className="text-xs leading-5 text-slate-500">Scroll horizontally to see all metrics. The security column stays visible.</p>
     <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 bg-white" role="region" aria-label="Screener results" aria-describedby={scrollHintId} tabIndex={0}>
-    <table className="w-full min-w-[1250px] text-left text-sm">
+    <table className="data-table w-full min-w-[1250px] text-left text-sm">
       <caption className="sr-only">Matching securities. Column links sort results and preserve filters. Unavailable values sort last.</caption>
       <thead className="bg-slate-50 text-slate-600"><tr>
         {heading("symbol", "Symbol / company")}{heading("price", "Price")}
@@ -44,7 +45,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
         <td className="px-4 py-4 tabular-nums">{formatActivityValue(row.price, "price", row.currency)}{row.priceAsOf && <span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span>}</td>
         {columns.map((column) => {
           const result = screenerMetric(row, column.key);
-          return <td key={column.key} className="px-4 py-4 tabular-nums" title={unavailableMessage(result.reason)}>{formatActivityValue(result.value, column.format)}</td>;
+          return <td key={column.key} className="px-4 py-4 tabular-nums" title={unavailableMessage(result.reason)}>{result.value === null ? <UnavailableValue reason={unavailableMessage(result.reason)} /> : <MetricValue value={result.value} format={column.format} />}</td>;
         })}
         {smaFilters.map((key) => {
           const comparison = smaComparison(row, key);

@@ -540,3 +540,18 @@ public deployment. Never log request URLs, credentials, or raw provider errors.
 `market-leaders.ts` ranks existing `ActivityReport.rows` values on the latest available analysis session. It never computes metrics or changes anomaly qualification. Presentation formatting remains separate. The original anomaly results supply all flagged labels.
 
 The CLI renews its owned job lease before each symbol and each paced request; expired ownership cannot be revived. Per-symbol transactional write protection remains in place. No database migration or provider format change is introduced. Production scheduling remains an external deployment gate; see `MARKET_OPERATIONS.md`.
+
+## Product UI composition
+
+Shared presentation lives in `src/components/market/`. `universeBreadth` counts
+existing daily-return outputs on the newest analysis session without recalculating
+returns or modifying qualification. The activity query exposes at most 32 points
+from its already-loaded one-calendar-month history for sparklines. Only date and
+close are serialized in that preview; nulls are preserved and no extra provider
+request is introduced. Watchlist rows call the existing anomaly engine with the
+same loaded history/evaluation date as their metric snapshot, once per unique symbol.
+
+Chart helpers select a calendar range or nearest actual date; they do not produce
+new prices or metric formulas. The SVG chart retains explicit gap handling and a
+price-data table, with pointer/touch selection and a native keyboard range control.
+No new dependency, schema change, auth change or ingestion change is required.

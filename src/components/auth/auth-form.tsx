@@ -45,7 +45,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
 
   const inputClass = "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900";
   return (
-    <section className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+    <section className="mx-auto max-w-md panel p-5">
       <h1 className="text-2xl font-semibold tracking-tight">{signUp ? "Create your account" : "Sign in to QuantSignal"}</h1>
       <p className="mt-2 text-sm text-slate-600">{signUp ? "Use your name, email, and a password to get started." : "Welcome back. Enter your email and password."}</p>
       <form onSubmit={submit} className="mt-6 space-y-5" aria-busy={pending}>

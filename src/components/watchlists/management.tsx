@@ -12,7 +12,7 @@ export function CreateWatchlist() {
 }
 
 export function WatchlistCard({ id, name, count, children }: { id: string; name: string; count: number; children: ReactNode }) {
-  return <section aria-labelledby={`watchlist-${id}`} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
+  return <section aria-labelledby={`watchlist-${id}`} className="panel p-4 space-y-4">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0"><h2 id={`watchlist-${id}`} className="break-words text-xl font-semibold">{name}</h2>
         <p className="mt-1 text-sm text-slate-500">{count} {count === 1 ? "security" : "securities"}</p>

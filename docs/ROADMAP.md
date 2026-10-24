@@ -337,3 +337,19 @@ Update this file when:
 - scope is intentionally reduced or expanded.
 
 Do not update it for every tiny code change.
+
+## Product UI redesign — redesign/product-ui
+
+- [x] Wide analytical shell and compact navigation
+- [x] Shared numeric, activity, availability and session presentation
+- [x] Tracked-universe breadth, anomaly-first Market and compact leaders
+- [x] Stock analysis hierarchy with prominent chart and visible activity metrics
+- [x] Screener workspace and applied URL-condition summary
+- [x] Watchlist monitoring summaries and existing-engine activity badges
+- [x] Bounded price sparklines, 6M chart range and session inspection
+- [x] Focused UI/composition regression tests
+
+This pass does not begin the broader QA-hardening milestone. Public deployment,
+provider rights, scheduled refresh, and expansion to 50 stocks remain separately
+gated. Historical Signal Explorer is not included. Authenticated watchlist browser
+verification remains a manual check; isolated ownership/mutation tests are retained.

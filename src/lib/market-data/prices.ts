@@ -6,14 +6,14 @@ export type StockPrices = {
   quote: { price: number; previousClose: number | null; asOf: string } | null;
   history: PricePoint[];
 };
-export type Timeframe = "1M" | "3M" | "1Y";
+export type Timeframe = "1M" | "3M" | "6M" | "1Y";
 
 // Anchor to the latest supplied observation, not today's date. This also works
 // with delayed data. Windows use calendar months with month-end clamping.
 export function pricesForTimeframe(history: PricePoint[], timeframe: Timeframe): PricePoint[] {
   if (!history.length) return [];
   const end = new Date(`${history[history.length - 1].date}T00:00:00Z`);
-  const months = { "1M": 1, "3M": 3, "1Y": 12 }[timeframe];
+  const months = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12 }[timeframe];
   const cutoff = new Date(end);
   cutoff.setUTCDate(1);
   cutoff.setUTCMonth(cutoff.getUTCMonth() - months);

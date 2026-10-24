@@ -1,6 +1,8 @@
 import { calculateAnomalies, type AnomalySnapshot } from "../anomalies/index.ts";
 import { calculateMetrics, type MetricSnapshot } from "../metrics/index.ts";
 import { getStockPrices } from "../market-data/service.ts";
+import { sparklineHistory } from "../market-data/chart-history.ts";
+import type { PricePoint } from "../market-data/prices.ts";
 import type { StockPrices } from "../market-data/prices.ts";
 import { listStocks, type Stock } from "../stocks/catalog.ts";
 
@@ -11,6 +13,7 @@ export type ActivityRow = Stock & {
   metrics: MetricSnapshot;
   anomalies: AnomalySnapshot;
   failed: boolean;
+  sparkline?: PricePoint[];
   freshness?: StockPrices["freshness"];
 };
 export type ActivityReport = {
@@ -39,6 +42,7 @@ export async function getUnusualActivity(
         metrics: calculateMetrics(data.history, asOf),
         anomalies: calculateAnomalies(data.history, asOf),
         failed: false,
+        sparkline: sparklineHistory(data.history),
         freshness: data.freshness,
       };
     } catch {
