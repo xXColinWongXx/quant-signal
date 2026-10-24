@@ -1,3 +1,2 @@
-export default function MarketLoading() {
-  return <section role="status" className="rounded-2xl border border-slate-200 bg-white p-8"><h1 className="text-2xl font-semibold">Market</h1><p className="mt-3 text-slate-600">Loading daily market activity and stock analysis…</p></section>;
-}
+import { WorkspaceLoading } from "@/components/market/loading-state";
+export default function Loading() { return <WorkspaceLoading title="Market" message="Loading daily market activity and stock analysis…" />; }
