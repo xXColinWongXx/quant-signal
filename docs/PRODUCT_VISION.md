@@ -300,3 +300,19 @@ Market combines anomaly-qualified results with descriptive rankings of existing 
 Stock analysis follows quote/session → compact activity explanation → historical chart → performance, trend, volume and volatility → expandable calculation/rule evidence. The existing 1M/3M/1Y chart is retained. The chart range does not alter metric calculations.
 
 The current 12-stock universe is a bootstrap limitation; 50 curated US stocks is the approved V1 target, pending quota, licensing, refresh and operational verification. Daily data is explicitly delayed/EOD. Production scheduling and public data rights remain release gates. Historical similar-event exploration remains outside this implementation; Validate currently means transparent historical baselines rather than a complete event-research workflow.
+
+## Analytical workspace UI
+
+The product UI uses a compact navigation shell and a wide, restrained light
+workspace. Market prioritizes tracked-universe session breadth and actual anomaly
+highlights, followed by descriptive leaders. Breadth counts only finite returns
+on the newest analysis session; missing and older-session rows stay separate.
+Anomaly labels always come from the engine. Price previews are explicitly labeled
+as independent-scale, one-month context rather than relative risk comparisons.
+
+Stock analysis presents identity/quote, activity reasons, the existing price
+chart, performance, activity and trend, visible flag evidence, then expandable
+calculation details. The chart supports 1M/3M/6M/1Y and actual-session inspection.
+Screener conditions and applied URL filters form a research workspace; watchlists
+show engine activity labels alongside sortable metrics. None of these visual
+changes adds predictive signals or the Historical Signal Explorer.
