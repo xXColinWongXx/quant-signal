@@ -46,10 +46,10 @@ export function StockAnomalies({ snapshot }: { snapshot: AnomalySnapshot }) {
 }
 
 export function StockActivitySummary({ snapshot }: { snapshot: AnomalySnapshot }) {
-  return <section aria-label="Activity summary" className="rounded-xl border border-slate-200 bg-white p-5">
+  return <section aria-label="Activity summary" className="border-l-2 border-teal-800 bg-white px-4 py-3">
     <h2 className="font-semibold">Activity summary</h2>
     {snapshot.status === "flagged" ? <ul className="mt-2 flex flex-wrap gap-2">{snapshot.reasons.map((reason) => <li key={reason.label} className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">{reason.label}</li>)}</ul>
       : <p className="mt-2 text-sm text-slate-600">{snapshot.status === "not_flagged" ? "No unusual activity detected in the available data." : "Activity assessment is incomplete because some required data is unavailable."}</p>}
-    <p className="mt-2 text-xs text-slate-500">{snapshot.asOf ? `Session ${snapshot.asOf}. ` : ""}Explore the price history below; calculation and rule details follow the metrics.</p>
+    <p className="mt-2 text-xs text-slate-500">{snapshot.asOf ? `Session ${snapshot.asOf}. ` : ""}Based on available completed sessions.</p>
   </section>;
 }

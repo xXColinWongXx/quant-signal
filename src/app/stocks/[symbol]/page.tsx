@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AddToWatchlist } from "@/components/watchlists/add-to-watchlist";
 import { StockAnomalies, StockActivitySummary } from "@/components/stock-anomalies";
 import { calculateAnomalies } from "@/lib/anomalies";
+import { StockActivityMetrics } from "@/components/market/stock-activity-metrics";
 import { StockMetrics } from "@/components/stock-metrics";
 import { calculateMetrics } from "@/lib/metrics";
 import { PriceChart } from "@/components/price-chart";
@@ -34,13 +35,14 @@ export default async function StockPage({ params }: Props) {
   const signed = (value: number) => `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(2)}`;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
+      <header className="panel flex flex-wrap items-start justify-between gap-5 p-5">
       <div>
+        <p className="eyebrow">Understand / Stock analysis</p>
         <h1 className="text-3xl font-semibold tracking-tight">{stock.symbol}</h1>
         <p className="mt-2 text-slate-600">{stock.name}</p>
       </div>
-      <div><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
-      <section aria-label="Price quote" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <section aria-label="Price quote" className="sm:ml-auto">
         <h2 className="text-sm font-medium text-slate-500">Latest daily close · {data.currency}</h2>
         {data.quote ? (
           <>
@@ -54,10 +56,13 @@ export default async function StockPage({ params }: Props) {
           </>
         ) : <p className="mt-3 text-slate-600">No price data available for this security. Historical data has not been loaded yet.</p>}
       </section>
+      <div><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
+      </header>
       <MarketDataNotice freshness={data.freshness} />
       <StockActivitySummary snapshot={anomalies} />
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />
-      <StockMetrics metrics={metrics} currency={data.currency} />
+      <StockMetrics metrics={metrics} currency={data.currency} activity={<StockActivityMetrics snapshot={anomalies} volatility={metrics.volatility20d.value} relativeVolume={metrics.relativeVolume.value} />} />
+      {anomalies.status === "flagged" && <section className="panel p-5"><h2 className="text-lg font-semibold">Why this security was flagged</h2><ul className="mt-3 grid gap-3 md:grid-cols-2">{anomalies.reasons.map(reason => <li key={reason.id} className="border-l-2 border-amber-400 pl-3"><p className="font-medium">{reason.label}</p><p className="mt-1 text-sm text-slate-600">{reason.absolute ? "Absolute value of " : ""}{reason.result.value?.toFixed(2)} {reason.unit} ≥ {reason.threshold} {reason.unit}</p><p className="text-xs text-slate-500">{reason.baseline}</p></li>)}</ul></section>}
       <details className="rounded-2xl border border-slate-200 p-5">
         <summary className="cursor-pointer font-medium text-teal-800">Activity calculation and rule details</summary>
         <div className="mt-4"><StockAnomalies snapshot={anomalies} /></div>

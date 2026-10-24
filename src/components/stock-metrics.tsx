@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { MetricSnapshot } from "@/lib/metrics";
 import type { MetricResult, UnavailableReason } from "@/lib/metrics/types";
 
@@ -14,7 +15,7 @@ const explanations: Record<UnavailableReason, string> = {
   non_finite_result: "The result exceeds supported numeric limits.",
 };
 
-export function StockMetrics({ metrics, currency }: { metrics: MetricSnapshot; currency: string }) {
+export function StockMetrics({ metrics, currency, activity }: { metrics: MetricSnapshot; currency: string; activity?: ReactNode }) {
   const percent = new Intl.NumberFormat("en-US", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const signedPercent = new Intl.NumberFormat("en-US", { style: "percent", signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const price = new Intl.NumberFormat("en-US", { style: "currency", currency });
@@ -29,14 +30,15 @@ export function StockMetrics({ metrics, currency }: { metrics: MetricSnapshot; c
   ];
 
   return (
-    <section aria-labelledby="stock-metrics-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+    <section aria-labelledby="stock-metrics-heading" className="panel p-5">
       <h2 id="stock-metrics-heading" className="text-xl font-semibold tracking-tight">Core metrics</h2>
       <p className="mt-2 text-sm text-slate-600">{metrics.asOf ? `As of ${metrics.asOf} · Completed daily sessions.` : "Metrics will be available when enough history is supplied."}</p>
-      {[{ title: "Performance", cards: cards.slice(0, 3) }, { title: "Trend", cards: cards.slice(3, 5) }, { title: "Volume", cards: cards.slice(5, 6) }, { title: "Volatility", cards: cards.slice(6) }].map((group) => <div key={group.title} className="mt-6">
+      {[{ title: "Performance", cards: cards.slice(0, 3) }, { title: "Trend", cards: cards.slice(3, 5) }].map((group) => <div key={group.title} className="mt-6">
+      {group.title === "Trend" && (activity ?? <dl className="mb-5 grid gap-4 sm:grid-cols-2">{cards.slice(5).map(card => <div key={card.label}><dt>{card.label}</dt><dd>{card.result.value === null ? "Unavailable" : card.format(card.result.value)}</dd></div>)}</dl>)}
       <h3 className="font-semibold">{group.title}</h3>
       <dl className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {group.cards.map(({ label, result, format, description }) => (
-          <div key={label} className="rounded-xl border border-slate-200 p-4">
+          <div key={label} className="border-l-2 border-slate-200 py-2 pl-4">
             <dt className="text-sm font-medium text-slate-600">{label}</dt>
             <dd className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{result.value === null ? <span className="text-lg font-medium text-slate-500">Unavailable</span> : format(result.value)}</dd>
             <dd className="mt-2 text-xs leading-5 text-slate-500">{description}{result.reason && <span className="mt-1 block text-slate-600">{explanations[result.reason]}</span>}</dd>
