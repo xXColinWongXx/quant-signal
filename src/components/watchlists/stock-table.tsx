@@ -1,5 +1,6 @@
 "use client";
 
+import { ActivityBadges, UnavailableValue } from "@/components/market/presentation";
 import Link from "next/link";
 import { useId, useState } from "react";
 import type { WatchlistRow } from "@/lib/watchlists/rows";
@@ -14,9 +15,9 @@ const columns: { key: SortKey; label: string }[] = [
 ];
 const percent = new Intl.NumberFormat("en-US", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const signedPercent = new Intl.NumberFormat("en-US", { style: "percent", signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-function MetricCell({ result, format }: { result: MetricResult; format: (value: number) => string }) {
-  return result.value === null ? <span className="text-slate-500" title={`Unavailable: ${result.reason.replaceAll("_", " ")}`}>Unavailable</span>
-    : <span className="tabular-nums">{format(result.value)}</span>;
+function MetricCell({ result, format, signed = false }: { result: MetricResult; format: (value: number) => string; signed?: boolean }) {
+  return result.value === null ? <UnavailableValue reason={result.reason.replaceAll("_", " ")} />
+    : <span className={`tabular-nums ${signed ? result.value > 0 ? "text-teal-800" : result.value < 0 ? "text-red-700" : "" : ""}`}>{format(result.value)}</span>;
 }
 
 export function WatchlistStockTable({ id, name, rows }: { id: string; name: string; rows: WatchlistRow[] }) {
@@ -31,7 +32,7 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
   return <>
     <p id={scrollHintId} className="text-xs leading-5 text-slate-500">Scroll horizontally to see all metrics and stock actions. The security column stays visible.</p>
     <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-slate-200" role="region" aria-label={`${name} stocks`} aria-describedby={scrollHintId} tabIndex={0}>
-      <table className="w-full min-w-[900px] text-left text-sm">
+      <table className="data-table w-full min-w-[900px] text-left text-sm">
         <caption className="sr-only">{name}: saved stocks and daily metrics. Use column buttons to sort. Unavailable values sort last.</caption>
         <thead className="bg-slate-50 text-slate-600"><tr>
           {columns.map((column) => <th key={column.key} scope="col" aria-sort={key === column.key ? direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${column.key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-slate-50 sm:w-48 sm:min-w-48 sm:max-w-48" : ""}`}>
@@ -44,11 +45,12 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
             <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline underline-offset-2">{row.symbol}</Link>
             <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
             <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "History unavailable"}</span>
+            <div className="mt-2"><ActivityBadges snapshot={row.anomalies} /></div>
             {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Older session · data out of date</span>}
           </th>
           <td className="px-4 py-4 tabular-nums">{row.price === null ? <span className="text-slate-500">Unavailable</span> : <>{new Intl.NumberFormat("en-US", { style: "currency", currency: row.currency }).format(row.price)}<span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span></>}</td>
-          <td className="px-4 py-4"><MetricCell result={row.metrics.return1d} format={signedPercent.format} /></td>
-          <td className="px-4 py-4"><MetricCell result={row.metrics.return20d} format={signedPercent.format} /></td>
+          <td className="px-4 py-4"><MetricCell result={row.metrics.return1d} format={signedPercent.format} signed /></td>
+          <td className="px-4 py-4"><MetricCell result={row.metrics.return20d} format={signedPercent.format} signed /></td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.relativeVolume} format={(value) => `${value.toFixed(2)}x`} /></td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.volatility20d} format={percent.format} /></td>
           <td className="px-4 py-4"><MutationForm command="remove" label={`Remove ${row.symbol}`}>
