@@ -8,15 +8,15 @@ export function ScreenerFilterForm({ params, state, errors }: { params: QueryPar
     const value = params[key];
     return Array.isArray(value) ? value[0] ?? "" : value ?? "";
   };
-  return <section aria-labelledby="screener-filters-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-    <h2 id="screener-filters-heading" className="text-xl font-semibold">Filter the catalog</h2>
-    <p className="mt-2 text-sm text-slate-600">All active conditions must match. Leave a numeric value blank for no filter. Returns and volatility use percentages: enter 10 for 10%. Z-scores retain their sign.</p>
+  return <section aria-labelledby="screener-filters-heading" className="panel p-4">
+    <h2 id="screener-filters-heading" className="text-base font-semibold">Research conditions</h2>
+    <p className="mt-2 text-sm text-slate-600">Combine conditions to narrow your universe. Enter percentages as 10 for 10%; leave blank for any value.</p>
     <form key={JSON.stringify(params)} action="/screener" method="get" className="mt-5 space-y-5">
       <input type="hidden" name="sort" value={state.sort} />
       <input type="hidden" name="direction" value={state.direction} />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {numericFilters.map((filter) => <fieldset key={filter.key} className="min-w-0">
-          <legend className="mb-2 text-sm font-medium">{filter.label}</legend>
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
+        {numericFilters.map((filter, index) => <fieldset key={filter.key} className="min-w-0">
+          <legend className="mb-2 text-sm font-medium">{index % 2 === 0 && <span className="eyebrow mb-2 block">{index === 0 ? "Performance" : index === 2 ? "Activity" : "Historical context"}</span>}{filter.label}</legend>
           <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2 sm:grid-cols-2">
             <select name={`${filter.key}Op`} aria-label={`${filter.label} comparison`} defaultValue={raw(`${filter.key}Op`) || "gte"} className={control}>
               {operators.map((operator) => <option key={operator} value={operator}>{operatorLabels[operator]}</option>)}
