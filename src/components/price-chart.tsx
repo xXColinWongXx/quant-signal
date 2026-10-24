@@ -1,13 +1,16 @@
 "use client";
 
+import { nearestChartIndex } from "@/lib/market-data/chart-history";
 import { useId, useState } from "react";
 import { pricesForTimeframe, type PricePoint, type Timeframe } from "@/lib/market-data/prices";
 
 export function PriceChart({ history, symbol, currency = "USD" }: { history: PricePoint[]; symbol: string; currency?: string }) {
   const [timeframe, setTimeframe] = useState<Timeframe>("1M");
   const titleId = useId();
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const window = pricesForTimeframe(history, timeframe);
   const points = window.filter((point): point is PricePoint & { close: number } => point.close !== null);
+  const selected = selectedIndex === null ? null : window[Math.min(selectedIndex, window.length - 1)];
   const gaps = window.length !== points.length;
   const first = points[0];
   const last = points[points.length - 1];
@@ -16,22 +19,23 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
   const padding = Math.max((max - min) * 0.1, 1);
   const low = min - padding;
   const high = max + padding;
-  const start = first ? Date.parse(first.date) : 0;
-  const duration = last ? Date.parse(last.date) - start : 0;
+  // Share the full session domain with inspection, including missing edge closes.
+  const start = window.length ? Date.parse(window[0].date) : 0;
+  const duration = window.length ? Date.parse(window.at(-1)!.date) - start : 0;
   const x = (point: PricePoint) => 64 + (duration ? (Date.parse(point.date) - start) / duration : 0.5) * 712;
   const y = (value: number) => 24 + (high - value) / (high - low) * 232;
   const line = points.map((point) => `${x(point)},${y(point.close)}`).join(" ");
 
   return (
-    <section aria-labelledby={titleId} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+    <section aria-labelledby={titleId} className="panel p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 id={titleId} className="text-xl font-semibold tracking-tight">Price history</h2>
           <p className="mt-1 text-sm text-slate-500">Daily closes · {currency}</p>
         </div>
         <div role="group" aria-label="Chart timeframe" className="flex gap-1 rounded-lg bg-slate-100 p-1">
-          {(["1M", "3M", "1Y"] as const).map((range) => (
-            <button key={range} type="button" aria-pressed={timeframe === range} onClick={() => setTimeframe(range)}
+          {(["1M", "3M", "6M", "1Y"] as const).map((range) => (
+            <button key={range} type="button" aria-pressed={timeframe === range} onClick={() => { setTimeframe(range); setSelectedIndex(null); }}
               className={`min-h-11 rounded-md px-3 py-2 text-sm font-medium ${timeframe === range ? "bg-white text-teal-800 shadow-sm" : "text-slate-600 hover:bg-white/60"}`}>
               {range}
             </button>
@@ -48,7 +52,14 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
             <div aria-hidden="true" className="flex h-56 flex-col justify-between pb-5 pt-3 text-xs tabular-nums text-slate-500 sm:hidden">
               {[high, (low + high) / 2, low].map((value) => <span key={value}>{value.toFixed(2)}</span>)}
             </div>
-          <svg preserveAspectRatio="none" viewBox="0 0 800 290" role="img" aria-label={`${symbol} daily closing prices in ${currency}, ${timeframe}, ${first.date} to ${last.date}. Starts at ${first.close.toFixed(2)} and ends at ${last.close.toFixed(2)}.`} className="h-56 w-full min-w-0 sm:aspect-[800/290] sm:h-auto">
+          <svg onPointerMove={(event) => {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const coordinate = (event.clientX - bounds.left) / bounds.width * 800;
+            setSelectedIndex(nearestChartIndex(window, (coordinate - 64) / 712));
+          }} onPointerDown={(event) => {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            setSelectedIndex(nearestChartIndex(window, ((event.clientX - bounds.left) / bounds.width * 800 - 64) / 712));
+          }} preserveAspectRatio="none" viewBox="0 0 800 290" role="img" aria-label={`${symbol} daily closing prices in ${currency}, ${timeframe}, ${first.date} to ${last.date}. Starts at ${first.close.toFixed(2)} and ends at ${last.close.toFixed(2)}.`} className="h-56 w-full min-w-0 sm:aspect-[800/290] sm:h-auto">
             {[low, (low + high) / 2, high].map((value) => (
               <g key={value}>
                 <line x1="64" x2="776" y1={y(value)} y2={y(value)} stroke="#e2e8f0" />
@@ -56,11 +67,18 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
               </g>
             ))}
             {!gaps && <polyline points={line} fill="none" stroke="#0f766e" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />}
+            {selected && <line x1={x(selected)} x2={x(selected)} y1="24" y2="256" stroke="#64748b" strokeDasharray="3 3" />}
             <text className="hidden sm:block" x="64" y="283" fill="#64748b" fontSize="12">{first.date}</text>
             <text className="hidden sm:block" x="776" y="283" textAnchor="end" fill="#64748b" fontSize="12">{last.date}</text>
           </svg>
           </div>
           <div aria-hidden="true" className="mt-1 flex flex-wrap justify-between gap-2 text-xs tabular-nums text-slate-500 sm:hidden"><span>{first.date}</span><span>{last.date}</span></div>
+          <div className="mt-4 grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[1fr_auto]">
+            <label className="text-xs text-slate-600">Inspect a session · drag, tap, or use arrow keys
+              <input aria-label="Inspect price session" type="range" min={0} max={window.length - 1} value={selectedIndex ?? window.length - 1} onChange={event => setSelectedIndex(Number(event.target.value))} aria-valuetext={`${(selected ?? window.at(-1))?.date}: ${(selected ?? window.at(-1))?.close ?? "Unavailable"} ${currency}`} className="mt-1 block min-h-8 w-full accent-teal-800" />
+            </label>
+            <p role="status" className="self-center text-sm numeric">{(selected ?? window.at(-1))?.date} · {(selected ?? window.at(-1))?.close === null ? "Close unavailable" : (selected ?? window.at(-1))?.close?.toFixed(2)} {currency}</p>
+          </div>
           <details className="mt-4 text-sm text-slate-600">
             <summary className="w-fit cursor-pointer rounded text-teal-800">View price data</summary>
             <div className="mt-3 max-h-64 overflow-auto" role="region" aria-label={`${symbol} price observations`} tabIndex={0}>
