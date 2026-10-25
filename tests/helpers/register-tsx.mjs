@@ -17,6 +17,7 @@ registerHooks({
       for (const suffix of ["", ".tsx", ".ts", "/index.ts"]) {
         const url = new URL(target.href + suffix);
         if (existsSync(fileURLToPath(url)) && /\.(tsx|ts)$/.test(url.pathname)) {
+          if (url.href === new URL("lib/market-data/batch.ts", sourceRoot).href) return nextResolve(new URL("../fixtures/demo-batch.ts", import.meta.url).href, context);
           // UI rendering tests use explicit local fixtures, never the configured database/provider.
           if (url.href === new URL("lib/market-data/service.ts", sourceRoot).href) return nextResolve(new URL("../fixtures/demo-prices.ts", import.meta.url).href, context);
           if (url.href === new URL("lib/stocks/catalog.ts", sourceRoot).href) return nextResolve(new URL("../fixtures/demo-catalog.ts", import.meta.url).href, context);
