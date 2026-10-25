@@ -19,6 +19,9 @@ const render = (component, props = {}) => renderToStaticMarkup(createElement(com
 const page = (symbol) => StockPage({ params: Promise.resolve({ symbol }) });
 function repository() {
   return {
+    references: async function(symbols) { const refs=await Promise.all(symbols.map(symbol=>this.reference(symbol))); return new Map(refs.filter(Boolean).map(ref=>[ref.symbol,ref])); },
+    histories: async function(symbols) { return (await Promise.all(symbols.map(async symbol=>(await this.history(symbol)).map(bar=>({...bar,symbol}))))).flat(); },
+    states: async () => [],
     reference: async symbol => ({ symbol, name: symbol === "AAPL" ? "Apple Inc." : "Company " + symbol, currency: "USD" }),
     history: async () => [{ date: "2026-10-09", close: 100, volume: null }, { date: "2026-10-12", close: 101, volume: 0 }],
     state: async () => null,
@@ -83,7 +86,7 @@ test("invalid screener parameters avoid storage; failed scans reject instead of 
     return [];
   };
   const partial = renderToStaticMarkup(await ScreenerPage({ searchParams: Promise.resolve({}) }));
-  assert.match(partial, /Matches \(11\)/);
+  assert.ok(partial.includes(`Matches (${supportedSymbols.length - 1})`));
   assert.ok(!partial.includes("private-storage-detail"));
 });
 test("route loading, not-found and error components retain distinct safe states", async () => {
