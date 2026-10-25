@@ -1,3 +1,4 @@
+import { requestGate, refreshSummary } from "../src/lib/market-data/refresh-run.ts";
 import { randomUUID } from "node:crypto";
 import env from "@next/env";
 import postgres from "postgres";
@@ -19,6 +20,8 @@ const symbols = selected.length ? [...new Set(selected)] : supportedSymbols;
 let client: ReturnType<typeof postgres> | undefined;
 let repository: ReturnType<typeof marketRepository> | undefined;
 const jobToken = randomUUID();
+const results: Awaited<ReturnType<typeof ingestSymbol>>[] = [];
+const startedAt = Date.now();
 try {
   const key = getMarketDataKey();
   client = postgres(getDatabaseUrl(), { max: 1, connect_timeout: 10 });
@@ -29,24 +32,19 @@ try {
   const ensureLease = async () => {
     if (!await repository!.renew("__market_sync__", jobToken, new Date())) throw new Error("Refresh lease lost.");
   };
-  let lastRequest = 0;
-  // Shared pacing for reference and history requests: <= 7.5 credits/minute.
-  const request: typeof fetch = async (input, init) => {
-    const wait = Math.max(0, lastRequest + 8000 - Date.now());
-    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
-    await ensureLease();
-    lastRequest = Date.now();
-    return fetch(input, init);
-  };
-  const provider = twelveData(key, request);
+  const provider = twelveData(key, fetch, requestGate(ensureLease));
   for (const symbol of symbols) {
     await ensureLease();
     const result = await ingestSymbol(repository, provider, symbol, { reconcile });
+    results.push(result);
     console.log(`${result.symbol}: ${result.status}; ${result.bars} observations${"code" in result ? `; ${result.code}` : ""}`);
     if (result.status === "failed") { process.exitCode = 1; if (result.code === "rate_limit" || result.code === "access") break; }
   }
 } catch { console.error("Market-data sync failed. Check server configuration, database migrations, and provider access. Details withheld to protect credentials."); process.exitCode = 1; }
 finally {
+  const summary = refreshSummary(symbols.length, results);
+  if (!summary.complete) process.exitCode = 1;
+  console.log(`Refresh ${summary.complete ? "complete" : "incomplete"}: ${summary.updated} updated, ${summary.cached} cached, ${summary.busy} busy, ${summary.failed} failed, ${summary.unattempted} unattempted; ${((Date.now() - startedAt) / 1000).toFixed(1)} seconds.`);
   try { await repository?.release("__market_sync__", jobToken); } catch { console.error("Could not release refresh lease; it will expire automatically."); }
   await client?.end({ timeout: 5 });
 }

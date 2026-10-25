@@ -37,11 +37,12 @@ export function normalizeBars(values: unknown, start: string, end: string): Dail
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
 /** Credentials and response formats stay inside this adapter. Do not log request URLs. */
-export function twelveData(key: string, request: typeof fetch = fetch): MarketDataProvider {
+export function twelveData(key: string, request: typeof fetch = fetch, beforeRequest: () => Promise<void> = async () => {}): MarketDataProvider {
   async function get(endpoint: string, params: Record<string, string>): Promise<Json> {
     if (!key.trim()) throw new MarketDataError("configuration");
     const url = new URL(`https://api.twelvedata.com/${endpoint}`);
     for (const [name, value] of Object.entries({ ...params, apikey: key })) url.searchParams.set(name, value);
+    await beforeRequest();
     let response: Response;
     try { response = await request(url, { signal: AbortSignal.timeout(20000), cache: "no-store" }); }
     catch { throw new MarketDataError("network"); }
