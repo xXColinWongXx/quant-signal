@@ -299,7 +299,7 @@ Market combines anomaly-qualified results with descriptive rankings of existing 
 
 Stock analysis follows quote/session → compact activity explanation → historical chart → performance, trend, volume and volatility → expandable calculation/rule evidence. The existing 1M/3M/1Y chart is retained. The chart range does not alter metric calculations.
 
-The current 12-stock universe is a bootstrap limitation; 50 curated US stocks is the approved V1 target, pending quota, licensing, refresh and operational verification. Daily data is explicitly delayed/EOD. Production scheduling and public data rights remain release gates. Historical similar-event exploration remains outside this implementation; Validate currently means transparent historical baselines rather than a complete event-research workflow.
+The original 12-stock bootstrap universe has expanded to 50 curated US common stocks across 11 sectors. Local/private provider validation and ingestion are complete; full-universe incremental timing and authenticated manual checks remain pending. Daily data is explicitly delayed/EOD. Production scheduling and public data rights remain release gates. Historical similar-event exploration remains outside this implementation; Validate currently means transparent historical baselines rather than a complete event-research workflow.
 
 ## Analytical workspace UI
 

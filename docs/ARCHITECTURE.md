@@ -428,12 +428,13 @@ await source volume; no new service, dependency, secret, or setup is introduced.
 ## Unusual Activity Discovery
 
 The dynamic Market homepage (`/`) calls `src/lib/unusual-activity/query.ts`.
-Its current universe is `listStocks()` from the existing sample stock catalog,
-independent of search's eight-result limit. It loads each distinct symbol once
-per scan through the internal market-data service, then calls `calculateMetrics`
-and `calculateAnomalies` with the full supplied history at its latest date.
-No database access, ingestion, cache service, migration, or new credentials are
-introduced. The catalog is not an exchange-wide universe.
+Its universe comes from the centralized sector configuration, independent of
+search's eight-result limit. The default path batches stored reference metadata,
+full daily histories and refresh states in three queries, then calls
+`calculateMetrics` and `calculateAnomalies` independently for each symbol at its
+latest supplied date. Bulk history/state failures fall back to independent reads
+to retain healthy per-symbol outcomes. No provider requests occur during a scan.
+The curated catalog is not an exchange-wide universe.
 
 Only snapshots whose anomaly-engine status is `flagged` appear in discovery
 results. The UI consumes the engine's reasons, thresholds, baseline descriptions,
@@ -456,8 +457,8 @@ score or saved filters. `formatting.ts` handles presentation only.
 
 Discovery results now depend on persisted real daily observations. Tests inject
 controlled histories to verify populated results and failures without altering provider data.
-Before expanding the catalog materially, reassess provider batching, concurrency,
-and caching rather than treating this small demo scan as exchange-scale ingestion.
+The 50-stock expansion batches database reads without truncating analytics history
+or adding a cache service. Reassess measured cost before further expansion.
 
 
 ## Quantitative Screener
@@ -487,7 +488,7 @@ provider gaps and insufficient history remain explicit unavailable results.
 
 The runtime synthetic provider has been removed. Its deterministic examples live
 only in `tests/fixtures/`. `src/lib/stocks/universe.ts` is the single configuration
-for the initial 12 US listings. Supported symbols are separate from provider-backed
+for 50 curated US common stocks grouped across 11 sectors, retaining the initial 12. Supported symbols are separate from provider-backed
 company/exchange/currency/timezone metadata in `stocks`. Existing watchlist keys
 are preserved. Missing reference metadata is explicitly unavailable.
 
@@ -507,7 +508,9 @@ Short listing history is allowed on initial ingestion; metric windows stay stric
 
 A database lease fences writes for each symbol; a job lease prevents overlapping
 CLI runs from sharing the API budget. Leases expire after ten minutes. Request
-starts are paced eight seconds apart. Failures retain last-good data, store only a
+starts are paced eight seconds apart, before starting the separate 20-second network
+timeout. CLI summaries distinguish updated, cached, busy, failed and unattempted
+symbols; any incomplete run exits unsuccessfully. Failures retain last-good data, store only a
 safe error code, and back off for 15 minutes. Access/rate-limit errors stop the run.
 Successful same-cutoff runs are cached for six hours, permitting a later incremental
 retry for delayed publication. No automatic retry loop spends an unbounded number

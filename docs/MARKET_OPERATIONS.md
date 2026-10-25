@@ -26,9 +26,9 @@ No production schedule is enabled by this branch. Before enabling one, configure
 
 ## Universe and quota gate
 
-The centralized `src/lib/stocks/universe.ts` remains the 12-symbol bootstrap universe. The approved V1 target is 50 curated US stocks; it has not been enabled.
+The centralized `src/lib/stocks/universe.ts` now defines 50 curated US common stocks across 11 sectors, retaining the original 12. Provider resolution and local/private ingestion have been verified; public deployment rights remain a separate gate.
 
-The current account usage endpoint reported an eight-credit/minute limit. Its daily allowance was not returned by the checked fields and must be verified in the account dashboard. At one time-series credit per symbol, 50 incremental updates require roughly 50 credits and 6–7 minutes; initial reference plus history loading is roughly 100 credits and 13–14 minutes. Leave budget for retries, reconciliation, and other applications using the same account. Approximately five years for 50 symbols is about 63,000 daily rows. Recheck actual endpoint credit weights and daily allowance before expansion.
+The current account usage endpoint reported an eight-credit/minute limit. Its daily allowance was not returned by the checked fields; the user confirmed 800/day and more than 200 remaining before authorizing this local/private run. At one time-series credit per symbol, 50 incremental updates require roughly 50 credits and 6–7 minutes; initial reference plus history loading is roughly 100 credits and 13–14 minutes. Leave budget for retries, reconciliation, and other applications using the same account. Approximately five years for 50 symbols is about 63,000 daily rows. Recheck actual endpoint credit weights and daily allowance before expansion.
 
 ## Data licensing gate
 
@@ -43,3 +43,24 @@ Obtain confirmation from Twelve Data for the exact subscription before public de
 Confirm the daily quota and external-display entitlement in writing/account terms. Do not deploy provider data publicly until these are resolved.
 
 Official references: [API usage](https://support.twelvedata.com/en/articles/5713553-control-over-api-usage), [credits](https://support.twelvedata.com/en/articles/5615854-credits), [individual pricing](https://twelvedata.com/pricing), [business pricing](https://twelvedata.com/pricing-business).
+
+## Expanded-universe verification — 2026-10-25
+
+- Strict reference validation: all 50 passed, 395.489 seconds, 50 provider requests. No listing rules were relaxed.
+- First history run updated 20 symbols, then stopped on PG with a sanitized `storage` error; 29 were unattempted. Its total history duration was not captured. The job lease was released. The precise root cause is unconfirmed; do not classify it as a provider error.
+- Normal-command resume for the unfinished 30 symbols completed in 453.2 seconds: 30 updated, no cached/busy/failed/unattempted results. PG succeeded on retry. Existing BRK.B/JPM/V each downloaded 15 overlapping sessions; new stocks downloaded 1,258 observations each. No provider error was reported.
+- Stored total: 62,975 rows / 50 symbols, no rows missing OHLCV, no remaining refresh errors. All seven initial metrics and all four anomaly rules are available for every symbol at its own latest supplied session.
+- Session dates are mixed: the first 20 end on October 22; the resumed 30 end on October 23. Freshness currently labels both current under its existing tolerance. This does not mean identical session coverage or real-time prices.
+- Fifty exact-symbol searches resolve successfully. Production HTTP smoke checks pass for Market, Screener, CSGP, BRK.B and the signed-out Watchlist page. Unknown symbols render the not-found UI. Authenticated browser watchlist mutations remain a manual check; isolated ownership/mutation tests pass.
+- Three alternating full-data/analytics benchmark rounds: individual reads use 200 queries, median 3,311 ms; batched reads use 3 queries, median 1,289 ms. Outputs match in every round. These are local data-assembly measurements, not a controlled browser-latency benchmark. Expanded Market/Screener HTTP smoke responses were approximately 1.36/1.35 seconds.
+- Lint, typecheck, 166 tests and the Webpack production build passed. No migration is needed.
+
+### Remaining operational verification
+
+A timed normal incremental download across all 50 stocks is still pending. Recent successful symbols can be cached for six hours. After the cache window expires (and after checking remaining account credits), run:
+
+```sh
+pnpm market:sync
+```
+
+Record the printed duration and updated/cached/failed counts. Do not use `--reconcile` for this verification: that deliberately downloads full history. A cached run does not prove the normal download path. Already verified incremental downloads for the bootstrap symbols do not establish the duration of an all-50 incremental run. Confirm latest session alignment and stored row counts afterward. Full-universe incremental duration is not yet measured.
