@@ -1,4 +1,4 @@
-import { and, asc, eq, or, isNull, lt, gt, sql } from "drizzle-orm";
+import { and, inArray, asc, eq, or, isNull, lt, gt, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "../../db/schema.ts";
 import type { DailyBar, StockReference } from "./types.ts";
@@ -9,6 +9,24 @@ export function marketRepository(db: PostgresJsDatabase<typeof schema>) {
       const [row] = await db.select().from(stocks).where(eq(stocks.symbol, symbol));
       if (!row?.providerSymbol || !row.exchange || !row.mic || !row.currency || !row.timezone || !row.referenceUpdatedAt) return null;
       return { symbol: row.symbol, name: row.companyName, providerSymbol: row.providerSymbol, exchange: row.exchange, mic: row.mic, currency: row.currency, timezone: row.timezone };
+    },
+    async references(symbols: readonly string[]): Promise<Map<string, StockReference>> {
+      if (!symbols.length) return new Map();
+      const rows = await db.select().from(stocks).where(inArray(stocks.symbol, [...symbols]));
+      const result = new Map<string, StockReference>();
+      for (const row of rows) {
+        if (!row.providerSymbol || !row.exchange || !row.mic || !row.currency || !row.timezone || !row.referenceUpdatedAt) continue;
+        result.set(row.symbol, { symbol: row.symbol, name: row.companyName, providerSymbol: row.providerSymbol, exchange: row.exchange, mic: row.mic, currency: row.currency, timezone: row.timezone });
+      }
+      return result;
+    },
+    async histories(symbols: readonly string[]) {
+      if (!symbols.length) return [];
+      return db.select().from(dailyPrices).where(inArray(dailyPrices.symbol, [...symbols])).orderBy(asc(dailyPrices.symbol), asc(dailyPrices.date));
+    },
+    async states(symbols: readonly string[]) {
+      if (!symbols.length) return [];
+      return db.select().from(marketRefresh).where(inArray(marketRefresh.symbol, [...symbols]));
     },
     async history(symbol: string) {
       return db.select().from(dailyPrices).where(eq(dailyPrices.symbol, symbol)).orderBy(asc(dailyPrices.date));

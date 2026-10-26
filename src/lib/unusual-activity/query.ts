@@ -23,11 +23,20 @@ export type ActivityReport = {
   coverage: { total: number; evaluated: number; complete: number; unavailable: number; failed: number };
 };
 
-/** One request per catalog symbol; no persistence, changed thresholds, or invented history. */
+/** Batch stored universe data by default; evaluate each symbol independently. */
 export async function getUnusualActivity(
   universe?: readonly Stock[],
   loadPrices: (symbol: string) => Promise<StockPrices> = getStockPrices,
 ): Promise<ActivityReport> {
+  if (universe === undefined && loadPrices === getStockPrices) {
+    const { loadSupportedPrices } = await import("../market-data/batch.ts");
+    const batch = await loadSupportedPrices();
+    return getUnusualActivity(batch.universe, async symbol => {
+      const result = batch.prices.get(symbol);
+      if (!result || result.status === "rejected") throw new Error("Market data unavailable.");
+      return result.value;
+    });
+  }
   const unique = [...new Map((universe ?? await listStocks()).map((stock) => [stock.symbol, stock])).values()];
   const rows = await Promise.all(unique.map(async (stock): Promise<ActivityRow> => {
     try {

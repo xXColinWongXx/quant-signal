@@ -19,8 +19,10 @@ The goal is to maximize:
 - [x] Stock detail places compact activity context and the existing chart before grouped metrics and expandable diagnostics.
 - [x] Renewable ingestion job lease and normal incremental refresh verified for the bootstrap universe.
 - [ ] Configure and verify production EOD scheduling and operational failure monitoring.
-- [ ] Confirm provider daily quota and public display/storage licensing.
-- [ ] Expand the centralized 12-symbol development universe to the approved 50-stock V1 target after those gates.
+- [x] Confirm provider quota for the approved local/private 50-stock backfill.
+- [ ] Confirm public display/storage licensing.
+- [x] Expand the centralized universe to 50 stocks and validate/backfill all listings locally.
+- [ ] Time a normal all-50 incremental download after the ingestion cache window; complete authenticated manual workflow checks.
 - [ ] Complete QA hardening and deployment verification.
 
 See `docs/MARKET_OPERATIONS.md` for refresh commands, measured results, limitations, and release gates. Historical similar-event exploration is not implemented by this pass; current historical normalization should not be represented as a complete explorer.
