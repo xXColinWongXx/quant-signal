@@ -1,4 +1,4 @@
-export type PricePoint = { date: string; close: number | null; volume?: number | null };
+export type PricePoint = { date: string; close: number | null; volume?: number | null; open?: number | null; high?: number | null; low?: number | null };
 export type StockPrices = {
   currency: string;
   source: "twelve-data" | "demo";
