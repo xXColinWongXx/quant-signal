@@ -81,7 +81,7 @@ test("chart provides mobile text labels and preserves desktop axes, controls, an
   for (const text of ["1M", "3M", "1Y", "View price data", history.at(-1).date, history.at(-1).close.toFixed(2)]) {
     assert.ok(html.includes(text), text);
   }
-  assert.match(html, /aria-label="TEST price observations" tabindex="0"/);
+  assert.match(html, /tabindex="0" role="region" aria-label="TEST price observations"/);
 });
 
 test("responsive chart keeps missing and insufficient history explicit", () => {

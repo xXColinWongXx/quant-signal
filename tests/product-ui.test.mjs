@@ -51,7 +51,7 @@ test('price inspection picks nearest actual date, handles endpoints, and has acc
  assert.equal(nearestChartIndex(history,1),2);
  assert.equal(nearestChartIndex(history,.25),1);
  const html=render(PriceChart,{history,symbol:'TEST'});
- assert.match(html,/6M/); assert.match(html,/type="range"/); assert.match(html,/aria-label="Inspect price session"/);
+ assert.match(html,/6M/); assert.ok(!html.includes('type="range"')); assert.match(html,/Use left and right arrows/);
  assert.match(html,/Some closes are missing/); assert.ok(!html.includes('<polyline'));
 });
 test('watchlists reuse anomaly engine and load each symbol once', async () => {
@@ -74,6 +74,6 @@ test('chart retains the full session domain when edge closes are missing', () =>
  const html=render(PriceChart,{history,symbol:'TEST'});
  assert.match(html,/2026-10-06/);
  assert.match(html,/Close unavailable/);
- assert.match(html,/max="3"/);
+ assert.match(html,/4 daily observations/);
  assert.ok(!html.includes('<polyline'));
 });
