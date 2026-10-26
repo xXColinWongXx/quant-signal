@@ -137,3 +137,14 @@ meter::-moz-meter-bar { background:#64d8c5; }
 .security-header > div:last-child { margin-left:auto; }
 @media(min-width:768px) { .quote-block { border-left:1px solid #2b3944; padding-left:24px; }.security-header > div:first-child { min-width:240px; } }
 @media(max-width:767px) { .highlight-grid { display:flex; overflow-x:auto; scroll-snap-type:x proximity; }.highlight { flex:0 0 85%; scroll-snap-align:start; }.work-title { align-items:flex-start; }.work-title > :last-child { max-width:45%; } }
+@media(max-width:767px) {
+ .security-header { display:grid; grid-template-columns:minmax(0,1fr) auto; padding-block:8px 14px; }
+ .security-header > div:first-child { grid-column:1; grid-row:1; }
+ .security-header > .quote-block { grid-column:1/-1; grid-row:2; }
+ .security-header > div:last-child { grid-column:2; grid-row:1; margin:0; align-self:start; }
+ .security-header > div:last-child button { font-size:11px; padding-inline:10px; }
+ .analysis-evidence .evidence-item { padding-block:10px; }
+ .chart-tabs button { min-height:44px; }
+}
+@theme inline { --color-teal-50:#16332e; --color-teal-100:#204a40; --color-teal-200:#315b50; }
+.text-teal-900 { color:#8fe1cc; }
