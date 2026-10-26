@@ -74,11 +74,10 @@ test("wide tables retain all metrics with keyboard scroll regions and pinned sec
 
 test("chart provides mobile text labels and preserves desktop axes, controls, and price data", () => {
   const html = render(PriceChart, { history, symbol: "TEST" });
-  assert.match(html, /h-56 w-full min-w-0 sm:aspect-\[800\/290\] sm:h-auto/);
-  assert.match(html, /text-xs tabular-nums/);
-  assert.match(html, /class="hidden sm:block"/);
-  assert.match(html, /vector-effect="non-scaling-stroke"/);
-  assert.match(html, /role="img"/);
+  assert.match(html, /chart-stage/);
+  assert.match(html, /role="group"/);
+  assert.match(html, /Use left and right arrows/);
+  assert.ok(!html.includes('type="range"'));
   for (const text of ["1M", "3M", "1Y", "View price data", history.at(-1).date, history.at(-1).close.toFixed(2)]) {
     assert.ok(html.includes(text), text);
   }
