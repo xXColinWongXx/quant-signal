@@ -558,3 +558,7 @@ Chart helpers select a calendar range or nearest actual date; they do not produc
 new prices or metric formulas. The SVG chart retains explicit gap handling and a
 price-data table, with pointer/touch selection and a native keyboard range control.
 No new dependency, schema change, auth change or ingestion change is required.
+
+### Institutional workspace presentation
+
+The client-only price chart uses Lightweight Charts with supplied normalized daily history, not a hosted chart/data service. Optional OHLC fields support candles; missing OHLC disables candle mode, missing volume remains unavailable, and the accessible price table retains missing observations. Ranges include 1M, 3M, 6M, YTD, 1Y and all loaded history. YTD is anchored to the latest stored observation. TradingView NOTICE and attribution are displayed with the chart. Analytics, persistence, provider calls and authorization remain unchanged.

@@ -316,3 +316,7 @@ calculation details. The chart supports 1M/3M/6M/1Y and actual-session inspectio
 Screener conditions and applied URL filters form a research workspace; watchlists
 show engine activity labels alongside sortable metrics. None of these visual
 changes adds predictive signals or the Historical Signal Explorer.
+
+### Analytical visual identity
+
+The workspace uses graphite surfaces, restrained teal navigation, signed movement colors and amber activity evidence. Market combines a session/breadth strip, selected outliers, a comparative activity table and session leaders. Stock analysis pairs a bounded interactive history chart with existing rule evidence, followed by aligned performance, trend and activity context. Screener controls collapse after applying filters; monitoring tables retain useful columns through contained scrolling. Source and calculation details remain available in secondary disclosures. Latest stored session is not a claim of live data or an exchange-calendar freshness guarantee.

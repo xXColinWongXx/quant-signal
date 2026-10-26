@@ -355,3 +355,7 @@ This pass does not begin the broader QA-hardening milestone. Public deployment,
 provider rights, scheduled refresh, and expansion to 50 stocks remain separately
 gated. Historical Signal Explorer is not included. Authenticated watchlist browser
 verification remains a manual check; isolated ownership/mutation tests are retained.
+
+### Institutional UI pass — implementation verified
+
+Recomposed Market, Stock Detail, Screener and Watchlists around dense comparison and existing anomaly evidence. Added approved Lightweight Charts rendering, real OHLC candles/volume and accessible session inspection. No analytics or provider behavior changes. Lint, typecheck, 169 tests and Webpack production build pass. Market, Screener and Stock Detail were checked at 360/390/1280/1440/1920px without page overflow. Signed-out Watchlists and sign-in were inspected on mobile; authenticated Watchlist browser regression remains a manual pre-release check. QA hardening and public data-rights verification remain separate milestones.
