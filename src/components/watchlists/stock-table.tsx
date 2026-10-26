@@ -31,13 +31,14 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
   if (!rows.length) return <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">No stocks saved yet. Use stock search above, open a stock, and choose <strong>Add to watchlist</strong>. <Link href="/screener" className="text-teal-800 underline">Explore supported stocks</Link>.</p>;
   return <>
     <p id={scrollHintId} className="text-xs leading-5 text-slate-500">Scroll horizontally to see all metrics and stock actions. The security column stays visible.</p>
-    <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-slate-200" role="region" aria-label={`${name} stocks`} aria-describedby={scrollHintId} tabIndex={0}>
+    <div className="max-h-[70vh] max-w-full overflow-auto overscroll-contain rounded-lg border border-slate-200" role="region" aria-label={`${name} stocks`} aria-describedby={scrollHintId} tabIndex={0}>
       <table className="data-table w-full min-w-[900px] text-left text-sm">
         <caption className="sr-only">{name}: saved stocks and daily metrics. Use column buttons to sort. Unavailable values sort last.</caption>
-        <thead className="bg-slate-50 text-slate-600"><tr>
+        <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600"><tr>
           {columns.map((column) => <th key={column.key} scope="col" aria-sort={key === column.key ? direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${column.key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-slate-50 sm:w-48 sm:min-w-48 sm:max-w-48" : ""}`}>
             <button className="min-h-11 rounded text-left hover:text-teal-800" onClick={() => sort(column.key)}>{column.label}<span aria-hidden="true"> {key === column.key ? direction === "asc" ? "↑" : "↓" : "↕"}</span></button>
           </th>)}
+          <th scope="col" className="px-4 py-3 font-medium">Activity</th>
           <th scope="col" className="px-4 py-3 font-medium">Manage</th>
         </tr></thead>
         <tbody className="divide-y divide-slate-100">{sortWatchlistRows(rows, key, direction).map((row) => <tr key={row.symbol}>
@@ -45,14 +46,14 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
             <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline underline-offset-2">{row.symbol}</Link>
             <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
             <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "History unavailable"}</span>
-            <div className="mt-2"><ActivityBadges snapshot={row.anomalies} /></div>
-            {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Older session · data out of date</span>}
+            {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Refresh needs attention</span>}
           </th>
           <td className="px-4 py-4 tabular-nums">{row.price === null ? <span className="text-slate-500">Unavailable</span> : <>{new Intl.NumberFormat("en-US", { style: "currency", currency: row.currency }).format(row.price)}<span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span></>}</td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.return1d} format={signedPercent.format} signed /></td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.return20d} format={signedPercent.format} signed /></td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.relativeVolume} format={(value) => `${value.toFixed(2)}x`} /></td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.volatility20d} format={percent.format} /></td>
+          <td className="px-4 py-4"><ActivityBadges snapshot={row.anomalies} /></td>
           <td className="px-4 py-4"><MutationForm command="remove" label={`Remove ${row.symbol}`}>
             <input type="hidden" name="id" value={id} /><input type="hidden" name="symbol" value={row.symbol} />
           </MutationForm></td>
