@@ -18,7 +18,7 @@ export function pricesFromStorage(reference: StockReference | null, history: rea
   return {
     currency: reference?.currency ?? "USD", source: "twelve-data",
     quote: latest?.close != null ? { price: latest.close, previousClose: previous?.close ?? null, asOf: latest.date } : null,
-    history: history.map(({ date, close, volume }) => ({ date, close, volume })),
+    history: history.map(({ date, open, high, low, close, volume }) => ({ date, open, high, low, close, volume })),
     freshness: { status: !history.length ? "unavailable" : stale ? "stale" : "current", lastSuccess, latestSession: latest?.date ?? null, refreshFailed: !!state?.errorCode },
   };
 }
