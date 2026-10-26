@@ -14,7 +14,7 @@ test("populated cards render context, stock links, engine reasons, and unavailab
   history.at(-1).close *= 1.2;
   const report = await getUnusualActivity([{ symbol: "AAPL", name: "Apple Inc." }], async () => ({ currency: "USD", source: "demo", quote: { price: history.at(-1).close, previousClose: history.at(-2).close, asOf: history.at(-1).date }, history }));
   const html = renderToStaticMarkup(createElement(ActivityDashboard, { rows: report.flagged }));
-  for (const text of ["Apple Inc.", "1D return", "20D return", "Relative volume", "Return z-score", "Volume z-score", "annualized", "Why flagged", "Unavailable", "Sort results", "Large Price Move"]) assert.ok(html.includes(text), text);
+  for (const text of ["Apple Inc.", "1D return", "20D", "Rel. volume", "Return z", "Volume z-score", "Volatility", "Why flagged", "Unavailable", "Sort results", "Large Price Move"]) assert.ok(html.includes(text), text);
   assert.match(html, /href="\/stocks\/AAPL"/);
   assert.ok(html.includes("2 of 4 rules evaluated"));
 });

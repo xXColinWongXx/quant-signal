@@ -36,7 +36,7 @@ function before(html, first, second) {
   assert.ok(html.indexOf(first) < html.indexOf(second), first + " should precede " + second);
 }
 
-test("Market cards show engine explanations before metrics and retain partial coverage", () => {
+test("Market highlights and comparison rows retain engine explanations and partial coverage", () => {
   const anomalies = snapshot({}, { returnZThreshold: 3 });
   const original = structuredClone(anomalies);
   const html = render(ActivityDashboard, { rows: [{
@@ -45,9 +45,9 @@ test("Market cards show engine explanations before metrics and retain partial co
       relativeVolume: missing, volatility20d: value(0.2) },
   }] });
   const card = html.slice(html.indexOf("<article"));
-  before(card, "Test security", "Why flagged");
-  before(card, "Why flagged", "1D return");
-  before(card, "Large Price Move", "1D return");
+  before(card, "Test security", "Activity monitor");
+  before(card, "Large Price Move", "Activity monitor");
+  assert.match(html, /<table/);
   assert.match(html, /Absolute value of -4.00 σ ≥ 3 σ/);
   assert.match(html, /60 prior daily returns/);
   assert.match(html, /2 of 4 rules evaluated/);
@@ -85,11 +85,11 @@ test("quiet, incomplete, and unavailable assessments never claim to be flagged",
   }
 });
 
-test("stock route places activity context after quote and before chart and metrics", async () => {
+test("stock route connects quote, chart and adjacent evidence before quantitative context", async () => {
   const html = renderToStaticMarkup(await StockPage({ params: Promise.resolve({ symbol: "AAPL" }) }));
-  before(html, 'aria-label="Price quote"', "Activity summary");
-  before(html, "Activity summary", "Price history");
-  before(html, "Price history", "Core metrics");
-  before(html, "Core metrics", "Historical activity context");
+  before(html, 'aria-label="Price quote"', "Price history");
+  before(html, "Price history", 'id="activity-evidence-title"');
+  before(html, 'id="activity-evidence-title"', "Quantitative context");
+  before(html, "Quantitative context", "Historical activity context");
   assert.equal(html.split('id="anomalies-heading"').length - 1, 1);
 });

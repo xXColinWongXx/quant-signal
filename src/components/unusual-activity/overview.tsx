@@ -12,17 +12,19 @@ const coverageLabels = { flagged: "Flagged", not_flagged: "No conditions met", i
 export function ActivityOverview({ report }: { report: ActivityReport }) {
   const { coverage } = report;
   return <div className="min-w-0 space-y-5">
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div><h1 className="text-2xl font-semibold tracking-tight">Market</h1><p className="mt-2 text-slate-600">Discover activity. Understand the evidence. Track what matters.</p></div>
+    <div className="work-title">
+      <div><h1 className="text-2xl font-semibold tracking-tight">Market</h1><p className="mt-2 text-slate-600">The session, the outliers, and the evidence.</p></div>
       <RetryActivity />
     </div>
     <SessionSummary report={report} />
+    <div className="market-workspace">
     {report.flagged.length > 0 ? <ActivityDashboard rows={report.flagged} /> : <section className="panel border-l-4 border-l-teal-800 p-4">
       <h2 className="text-xl font-semibold">{coverage.evaluated ? "No unusual activity found in available data" : "No securities could be evaluated"}</h2>
       <p className="mt-3 text-sm leading-6 text-slate-600">{coverage.evaluated ? "No evaluated condition triggered. Explore session leaders below; missing checks remain unknown." : "There is not enough valid data to check the configured conditions. See data coverage below for details."}</p>
       {report.rows[0] && <Link href={`/stocks/${encodeURIComponent(report.rows[0].symbol)}`} className="mt-4 inline-block text-sm font-medium text-teal-800 underline">Explore stock analysis</Link>}
     </section>}
     <MarketLeaders rows={report.rows} />
+    </div>
     <MarketDataNotice />
     <section aria-label="Scan coverage" className="panel p-4">
       {report.status === "partial" && <p className="mt-5 text-sm text-amber-900">Coverage is incomplete: {coverage.evaluated - coverage.complete} securities have partial rule coverage, {coverage.unavailable} cannot be evaluated, and {coverage.failed} failed to load. Missing checks do not mean normal activity.</p>}

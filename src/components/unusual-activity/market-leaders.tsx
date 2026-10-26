@@ -6,16 +6,9 @@ import { marketLeaders } from "@/lib/unusual-activity/market-leaders";
 
 export function MarketLeaders({ rows }: { rows: ActivityRow[] }) {
   const leaders = marketLeaders(rows);
-  return <section aria-labelledby="market-leaders-heading" className="space-y-4">
-    <div><h2 id="market-leaders-heading" className="text-xl font-semibold">Explore the latest session</h2>
-      <p className="mt-2 text-sm text-slate-600">{leaders.asOf ? `Session ${leaders.asOf} · Comparing ${leaders.eligible} securities with data for this session.` : "Session data is not available yet."} Price previews show up to one month on independent scales. Rankings describe relative performance within the tracked universe; they do not imply unusual activity.</p></div>
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{leaders.groups.map((group) => <section key={group.title} className="panel p-4">
-      <h3 className="font-semibold">{group.title}</h3>
-      {group.title === "Highest realized volatility" && <p className="mt-1 text-xs text-slate-500">20-session window · annualized</p>}
-      {group.rows.length ? <ol className="mt-3 divide-y divide-slate-100">{group.rows.map(({ row, value }) => <li key={row.symbol} className="flex items-start justify-between gap-3 py-3">
-        <div className="min-w-0"><Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline">{row.symbol}</Link><p className="break-words text-xs text-slate-500">{row.name}</p>{row.anomalies.status === "flagged" && <span className="text-xs font-medium text-amber-800">Unusual activity flagged</span>}</div>
-        <div className="flex shrink-0 flex-col items-end"><Sparkline history={row.sparkline} symbol={row.symbol} /><span className="text-sm font-semibold tabular-nums"><MetricValue value={value} format={group.format} /></span></div>
-      </li>)}</ol> : <p className="mt-4 text-sm text-slate-500">No qualifying values available for this session.</p>}
-    </section>)}</div>
-  </section>;
+  return <aside aria-labelledby="market-leaders-heading" className="min-w-0"><div className="mb-3"><h2 id="market-leaders-heading" className="text-base font-semibold">Session leaders</h2><p className="mt-1 text-[11px] text-slate-500">{leaders.asOf ?? "Session unavailable"} · {leaders.eligible} comparable securities</p></div>
+    <div className="leader-stack">{leaders.groups.map((group, index) => <section key={group.title} className="px-4 py-3"><h3 className="mb-2 text-xs font-semibold"><span className="mr-2 font-mono text-[10px] text-slate-500">0{index + 1}</span>{group.title}</h3>
+      {group.rows.length ? <ol>{group.rows.map(({ row, value }) => <li key={row.symbol} className="leader-row"><div className="min-w-0"><Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="text-xs font-semibold text-teal-800">{row.symbol}</Link>{row.anomalies.status === "flagged" && <span className="ml-2 text-amber-800" title="Unusual activity flagged" aria-label="Unusual activity flagged">◆</span>}<p className="max-w-28 truncate text-[10px] text-slate-500" title={row.name}>{row.name}</p></div><span className="hidden 2xl:block"><Sparkline history={row.sparkline} symbol={row.symbol} /></span><span className="numeric shrink-0 text-xs font-semibold"><MetricValue value={value} format={group.format} /></span></li>)}</ol> : <p className="py-3 text-xs text-slate-500">No qualifying values available for this session.</p>}
+    </section>)}</div><p className="mt-3 text-[10px] leading-5 text-slate-500">Rankings compare the tracked universe. Only ◆ indicates an anomaly flag. Volatility is annualized; sparkline scales are independent.</p>
+  </aside>;
 }
