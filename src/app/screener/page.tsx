@@ -18,15 +18,15 @@ export default async function ScreenerPage({ searchParams }: { searchParams: Pro
   if (report?.status === "error") throw new Error("Screener data could not be loaded.");
   const results = report ? screenRows(report.rows, state) : null;
   const incomplete = results?.excluded.filter((item) => item.status === "unavailable" || item.status === "failed") ?? [];
-  return <div className="space-y-6">
-    <header><p className="text-sm font-medium uppercase tracking-wider text-teal-800">Quantitative discovery</p><h1 className="mt-2 text-2xl font-semibold tracking-tight">Stock Screener</h1><p className="mt-3 text-slate-600">Find securities that meet your conditions using QuantSignal’s shared metrics.</p></header>
+  return <div className="space-y-4">
+    <header className="work-title"><div><p className="eyebrow">Validate / Research workspace</p><h1 className="mt-2 text-2xl font-semibold tracking-tight">Stock Screener</h1><p className="mt-3 text-slate-600">Find securities that meet your conditions using QuantSignal’s shared metrics.</p></div></header>
     <MarketDataNotice />
     {results && <a href="#screener-results-heading" className="inline-flex min-h-11 items-center text-sm font-medium text-teal-800 underline xl:hidden">Jump to {results.matches.length} results</a>}
-    <div className="grid items-start gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="grid items-start gap-5">
     <ScreenerFilterForm params={params} state={state} errors={errors} />
     {results && <section aria-labelledby="screener-results-heading" className="min-w-0 space-y-4">
       <AppliedFilters state={state} />
-      <div><h2 id="screener-results-heading" className="text-xl font-semibold">Matches ({results.matches.length})</h2><p className="mt-2 text-sm text-slate-600">{results.counts.total} securities screened · {results.counts.nonMatching} do not match · {results.counts.unavailable} lack an active filter’s data · {results.counts.failed} failed to load.</p><p className="mt-1 text-xs text-slate-500">With no active filters, all successfully loaded catalog entries appear, including those without history. Sort any column; unavailable values stay last.</p></div>
+      <div><h2 id="screener-results-heading" className="text-xl font-semibold">Matches ({results.matches.length})</h2><p className="mt-2 text-sm text-slate-600">{results.counts.total} securities screened · {results.counts.nonMatching} do not match · {results.counts.unavailable} lack an active filter’s data · {results.counts.failed} failed to load.</p><details className="mt-1 text-xs text-slate-500"><summary>How results work</summary><p>With no active filters, all successfully loaded catalog entries appear, including those without history. Sort any column; unavailable values stay last.</p></details></div>
       {results.matches.length > 0 ? <ScreenerResultsTable rows={results.matches} state={state} /> : <div className="rounded-xl border border-slate-200 bg-white p-6"><h3 className="font-semibold">No matching securities</h3><p className="mt-2 text-sm text-slate-600">No evaluable securities meet every active condition. Adjust or reset the filters.{results.counts.unavailable > 0 ? " Missing data prevented some securities from being evaluated; this does not mean their values are below your thresholds." : ""}</p></div>}
       {incomplete.length > 0 && <details className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm"><summary className="cursor-pointer font-medium">Data coverage: {incomplete.length} securities could not be fully evaluated</summary><ul className="mt-3 space-y-2">{incomplete.map((item) => <li key={item.row.symbol}><Link className="font-medium text-teal-800 underline" href={`/stocks/${encodeURIComponent(item.row.symbol)}`}>{item.row.symbol}</Link>: {item.status === "failed" ? "Data request failed. Try reloading the page." : `Unavailable: ${item.missing.join(", ")}.`}</li>)}</ul></details>}
     </section>}
