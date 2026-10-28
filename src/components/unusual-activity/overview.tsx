@@ -13,7 +13,7 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
   const { coverage } = report;
   return <div className="min-w-0 space-y-5">
     <div className="work-title">
-      <div><h1 className="text-2xl font-semibold tracking-tight">Market</h1><p className="mt-2 text-slate-600">The session, the outliers, and the evidence.</p></div>
+      <div><p className="eyebrow">Discover / The market observatory</p><h1 className="text-2xl font-semibold tracking-tight">Market <em>in perspective.</em></h1><p className="mt-2 text-slate-600">The session, the outliers, and the evidence.</p></div>
       <RetryActivity />
     </div>
     <SessionSummary report={report} />

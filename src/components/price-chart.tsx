@@ -26,18 +26,18 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
       if (cancelled || !host.current) return;
       chart = createChart(host.current, {
         autoSize: true,
-        layout: { background: { type: ColorType.Solid, color: "#101b24" }, textColor: "#9bacb8", fontSize: 11, attributionLogo: true },
-        grid: { vertLines: { color: "#1b2a34" }, horzLines: { color: "#22313b" } },
-        rightPriceScale: { borderColor: "#344550", scaleMargins: { top: .12, bottom: .08 } },
-        timeScale: { borderColor: "#344550", timeVisible: false, rightOffset: 1, fixLeftEdge: true },
-        crosshair: { mode: CrosshairMode.Normal, vertLine: { color: "#8fa7b4", labelBackgroundColor: "#284751" }, horzLine: { color: "#8fa7b4", labelBackgroundColor: "#284751" } },
+        layout: { background: { type: ColorType.Solid, color: "#f7f6ef" }, textColor: "#65745b", fontSize: 12, attributionLogo: true },
+        grid: { vertLines: { color: "#eef0e6" }, horzLines: { color: "#e0e5d6" } },
+        rightPriceScale: { borderColor: "#c6cdbb", scaleMargins: { top: .12, bottom: .08 } },
+        timeScale: { borderColor: "#c6cdbb", timeVisible: false, rightOffset: 1, fixLeftEdge: true },
+        crosshair: { mode: CrosshairMode.Normal, vertLine: { color: "#8a987c", labelBackgroundColor: "#304e35" }, horzLine: { color: "#8a987c", labelBackgroundColor: "#304e35" } },
         handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
         handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true },
         localization: { locale: "en-US" },
       });
       const points = chartWindow(history, range);
       const data = chartSeries(points);
-      const series = style === "candles" ? chart.addSeries(CandlestickSeries, { upColor: "#64d8b0", downColor: "#ff8c98", wickUpColor: "#64d8b0", wickDownColor: "#ff8c98", borderVisible: false }) : chart.addSeries(LineSeries, { color: "#64d8c5", lineWidth: 2, priceLineVisible: true, crosshairMarkerRadius: 4 });
+      const series = style === "candles" ? chart.addSeries(CandlestickSeries, { upColor: "#527849", downColor: "#b65d3e", wickUpColor: "#527849", wickDownColor: "#b65d3e", borderVisible: false }) : chart.addSeries(LineSeries, { color: "#527849", lineWidth: 2, priceLineVisible: true, crosshairMarkerRadius: 4 });
       series.setData(style === "candles" ? data.candles : data.line);
       if (data.volume.some(point => "value" in point)) {
         const volume = chart.addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: false }, 1);

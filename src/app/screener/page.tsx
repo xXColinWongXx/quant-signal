@@ -19,10 +19,10 @@ export default async function ScreenerPage({ searchParams }: { searchParams: Pro
   const results = report ? screenRows(report.rows, state) : null;
   const incomplete = results?.excluded.filter((item) => item.status === "unavailable" || item.status === "failed") ?? [];
   return <div className="space-y-4">
-    <header className="work-title"><div><p className="eyebrow">Validate / Research workspace</p><h1 className="mt-2 text-2xl font-semibold tracking-tight">Stock Screener</h1><p className="mt-3 text-slate-600">Find securities that meet your conditions using QuantSignal’s shared metrics.</p></div></header>
+    <header className="work-title"><div><p className="eyebrow">Discover / Research conditions</p><h1 className="mt-2 text-2xl font-semibold tracking-tight">Stock Screener <em>with intent.</em></h1><p className="mt-3 text-slate-600">Find securities that meet your conditions using QuantSignal’s shared metrics.</p></div></header>
     <MarketDataNotice />
     {results && <a href="#screener-results-heading" className="inline-flex min-h-11 items-center text-sm font-medium text-teal-800 underline xl:hidden">Jump to {results.matches.length} results</a>}
-    <div className="grid items-start gap-5">
+    <div className="screener-workspace grid items-start gap-5">
     <ScreenerFilterForm params={params} state={state} errors={errors} />
     {results && <section aria-labelledby="screener-results-heading" className="min-w-0 space-y-4">
       <AppliedFilters state={state} />
