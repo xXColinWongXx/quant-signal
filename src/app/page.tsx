@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { getUnusualActivity } from "@/lib/unusual-activity/query";
-import { ActivityOverview } from "@/components/unusual-activity/overview";
+import { DM_Sans } from "next/font/google";
+import { SignalLanding } from "@/components/landing/signal-landing";
+import "./landing.css";
 
-export const metadata: Metadata = { title: "Market" };
-export const dynamic = "force-dynamic";
+const interfaceFont = DM_Sans({ subsets: ["latin"], variable: "--font-landing-ui", display: "swap" });
 
-export default async function MarketPage() {
-  const report = await getUnusualActivity();
-  if (report.status === "error") throw new Error("Unusual activity data could not be loaded.");
-  return <ActivityOverview report={report} />;
+export const metadata: Metadata = {
+  title: "Find the extraordinary in the everyday market",
+  description: "Discover unusual market activity. Understand the numbers behind it. Explore transparent quantitative research with QuantSignal.",
+};
+
+export default function HomePage() {
+  return <div className={interfaceFont.variable}><SignalLanding /></div>;
 }
