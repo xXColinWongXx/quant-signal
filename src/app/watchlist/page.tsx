@@ -19,7 +19,7 @@ export default async function WatchlistPage() {
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">Keep the securities that matter in view.</h1>
         <p className="mt-4 max-w-lg leading-relaxed text-slate-600">Build a watchlist around your research. Compare performance, volume and unusual activity in one place, then open a security to understand the evidence.</p>
         <div className="mt-6 flex flex-wrap items-center gap-5 text-sm font-medium"><Link href="/sign-in" className="rounded bg-teal-800 px-5 py-3 text-white">Sign in</Link><Link href="/sign-up" className="text-teal-800 underline underline-offset-4">Create an account</Link></div>
-        <Link href="/" className="mt-6 inline-block text-sm text-slate-600 underline underline-offset-4">Explore the Market first</Link>
+        <Link href="/market" className="mt-6 inline-block text-sm text-slate-600 underline underline-offset-4">Explore the Market first</Link>
       </div>
       <ol className="divide-y divide-slate-200 border-y border-slate-200">
         {[['01', 'Organize your research', 'Create named lists and add securities from their analysis pages.'], ['02', 'Monitor the evidence', 'Compare returns, relative volume and volatility alongside existing activity flags.'], ['03', 'Follow the context', 'Open a stock’s history and see why its current activity stands out.']].map(([step, title, description]) => <li key={step} className="flex gap-4 py-6"><span className="numeric text-sm text-teal-800">{step}</span><div><h2 className="font-semibold">{title}</h2><p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p></div></li>)}

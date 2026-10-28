@@ -14,7 +14,7 @@ const { searchStocks, listStocks } = await import("../src/lib/stocks/catalog.ts"
 const { GET } = await import("../src/app/api/stocks/search/route.ts");
 const { default: StockPage } = await import("../src/app/stocks/[symbol]/page.tsx");
 const { default: ScreenerPage } = await import("../src/app/screener/page.tsx");
-const { default: MarketPage } = await import("../src/app/page.tsx");
+const { default: MarketPage } = await import("../src/app/market/page.tsx");
 const render = (component, props = {}) => renderToStaticMarkup(createElement(component, props));
 const page = (symbol) => StockPage({ params: Promise.resolve({ symbol }) });
 function repository() {
@@ -90,7 +90,7 @@ test("invalid screener parameters avoid storage; failed scans reject instead of 
   assert.ok(!partial.includes("private-storage-detail"));
 });
 test("route loading, not-found and error components retain distinct safe states", async () => {
-  for (const path of ["stocks/[symbol]", "account", "watchlist", "screener", ""]) {
+  for (const path of ["stocks/[symbol]", "account", "watchlist", "screener", "market", ""]) {
     const prefix = "../src/app/" + (path ? path + "/" : "");
     const { default: Loading } = await import(prefix + "loading.tsx");
     const { default: ErrorState } = await import(prefix + "error.tsx");
