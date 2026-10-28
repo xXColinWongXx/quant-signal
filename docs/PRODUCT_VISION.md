@@ -319,7 +319,7 @@ changes adds predictive signals or the Historical Signal Explorer.
 
 ### Analytical visual identity
 
-The workspace uses graphite surfaces, restrained teal navigation, signed movement colors and amber activity evidence. Market combines a session/breadth strip, selected outliers, a comparative activity table and session leaders. Stock analysis pairs a bounded interactive history chart with existing rule evidence, followed by aligned performance, trend and activity context. Screener controls collapse after applying filters; monitoring tables retain useful columns through contained scrolling. Source and calculation details remain available in secondary disclosures. Latest stored session is not a claim of live data or an exchange-calendar freshness guarantee.
+The workspace extends the approved Field Notes landing identity: warm ivory surfaces, sage panels, forest emphasis and terracotta evidence accents. DM Sans interface text, Geist headings, selective serif accents and compact square controls create a shared visual language. Desktop layouts use the available width with bounded reading columns. Market combines a session/breadth strip, selected outliers, a comparative activity table and session leaders. Stock analysis pairs a bounded interactive history chart with existing rule evidence, followed by aligned performance, trend and activity context. Screener controls collapse after applying filters; monitoring tables retain useful columns through contained scrolling. Source and calculation details remain available in secondary disclosures. Latest stored session is not a claim of live data or an exchange-calendar freshness guarantee.
 
 ### Expressive landing page
 
@@ -342,7 +342,7 @@ plain-language/calculation views. It is not a new production market-map feature.
 Links from demonstrations open separately sourced stock data in the workspace.
 
 The working Market dashboard remains at `/market`; Screener, stock analysis, and
-Watchlists retain their existing routes and graphite styling. Historical context
+Watchlists retain their existing routes and now share the landing visual language. Historical context
 means existing baselines and price history, not the future similar-event explorer.
 Motion can be paused and respects reduced-motion preferences. The original and
 hybrid design boards remain available as separate visual references.
