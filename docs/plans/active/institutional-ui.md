@@ -21,3 +21,16 @@ Session wording must distinguish a stored session from a verified exchange-calen
 - Signed-out Watchlists and sign-in reviewed on mobile. Signed-in browser mutations require a user session; isolated database/auth ownership tests pass.
 - Remaining limits: daily/EOD only, no exchange-calendar implementation added, no SMA overlay, no new data permissions granted.
 - Existing commits are preserved; remaining changes are deliberately uncommitted.
+
+## Remaining-surface pass (October 28)
+
+Continue from committed Field Notes identity, not the superseded graphite concept. Preserve landing, chart foundation and business logic. Increments: integrated stock chart/metrics/evidence; grouped screener controls; monitoring-first Watchlists; shared focus/readability/responsive refinement. Verify actual browser layouts and interactions as well as tests; do not equate passing automated checks with final visual approval.
+
+Implemented in the remaining-surface pass:
+- Stock: continuous chart/metrics column beside rule evidence; bounded chart height; stable readout slots; compact mobile evidence; explicit incomplete-assessment copy.
+- Screener: performance/activity/trend groups, secondary evaluation notes, filter errors force the editing disclosure open. Query evaluation unchanged.
+- Watchlists: monitoring summary before creation, list navigation/creation toolbar, less nested framing, named per-security Actions disclosures. Mutations unchanged.
+- Shared: keyboard row emphasis, timeframe feedback, container-responsive chart readout, existing reduced-motion support retained.
+
+Validation: lint, typecheck and 172 tests passed. Browser inspection for this pass is pending: the preview tab was on an error page and browser policy denied access. Do not reuse the earlier five-width verification as evidence for these new layouts. Reopen the local preview and inspect Stock Detail, Screener, Watchlists, Market, search and auth at 360/390/1280/1440/1920px. Signed-in monitoring and pointer/touch chart inspection remain manual checks. No commits or pushes performed.
+Production validation: `pnpm exec next build --webpack` completed successfully for this pass.
