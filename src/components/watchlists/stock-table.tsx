@@ -54,9 +54,9 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
           <td className="px-4 py-4"><MetricCell result={row.metrics.relativeVolume} format={(value) => `${value.toFixed(2)}x`} /></td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.volatility20d} format={percent.format} /></td>
           <td className="px-4 py-4"><ActivityBadges snapshot={row.anomalies} /></td>
-          <td className="px-4 py-4"><MutationForm command="remove" label={`Remove ${row.symbol}`}>
+          <td className="px-4 py-4"><details className="row-actions"><summary aria-label={`Actions for ${row.symbol}`}>Actions</summary><MutationForm command="remove" label={`Remove ${row.symbol}`}>
             <input type="hidden" name="id" value={id} /><input type="hidden" name="symbol" value={row.symbol} />
-          </MutationForm></td>
+          </MutationForm></details></td>
         </tr>)}</tbody>
       </table>
     </div>
