@@ -93,3 +93,20 @@ test("responsive chart keeps missing and insufficient history explicit", () => {
   assert.match(empty, /Not enough price history/);
   assert.ok(!empty.includes("<svg"));
 });
+
+
+test("grouped research controls expose errors even when valid filters are active", () => {
+  const params = { return20d: "10", volatility: "-1" };
+  const parsed = parseScreenerQuery(params);
+  const html = render(ScreenerFilterForm, { params, ...parsed });
+  assert.match(html, /<details open=""/);
+  assert.match(html, /role="alert"/);
+  for (const group of ["Performance", "Activity &amp; risk", "Trend"]) assert.ok(html.includes(group));
+  assert.match(html, /name="return20d"[^>]*value="10"/);
+});
+
+test("watchlist row actions remain explicitly named and secondary to monitored values", () => {
+  const html = render(WatchlistStockTable, { id: "list", name: "Research", rows: [row] });
+  assert.match(html, /<details class="row-actions"><summary aria-label="Actions for TEST">Actions/);
+  assert.ok(html.indexOf('href="/stocks/TEST"') < html.indexOf('aria-label="Actions for TEST"'));
+});
