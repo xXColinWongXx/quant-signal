@@ -27,10 +27,10 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
   }
   return <>
     <p id={scrollHintId} className="text-xs leading-5 text-slate-500">Scroll horizontally to see all metrics. The security column stays visible.</p>
-    <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 bg-white" role="region" aria-label="Screener results" aria-describedby={scrollHintId} tabIndex={0}>
+    <div className="max-h-[70vh] max-w-full overflow-auto overscroll-contain rounded-xl border border-slate-200 bg-white" role="region" aria-label="Screener results" aria-describedby={scrollHintId} tabIndex={0}>
     <table className="data-table w-full min-w-[1250px] text-left text-sm">
       <caption className="sr-only">Matching securities. Column links sort results and preserve filters. Unavailable values sort last.</caption>
-      <thead className="bg-slate-50 text-slate-600"><tr>
+      <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600"><tr>
         {heading("symbol", "Symbol / company")}{heading("price", "Price")}
         {columns.map((column) => heading(column.key, column.label, !!state.numeric[column.key]))}
         {smaFilters.map((key) => heading(key, key === "aboveSma20" ? "Price vs. SMA20" : "Price vs. SMA50", state.sma[key] !== undefined))}
@@ -40,7 +40,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
           <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline">{row.symbol}</Link>
           <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
           <span className="mt-1 block text-xs text-slate-500">{row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "History unavailable"}</span>
-          {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Older session · data out of date</span>}
+          {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Refresh needs attention</span>}
         </th>
         <td className="px-4 py-4 tabular-nums">{formatActivityValue(row.price, "price", row.currency)}{row.priceAsOf && <span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span>}</td>
         {columns.map((column) => {

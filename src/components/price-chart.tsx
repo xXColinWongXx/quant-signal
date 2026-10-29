@@ -1,96 +1,84 @@
 "use client";
 
-import { nearestChartIndex } from "@/lib/market-data/chart-history";
-import { useId, useState } from "react";
-import { pricesForTimeframe, type PricePoint, type Timeframe } from "@/lib/market-data/prices";
+import { useEffect, useRef, useState } from "react";
+import type { IChartApi, ISeriesApi, Time } from "lightweight-charts";
+import { chartWindow, chartSeries, type ChartRange } from "@/lib/market-data/chart-view";
+import type { PricePoint } from "@/lib/market-data/prices";
 
 export function PriceChart({ history, symbol, currency = "USD" }: { history: PricePoint[]; symbol: string; currency?: string }) {
-  const [timeframe, setTimeframe] = useState<Timeframe>("1M");
-  const titleId = useId();
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const window = pricesForTimeframe(history, timeframe);
-  const points = window.filter((point): point is PricePoint & { close: number } => point.close !== null);
-  const selected = selectedIndex === null ? null : window[Math.min(selectedIndex, window.length - 1)];
-  const gaps = window.length !== points.length;
-  const first = points[0];
-  const last = points[points.length - 1];
-  const min = points.length ? Math.min(...points.map((point) => point.close)) : 0;
-  const max = points.length ? Math.max(...points.map((point) => point.close)) : 0;
-  const padding = Math.max((max - min) * 0.1, 1);
-  const low = min - padding;
-  const high = max + padding;
-  // Share the full session domain with inspection, including missing edge closes.
-  const start = window.length ? Date.parse(window[0].date) : 0;
-  const duration = window.length ? Date.parse(window.at(-1)!.date) - start : 0;
-  const x = (point: PricePoint) => 64 + (duration ? (Date.parse(point.date) - start) / duration : 0.5) * 712;
-  const y = (value: number) => 24 + (high - value) / (high - low) * 232;
-  const line = points.map((point) => `${x(point)},${y(point.close)}`).join(" ");
+  const [range, setRange] = useState<ChartRange>("3M");
+  const [style, setStyle] = useState<"line" | "candles">("line");
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const seriesRef = useRef<ISeriesApi<"Line" | "Candlestick"> | null>(null);
+  const window = chartWindow(history, range);
+  const selected = window.find(point => point.date === selectedDate) ?? window.at(-1);
+  const available = window.filter(point => point.close !== null).length;
+  const candlesAvailable = window.some(point => point.open != null && point.high != null && point.low != null && point.close != null);
 
-  return (
-    <section aria-labelledby={titleId} className="panel p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 id={titleId} className="text-xl font-semibold tracking-tight">Price history</h2>
-          <p className="mt-1 text-sm text-slate-500">Daily closes · {currency}</p>
-        </div>
-        <div role="group" aria-label="Chart timeframe" className="flex gap-1 rounded-lg bg-slate-100 p-1">
-          {(["1M", "3M", "6M", "1Y"] as const).map((range) => (
-            <button key={range} type="button" aria-pressed={timeframe === range} onClick={() => { setTimeframe(range); setSelectedIndex(null); }}
-              className={`min-h-11 rounded-md px-3 py-2 text-sm font-medium ${timeframe === range ? "bg-white text-teal-800 shadow-sm" : "text-slate-600 hover:bg-white/60"}`}>
-              {range}
-            </button>
-          ))}
-        </div>
-      </div>
-      {points.length < 2 ? (
-        <p role="status" className="py-16 text-center text-slate-600">Not enough price history to draw a chart for this period.</p>
-      ) : (
-        <>
-          <p role="status" className="mt-5 text-sm text-slate-500">{first.date} to {last.date} · {points.length} observations</p>
-          {gaps && <p className="text-sm text-amber-800">Some closes are missing; the connecting line is omitted to avoid bridging data gaps.</p>}
-          <div className="mt-4 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-1 sm:block">
-            <div aria-hidden="true" className="flex h-56 flex-col justify-between pb-5 pt-3 text-xs tabular-nums text-slate-500 sm:hidden">
-              {[high, (low + high) / 2, low].map((value) => <span key={value}>{value.toFixed(2)}</span>)}
-            </div>
-          <svg onPointerMove={(event) => {
-            const bounds = event.currentTarget.getBoundingClientRect();
-            const coordinate = (event.clientX - bounds.left) / bounds.width * 800;
-            setSelectedIndex(nearestChartIndex(window, (coordinate - 64) / 712));
-          }} onPointerDown={(event) => {
-            const bounds = event.currentTarget.getBoundingClientRect();
-            setSelectedIndex(nearestChartIndex(window, ((event.clientX - bounds.left) / bounds.width * 800 - 64) / 712));
-          }} preserveAspectRatio="none" viewBox="0 0 800 290" role="img" aria-label={`${symbol} daily closing prices in ${currency}, ${timeframe}, ${first.date} to ${last.date}. Starts at ${first.close.toFixed(2)} and ends at ${last.close.toFixed(2)}.`} className="h-56 w-full min-w-0 sm:aspect-[800/290] sm:h-auto">
-            {[low, (low + high) / 2, high].map((value) => (
-              <g key={value}>
-                <line x1="64" x2="776" y1={y(value)} y2={y(value)} stroke="#e2e8f0" />
-                <text className="hidden sm:block" x="54" y={y(value) + 4} textAnchor="end" fill="#64748b" fontSize="12">{value.toFixed(2)}</text>
-              </g>
-            ))}
-            {!gaps && <polyline points={line} fill="none" stroke="#0f766e" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />}
-            {selected && <line x1={x(selected)} x2={x(selected)} y1="24" y2="256" stroke="#64748b" strokeDasharray="3 3" />}
-            <text className="hidden sm:block" x="64" y="283" fill="#64748b" fontSize="12">{first.date}</text>
-            <text className="hidden sm:block" x="776" y="283" textAnchor="end" fill="#64748b" fontSize="12">{last.date}</text>
-          </svg>
-          </div>
-          <div aria-hidden="true" className="mt-1 flex flex-wrap justify-between gap-2 text-xs tabular-nums text-slate-500 sm:hidden"><span>{first.date}</span><span>{last.date}</span></div>
-          <div className="mt-4 grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[1fr_auto]">
-            <label className="text-xs text-slate-600">Inspect a session · drag, tap, or use arrow keys
-              <input aria-label="Inspect price session" type="range" min={0} max={window.length - 1} value={selectedIndex ?? window.length - 1} onChange={event => setSelectedIndex(Number(event.target.value))} aria-valuetext={`${(selected ?? window.at(-1))?.date}: ${(selected ?? window.at(-1))?.close ?? "Unavailable"} ${currency}`} className="mt-1 block min-h-8 w-full accent-teal-800" />
-            </label>
-            <p role="status" className="self-center text-sm numeric">{(selected ?? window.at(-1))?.date} · {(selected ?? window.at(-1))?.close === null ? "Close unavailable" : (selected ?? window.at(-1))?.close?.toFixed(2)} {currency}</p>
-          </div>
-          <details className="mt-4 text-sm text-slate-600">
-            <summary className="w-fit cursor-pointer rounded text-teal-800">View price data</summary>
-            <div className="mt-3 max-h-64 overflow-auto" role="region" aria-label={`${symbol} price observations`} tabIndex={0}>
-              <table className="w-full text-left tabular-nums">
-                <caption className="sr-only">{symbol} daily prices for {timeframe}</caption>
-                <thead><tr><th scope="col" className="py-2">Date</th><th scope="col" className="py-2 text-right">Close ({currency})</th></tr></thead>
-                <tbody>{points.map((point) => <tr key={point.date} className="border-t border-slate-100"><td className="py-2">{point.date}</td><td className="py-2 text-right">{point.close.toFixed(2)}</td></tr>)}</tbody>
-              </table>
-            </div>
-          </details>
-        </>
-      )}
-    </section>
-  );
+  useEffect(() => {
+    if (!host.current || available < 2) return;
+    let cancelled = false;
+    let chart: IChartApi | undefined;
+    void import("lightweight-charts").then(({ createChart, LineSeries, CandlestickSeries, HistogramSeries, ColorType, CrosshairMode }) => {
+      if (cancelled || !host.current) return;
+      chart = createChart(host.current, {
+        autoSize: true,
+        layout: { background: { type: ColorType.Solid, color: "#f7f6ef" }, textColor: "#65745b", fontSize: 13, attributionLogo: true },
+        grid: { vertLines: { color: "#eef0e6" }, horzLines: { color: "#e0e5d6" } },
+        rightPriceScale: { borderColor: "#c6cdbb", scaleMargins: { top: .12, bottom: .08 } },
+        timeScale: { borderColor: "#c6cdbb", timeVisible: false, rightOffset: 1, fixLeftEdge: true },
+        crosshair: { mode: CrosshairMode.Normal, vertLine: { color: "#8a987c", labelBackgroundColor: "#304e35" }, horzLine: { color: "#8a987c", labelBackgroundColor: "#304e35" } },
+        handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+        handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true },
+        localization: { locale: "en-US" },
+      });
+      const points = chartWindow(history, range);
+      const data = chartSeries(points);
+      const series = style === "candles" ? chart.addSeries(CandlestickSeries, { upColor: "#527849", downColor: "#b65d3e", wickUpColor: "#527849", wickDownColor: "#b65d3e", borderVisible: false }) : chart.addSeries(LineSeries, { color: "#527849", lineWidth: 2, priceLineVisible: true, crosshairMarkerRadius: 4 });
+      series.setData(style === "candles" ? data.candles : data.line);
+      if (data.volume.some(point => "value" in point)) {
+        const volume = chart.addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: false }, 1);
+        volume.setData(data.volume);
+        chart.panes()[1].setHeight(70);
+      }
+      chart.timeScale().fitContent();
+      chart.subscribeCrosshairMove(event => {
+        if (!event.time) { setSelectedDate(null); return; }
+        const time = event.time;
+        const date = typeof time === "object" ? `${time.year}-${String(time.month).padStart(2, "0")}-${String(time.day).padStart(2, "0")}` : String(time);
+        setSelectedDate(date);
+      });
+      chartRef.current = chart;
+      seriesRef.current = series;
+    }).catch(() => { if (!cancelled) setFailed(true); });
+    return () => { cancelled = true; chart?.remove(); chartRef.current = null; seriesRef.current = null; };
+  }, [history, range, style, available]);
+
+  function inspect(key: string) {
+    if (!window.length) return;
+    const current = selectedDate ? window.findIndex(p => p.date === selectedDate) : window.length - 1;
+    const index = key === "Home" ? 0 : key === "End" ? window.length - 1 : Math.max(0, Math.min(window.length - 1, current + (key === "ArrowLeft" ? -1 : 1)));
+    const point = window[index]; setSelectedDate(point.date);
+    if (point.close !== null && seriesRef.current) chartRef.current?.setCrosshairPosition(point.close, point.date as Time, seriesRef.current);
+    else chartRef.current?.clearCrosshairPosition();
+  }
+  const price = (value: number | null | undefined) => value == null ? "—" : value.toFixed(2);
+  return <section aria-label={`${symbol} price history`} className="panel overflow-hidden">
+    <div className="chart-toolbar"><div><h2 className="text-sm font-semibold">Price history <span className="ml-2 text-xs font-normal text-slate-500">{currency} · daily</span></h2></div>
+      <div className="chart-tabs" role="group" aria-label="Chart presentation"><button aria-pressed={style === "line"} onClick={() => setStyle("line")}>Line</button><button disabled={!candlesAvailable} aria-pressed={style === "candles"} onClick={() => setStyle("candles")} className="disabled:opacity-40">Candles</button></div>
+      <div role="group" aria-label="Chart timeframe" className="chart-tabs">{(["1M", "3M", "6M", "YTD", "1Y", "ALL"] as const).map(value => <button key={value} aria-pressed={range === value} onClick={() => { setRange(value); setSelectedDate(null); if (!chartWindow(history, value).some(point => point.open != null && point.high != null && point.low != null && point.close != null)) setStyle("line"); }}>{value}</button>)}</div>
+    </div>
+    <div className="chart-readout" aria-live="off"><span>{selected?.date ?? "No session"}</span><span>O {price(selected?.open)}</span><span>H {price(selected?.high)}</span><span>L {price(selected?.low)}</span><span className="text-teal-800">C {price(selected?.close)}</span><span>Vol {selected?.volume == null ? "—" : new Intl.NumberFormat("en-US", { notation: "compact" }).format(selected.volume)}</span></div>
+    {available < 2 ? <p role="status" className="p-10 text-slate-500">Not enough price history to draw a chart for this period.</p> : failed ? <p role="alert" className="p-8">Chart could not load. The price data table below remains available.</p> : <div ref={host} className="chart-stage" role="group" aria-label={`${symbol} interactive daily price chart. Use left and right arrows to inspect sessions; Home and End move to the first and last session.`} tabIndex={0} onKeyDown={event => { if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) { event.preventDefault(); inspect(event.key); } }} />}
+    <p className="sr-only" role="status">{selected?.date}: {selected?.close == null ? "Close unavailable" : `close ${price(selected.close)} ${currency}`}</p>
+    {available !== window.length && <p className="px-4 text-xs text-amber-800">Some closes are missing; inspect the data table for unavailable sessions.</p>}
+    {style === "candles" && window.some(point => point.open == null || point.high == null || point.low == null) && <p className="px-4 text-xs text-amber-800">Some OHLC values are missing; those candles are unavailable.</p>}
+    <div className="chart-foot"><div className="flex flex-wrap justify-between gap-2"><span>{window.length} daily observations · Drag to pan · Scroll to zoom · Arrow keys to inspect</span><span>Missing observations stay unavailable</span></div>
+      <details className="mt-2"><summary className="w-fit text-teal-800">View price data</summary><div className="max-h-60 overflow-auto" tabIndex={0} role="region" aria-label={`${symbol} price observations`}><table className="data-table w-full"><caption className="sr-only">{symbol} daily prices for {range}</caption><thead><tr><th scope="col">Date</th><th scope="col">Close ({currency})</th><th scope="col">Volume</th></tr></thead><tbody>{window.map(point => <tr key={point.date}><th scope="row" className="text-left font-normal">{point.date}</th><td>{price(point.close)}</td><td>{point.volume?.toLocaleString("en-US") ?? "Unavailable"}</td></tr>)}</tbody></table></div></details>
+      <p className="mt-2 text-[10px]">TradingView Lightweight Charts™ · Copyright (с) 2025 TradingView, Inc. <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="underline">TradingView</a></p>
+    </div>
+  </section>;
 }

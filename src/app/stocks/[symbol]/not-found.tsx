@@ -5,7 +5,7 @@ export default function StockNotFound() {
     <div className="space-y-4">
       <h1 className="text-3xl font-semibold">Stock not found</h1>
       <p className="text-slate-600">This symbol is not in the supported universe. Try another ticker or company using stock search.</p>
-      <Link href="/" className="inline-block rounded text-teal-800 underline">Back to Market</Link>
+      <Link href="/market" className="inline-block rounded text-teal-800 underline">Back to Market</Link>
     </div>
   );
 }

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Navigation } from "@/components/navigation";
 import { StockSearch } from "@/components/stock-search";
 import { AccountNav } from "@/components/auth/account-nav";
+import { WorkspaceFrame } from "@/components/workspace-frame";
 import "./globals.css";
+
+const interfaceFont = DM_Sans({ subsets: ["latin"], variable: "--font-landing-ui", display: "swap" });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,29 +28,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${interfaceFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-lg focus:bg-white focus:p-3">
           Skip to content
         </a>
-        <header className="workspace-header border-b border-slate-200 bg-white">
-          <div className="workspace-width flex flex-wrap items-center gap-x-8 gap-y-3 py-3">
-            <Link href="/" className="inline-flex items-center gap-2 rounded text-lg font-semibold tracking-tight">
-              <span aria-hidden="true" className="flex size-8 items-center justify-center rounded bg-teal-900 font-mono text-xs text-white">QS</span>
-              QuantSignal
+        <WorkspaceFrame header={<header className="workspace-header border-b border-slate-200 bg-white">
+          <div className="workspace-width flex flex-wrap items-center gap-x-6 gap-y-2 py-2">
+            <Link href="/" className="workspace-brand" aria-label="QuantSignal home">
+              <span>Quant</span><span>Signal</span>
             </Link>
             <div className="order-3 w-full border-t border-slate-100 pt-2 md:order-none md:w-auto md:border-0 md:pt-0"><Navigation /></div>
             <div className="order-4 w-full md:order-none md:ml-auto md:w-auto"><StockSearch /></div>
             <div className="ml-auto md:ml-0"><AccountNav /></div>
           </div>
-        </header>
-        <main id="main-content" tabIndex={-1} className="workspace-width min-w-0 flex-1 py-6">
+        </header>}>
           {children}
-        </main>
-        <footer className="workspace-width border-t border-slate-200 py-4 text-xs text-slate-500">
-          Discover · Understand · Track · Validate
-        </footer>
+        </WorkspaceFrame>
       </body>
     </html>
   );

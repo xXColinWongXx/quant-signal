@@ -8,35 +8,35 @@ export function ScreenerFilterForm({ params, state, errors }: { params: QueryPar
     const value = params[key];
     return Array.isArray(value) ? value[0] ?? "" : value ?? "";
   };
-  return <section aria-labelledby="screener-filters-heading" className="panel p-4">
-    <h2 id="screener-filters-heading" className="text-base font-semibold">Research conditions</h2>
-    <p className="mt-2 text-sm text-slate-600">Combine conditions to narrow your universe. Enter percentages as 10 for 10%; leave blank for any value.</p>
-    <form key={JSON.stringify(params)} action="/screener" method="get" className="mt-5 space-y-5">
+  return <section aria-labelledby="screener-filters-heading" className="panel research-controls p-4">
+    <details open={errors.length > 0 || (Object.keys(state.numeric).length === 0 && Object.keys(state.sma).length === 0)}><summary className="cursor-pointer"><h2 id="screener-filters-heading" className="inline text-sm font-semibold">Research conditions <span className="ml-2 text-xs font-normal text-slate-500">Edit / collapse</span></h2></summary>
+    <p className="mt-2 text-sm text-slate-600">All conditions must match. Enter 10 for 10%; leave blank for any value.</p>
+    <form key={JSON.stringify(params)} action="/screener" method="get" className="mt-4 space-y-3">
       <input type="hidden" name="sort" value={state.sort} />
       <input type="hidden" name="direction" value={state.direction} />
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
-        {numericFilters.map((filter, index) => <fieldset key={filter.key} className="min-w-0">
-          <legend className="mb-2 text-sm font-medium">{index % 2 === 0 && <span className="eyebrow mb-2 block">{index === 0 ? "Performance" : index === 2 ? "Activity" : "Historical context"}</span>}{filter.label}</legend>
+      <div className="filter-groups">
+        {[{ title: "Performance", keys: ["return1d", "return20d"] }, { title: "Activity & risk", keys: ["relVolume", "volatility", "returnZScore", "volumeZScore"] }].map(group => <section key={group.title} className="filter-group" aria-label={group.title}><h3>{group.title}</h3><div className="filter-fields">{numericFilters.filter(filter => group.keys.includes(filter.key)).map((filter) => <fieldset key={filter.key} className="min-w-0">
+          <legend className="mb-2 text-sm font-medium">{filter.label}</legend>
           <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2 sm:grid-cols-2">
             <select name={`${filter.key}Op`} aria-label={`${filter.label} comparison`} defaultValue={raw(`${filter.key}Op`) || "gte"} className={control}>
               {operators.map((operator) => <option key={operator} value={operator}>{operatorLabels[operator]}</option>)}
             </select>
             <input name={filter.key} aria-label={`${filter.label} threshold`} type="number" inputMode={filter.key === "relVolume" || filter.key === "volatility" ? "decimal" : undefined} step="any" min={filter.key === "relVolume" || filter.key === "volatility" ? 0 : undefined} defaultValue={raw(filter.key)} placeholder="Any" className={control} />
           </div>
-        </fieldset>)}
-        {smaFilters.map((key) => <label key={key} className="grid gap-2 text-sm font-medium">{key === "aboveSma20" ? "Price vs. SMA20" : "Price vs. SMA50"}
+        </fieldset>)}</div></section>)}
+        <section className="filter-group" aria-label="Trend"><h3>Trend</h3><div className="filter-fields">{smaFilters.map((key) => <label key={key} className="grid gap-2 text-sm font-medium">{key === "aboveSma20" ? "Price vs. SMA20" : "Price vs. SMA50"}
           <select name={key} defaultValue={raw(key)} className={control}>
             <option value="">Any</option><option value="true">Above</option><option value="false">At or below</option>
           </select>
-        </label>)}
+        </label>)}</div></section>
       </div>
-      <p className="text-xs text-slate-500">A missing metric cannot pass an active filter. SMA comparisons require price and moving average data from the same date. Apply edits before sorting; the table uses the applied URL filters.</p>
+      <details className="text-xs text-slate-500"><summary>Evaluation notes</summary><p>A missing metric cannot pass an active filter. SMA comparisons require price and moving average data from the same date. Apply edits before sorting; the table uses the applied URL filters.</p></details>
       {errors.length > 0 && <div role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-800"><p className="font-semibold">Correct the filters before viewing results.</p><ul className="mt-2 list-disc pl-5">{errors.map((error, index) => <li key={index}>{error}</li>)}</ul></div>}
       <div className="flex flex-wrap items-center gap-3 sm:gap-5">
         <button className="min-h-11 rounded-lg bg-teal-800 px-4 py-2 text-sm font-medium text-white hover:bg-teal-900">Apply filters</button>
         {/* A full navigation also clears unsubmitted edits when already on the bare URL. */}
         <a href="/screener" className="inline-flex min-h-11 items-center rounded px-2 text-sm font-medium text-teal-800 underline">Reset all</a>
       </div>
-    </form>
+    </form></details>
   </section>;
 }

@@ -316,3 +316,33 @@ calculation details. The chart supports 1M/3M/6M/1Y and actual-session inspectio
 Screener conditions and applied URL filters form a research workspace; watchlists
 show engine activity labels alongside sortable metrics. None of these visual
 changes adds predictive signals or the Historical Signal Explorer.
+
+### Analytical visual identity
+
+The workspace extends the approved Field Notes landing identity: warm ivory surfaces, sage panels, forest emphasis and terracotta evidence accents. DM Sans interface text, Geist headings, selective serif accents and compact square controls create a shared visual language. Desktop layouts use the available width with bounded reading columns. Market combines a session/breadth strip, selected outliers, a comparative activity table and session leaders. Stock analysis pairs a bounded interactive history chart with existing rule evidence, followed by aligned performance, trend and activity context. Screener controls collapse after applying filters; monitoring tables retain useful columns through contained scrolling. Source and calculation details remain available in secondary disclosures. Latest stored session is not a claim of live data or an exchange-calendar freshness guarantee.
+
+### Expressive landing page
+
+The public `/` entry combines the selected Field Notes opening and volume
+instrument with the activity-map study. Warm ivory, forest green, and muted
+terracotta connect the sections. A simple temporary wordmark, custom line arrows, DM Sans interface typography,
+Geist headings, and serif headline accents form the landing identity. Readable
+control sizes, compact rectangular buttons, and content-led card spacing unify the interface.
+Metric rows, inset controls, and closely grouped explanations anchor supporting text;
+explanation cards avoid reserved empty height and bottom-pushed actions. The page focuses on the
+opening and two interactive demonstrations, without additional promotional panels.
+The opening explicitly describes quantitative market activity monitoring and
+links directly to the market workspace, while a second path teaches the method.
+
+The relative-volume walkthrough uses synthetic observations and the shared metric
+engine. Three explanation steps highlight the baseline, calculation, and limits
+of interpretation. The activity map is an explicitly synthetic teaching example,
+with labeled axes, selectable securities, a table alternative, and interactive
+plain-language/calculation views. It is not a new production market-map feature.
+Links from demonstrations open separately sourced stock data in the workspace.
+
+The working Market dashboard remains at `/market`; Screener, stock analysis, and
+Watchlists retain their existing routes and now share the landing visual language. Historical context
+means existing baselines and price history, not the future similar-event explorer.
+Motion can be paused and respects reduced-motion preferences. The original and
+hybrid design boards remain available as separate visual references.

@@ -74,15 +74,14 @@ test("wide tables retain all metrics with keyboard scroll regions and pinned sec
 
 test("chart provides mobile text labels and preserves desktop axes, controls, and price data", () => {
   const html = render(PriceChart, { history, symbol: "TEST" });
-  assert.match(html, /h-56 w-full min-w-0 sm:aspect-\[800\/290\] sm:h-auto/);
-  assert.match(html, /text-xs tabular-nums/);
-  assert.match(html, /class="hidden sm:block"/);
-  assert.match(html, /vector-effect="non-scaling-stroke"/);
-  assert.match(html, /role="img"/);
+  assert.match(html, /chart-stage/);
+  assert.match(html, /role="group"/);
+  assert.match(html, /Use left and right arrows/);
+  assert.ok(!html.includes('type="range"'));
   for (const text of ["1M", "3M", "1Y", "View price data", history.at(-1).date, history.at(-1).close.toFixed(2)]) {
     assert.ok(html.includes(text), text);
   }
-  assert.match(html, /aria-label="TEST price observations" tabindex="0"/);
+  assert.match(html, /tabindex="0" role="region" aria-label="TEST price observations"/);
 });
 
 test("responsive chart keeps missing and insufficient history explicit", () => {
@@ -93,4 +92,21 @@ test("responsive chart keeps missing and insufficient history explicit", () => {
   const empty = render(PriceChart, { history: [], symbol: "TEST" });
   assert.match(empty, /Not enough price history/);
   assert.ok(!empty.includes("<svg"));
+});
+
+
+test("grouped research controls expose errors even when valid filters are active", () => {
+  const params = { return20d: "10", volatility: "-1" };
+  const parsed = parseScreenerQuery(params);
+  const html = render(ScreenerFilterForm, { params, ...parsed });
+  assert.match(html, /<details open=""/);
+  assert.match(html, /role="alert"/);
+  for (const group of ["Performance", "Activity &amp; risk", "Trend"]) assert.ok(html.includes(group));
+  assert.match(html, /name="return20d"[^>]*value="10"/);
+});
+
+test("watchlist row actions remain explicitly named and secondary to monitored values", () => {
+  const html = render(WatchlistStockTable, { id: "list", name: "Research", rows: [row] });
+  assert.match(html, /<details class="row-actions"><summary aria-label="Actions for TEST">Actions/);
+  assert.ok(html.indexOf('href="/stocks/TEST"') < html.indexOf('aria-label="Actions for TEST"'));
 });

@@ -45,7 +45,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
 
   const inputClass = "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900";
   return (
-    <section className="mx-auto max-w-md panel p-5">
+    <div className="auth-workspace"><aside className="auth-editorial"><p className="eyebrow">Your independent perspective</p><h2>A little curiosity.<br /><em>A clearer picture.</em></h2><p>Discover unusual activity, understand the evidence, and keep your research in view.</p><div className="auth-principles"><span>01 / Discover</span><span>02 / Understand</span><span>03 / Track</span><span>04 / Validate</span></div></aside><section className="auth-panel panel p-5">
       <h1 className="text-2xl font-semibold tracking-tight">{signUp ? "Create your account" : "Sign in to QuantSignal"}</h1>
       <p className="mt-2 text-sm text-slate-600">{signUp ? "Use your name, email, and a password to get started." : "Welcome back. Enter your email and password."}</p>
       <form onSubmit={submit} className="mt-6 space-y-5" aria-busy={pending}>
@@ -60,6 +60,6 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         <button disabled={pending} className="w-full rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-900 disabled:cursor-wait disabled:opacity-60">{pending ? "Please wait…" : signUp ? "Create account" : "Sign in"}</button>
       </form>
       <p className="mt-6 text-sm text-slate-600">{signUp ? "Already have an account? " : "New to QuantSignal? "}<Link href={signUp ? "/sign-in" : "/sign-up"} className="rounded font-medium text-teal-800 underline">{signUp ? "Sign in" : "Create an account"}</Link></p>
-    </section>
+    </section></div>
   );
 }

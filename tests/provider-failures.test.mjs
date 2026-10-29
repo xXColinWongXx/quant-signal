@@ -43,7 +43,7 @@ test("null OHLCV stays null through normalization and persisted reads without fa
   const repo = { reference: async () => reference, history: async () => history, state: async () => ({ succeededAt: now }) };
   const data = await readPrices(repo, "AAPL", now);
   assert.equal(data.quote, null);
-  assert.deepEqual(data.history.at(-1), { date: "2026-10-12", close: null, volume: null });
+  assert.deepEqual(data.history.at(-1), { date: "2026-10-12", open: null, high: null, low: null, close: null, volume: null });
   history[1].close = 12;
   history[0].close = null;
   assert.equal((await readPrices(repo, "AAPL", now)).quote.previousClose, null);

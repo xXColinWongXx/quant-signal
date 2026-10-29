@@ -1,64 +1,34 @@
 "use client";
-
-import { Sparkline } from "@/components/market/sparkline";
-import Link from "next/link";
 import { useState } from "react";
+import Link from "next/link";
+import { Sparkline } from "@/components/market/sparkline";
 import type { ActivityRow } from "@/lib/unusual-activity/query";
 import { activitySortOptions, sortActivity, type ActivitySort } from "@/lib/unusual-activity/sorting";
-import { formatActivityValue, unavailableMessage, type ActivityFormat } from "@/lib/unusual-activity/formatting";
-import type { AnomalyResult } from "@/lib/anomalies/types";
+import { formatActivityValue } from "@/lib/unusual-activity/formatting";
 import { ActivityReasons } from "./reasons";
 
 export function ActivityDashboard({ rows }: { rows: ActivityRow[] }) {
   const [sort, setSort] = useState<ActivitySort>("returnZScore");
-  return <section aria-labelledby="activity-results-heading" className="space-y-5">
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <h2 id="activity-results-heading" className="text-xl font-semibold">Unusual activity ({rows.length})</h2>
-      <label className="flex flex-wrap items-center gap-2 text-xs font-medium">Sort results
-        <select value={sort} onChange={(event) => setSort(event.target.value as ActivitySort)} className="max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-          {activitySortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-        </select>
-      </label>
+  const sorted = sortActivity(rows, sort);
+  return <section aria-labelledby="activity-results-heading" className="min-w-0 space-y-4">
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="activity-results-heading" className="text-base font-semibold"><span className="mr-2 text-amber-800">↗</span>Unusual activity <span className="ml-2 text-slate-500">{rows.length}</span></h2>
+      <label className="flex flex-wrap items-center gap-2 text-xs text-slate-500">Sort results<select value={sort} onChange={event => setSort(event.target.value as ActivitySort)} className="max-w-full rounded border border-slate-200 bg-slate-50 px-2 py-2 text-xs">{activitySortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
     </div>
-
-    <div className="grid gap-4 lg:grid-cols-2">
-      {sortActivity(rows, sort).map((row) => <ActivityCard key={row.symbol} row={row} />)}
+    <div className="highlight-grid" role="region" aria-label="Leading flagged securities" tabIndex={0}>{sorted.slice(0, 3).map(row => <article key={row.symbol} className="highlight">
+      <div className="flex items-center justify-between gap-2"><h3><Link className="text-teal-800" href={`/stocks/${encodeURIComponent(row.symbol)}`}>{row.symbol}</Link></h3><span className="numeric text-sm">{formatActivityValue(row.price, "price", row.currency)}</span></div>
+      <p className="mt-1 truncate text-xs text-slate-500" title={row.name}>{row.name}</p>
+      <div className="my-3 flex items-center justify-between gap-2"><span className={`numeric text-xl ${row.metrics.return1d.value !== null && row.metrics.return1d.value < 0 ? "sign-negative" : "sign-positive"}`}>{formatActivityValue(row.metrics.return1d.value, "return")}</span><Sparkline history={row.sparkline} symbol={row.symbol} /></div>
+      <p className="text-[10px] text-slate-500">1D return · 1M price preview, independent scale</p>
+      <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-amber-800">{row.anomalies.reasons.map(reason => reason.label).join(" · ")}</p>
+    </article>)}</div>
+    <div className="panel overflow-hidden"><div className="section-label"><h2><span className="index">01</span>Activity monitor</h2><span className="text-[10px] text-slate-500">Engine flags · no composite score</span></div>
+      <div className="overflow-x-auto" role="region" aria-label="Unusual activity comparisons" tabIndex={0}>
+        <table className="activity-table min-w-[760px]"><caption className="sr-only">Flagged securities, metrics and evidence. Sorted using the selected metric.</caption><thead><tr><th scope="col">Security / session</th><th scope="col">Close</th><th scope="col">1D</th><th scope="col">20D</th><th scope="col">Rel. volume</th><th scope="col">Return z</th><th scope="col">Volatility</th><th scope="col">Why flagged</th></tr></thead>
+          <tbody>{sorted.map(row => <tr key={row.symbol}><th scope="row" className="min-w-28 text-left"><Link className="font-semibold text-teal-800" href={`/stocks/${encodeURIComponent(row.symbol)}`}>{row.symbol}</Link><span className="mt-1 block text-[10px] font-normal text-slate-500">{row.priceAsOf ?? "Unavailable"}</span>{row.freshness?.status === "stale" && <span className="block text-[10px] text-amber-800">Refresh needs attention</span>}</th>
+            <td>{formatActivityValue(row.price, "price", row.currency)}</td><td className={(row.metrics.return1d.value ?? 0) < 0 ? "sign-negative" : "sign-positive"}>{formatActivityValue(row.metrics.return1d.value, "return")}</td><td>{formatActivityValue(row.metrics.return20d.value, "return")}</td><td>{formatActivityValue(row.metrics.relativeVolume.value, "ratio")}</td><td>{formatActivityValue(row.anomalies.rules.find(rule => rule.id === "returnZScore")?.result.value ?? null, "z-score")}</td><td>{formatActivityValue(row.metrics.volatility20d.value, "volatility")}</td>
+            <td className="min-w-52 max-w-72"><details><summary className="text-xs text-amber-800">{row.anomalies.reasons.map(reason => reason.label).join(" · ")}</summary><ActivityReasons anomalies={row.anomalies} /><p className="text-xs text-slate-500">Volume z-score {formatActivityValue(row.anomalies.rules.find(rule => rule.id === "volumeZScore")?.result.value ?? null, "z-score")}</p></details></td>
+          </tr>)}</tbody></table>
+      </div>
     </div>
   </section>;
-}
-
-function ActivityCard({ row }: { row: ActivityRow }) {
-  const ruleValue = (id: "returnZScore" | "volumeZScore"): AnomalyResult => row.anomalies.rules.find((rule) => rule.id === id)?.result ?? { value: null, reason: "insufficient_history" };
-  const metrics: { label: string; result: AnomalyResult; format: ActivityFormat }[] = [
-    { label: "1D return", result: row.metrics.return1d, format: "return" },
-    { label: "20D return", result: row.metrics.return20d, format: "return" },
-    { label: "Relative volume", result: row.metrics.relativeVolume, format: "ratio" },
-    { label: "Return z-score", result: ruleValue("returnZScore"), format: "z-score" },
-    { label: "Volume z-score", result: ruleValue("volumeZScore"), format: "z-score" },
-    { label: "20D volatility · annualized", result: row.metrics.volatility20d, format: "volatility" },
-  ];
-  return <article aria-labelledby={`activity-${row.symbol}`} className="panel min-w-0 space-y-4 border-t-2 border-t-amber-500 p-4">
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0">
-        <h3 id={`activity-${row.symbol}`} className="text-xl font-semibold"><Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="rounded text-teal-800 underline underline-offset-4">{row.symbol}</Link></h3>
-        <p className="mt-1 text-sm text-slate-600">{row.name}</p>
-        <p className="mt-2 text-xs text-slate-500">Analysis date: {row.anomalies.asOf ?? "Unavailable"}</p>
-      </div>
-      <div><p className="text-xs text-slate-500">Latest daily close · {row.currency}</p>
-      {row.freshness?.status === "stale" && <p className="text-xs text-amber-800">Older session · data out of date</p>}
-        <p className="mt-1 text-xl font-semibold tabular-nums">{formatActivityValue(row.price, "price", row.currency)}</p>
-        {row.priceAsOf && <p className="mt-1 text-xs text-slate-500">Price date: {row.priceAsOf}</p>}
-      </div>
-    </div>
-    <div className="flex items-center justify-between gap-3 border-y border-slate-100 py-2"><span className="text-xs text-slate-500">1M close history · independent scale</span><Sparkline history={row.sparkline} symbol={row.symbol} /></div>
-    <ActivityReasons anomalies={row.anomalies} />
-    <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-      {metrics.map((metric) => <div key={metric.label}>
-        <dt className="text-xs text-slate-500">{metric.label}</dt>
-        <dd className="mt-1 text-sm font-semibold tabular-nums" title={unavailableMessage(metric.result.reason)}>{formatActivityValue(metric.result.value, metric.format)}</dd>
-        {metric.result.reason && <dd className="mt-1 text-xs text-slate-500">{unavailableMessage(metric.result.reason)}</dd>}
-      </div>)}
-    </dl>
-    <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="inline-block rounded text-sm font-medium text-teal-800 underline">Analyze {row.symbol}</Link>
-  </article>;
 }
