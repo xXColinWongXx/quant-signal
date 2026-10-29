@@ -26,7 +26,7 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
       if (cancelled || !host.current) return;
       chart = createChart(host.current, {
         autoSize: true,
-        layout: { background: { type: ColorType.Solid, color: "#f7f6ef" }, textColor: "#65745b", fontSize: 12, attributionLogo: true },
+        layout: { background: { type: ColorType.Solid, color: "#f7f6ef" }, textColor: "#65745b", fontSize: 13, attributionLogo: true },
         grid: { vertLines: { color: "#eef0e6" }, horzLines: { color: "#e0e5d6" } },
         rightPriceScale: { borderColor: "#c6cdbb", scaleMargins: { top: .12, bottom: .08 } },
         timeScale: { borderColor: "#c6cdbb", timeVisible: false, rightOffset: 1, fixLeftEdge: true },
@@ -71,7 +71,7 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
       <div className="chart-tabs" role="group" aria-label="Chart presentation"><button aria-pressed={style === "line"} onClick={() => setStyle("line")}>Line</button><button disabled={!candlesAvailable} aria-pressed={style === "candles"} onClick={() => setStyle("candles")} className="disabled:opacity-40">Candles</button></div>
       <div role="group" aria-label="Chart timeframe" className="chart-tabs">{(["1M", "3M", "6M", "YTD", "1Y", "ALL"] as const).map(value => <button key={value} aria-pressed={range === value} onClick={() => { setRange(value); setSelectedDate(null); if (!chartWindow(history, value).some(point => point.open != null && point.high != null && point.low != null && point.close != null)) setStyle("line"); }}>{value}</button>)}</div>
     </div>
-    <div className="chart-readout flex flex-wrap gap-x-4 gap-y-1" aria-live="off"><span>{selected?.date ?? "No session"}</span><span>O {price(selected?.open)}</span><span>H {price(selected?.high)}</span><span>L {price(selected?.low)}</span><span className="text-teal-800">C {price(selected?.close)}</span><span>Vol {selected?.volume == null ? "—" : new Intl.NumberFormat("en-US", { notation: "compact" }).format(selected.volume)}</span></div>
+    <div className="chart-readout" aria-live="off"><span>{selected?.date ?? "No session"}</span><span>O {price(selected?.open)}</span><span>H {price(selected?.high)}</span><span>L {price(selected?.low)}</span><span className="text-teal-800">C {price(selected?.close)}</span><span>Vol {selected?.volume == null ? "—" : new Intl.NumberFormat("en-US", { notation: "compact" }).format(selected.volume)}</span></div>
     {available < 2 ? <p role="status" className="p-10 text-slate-500">Not enough price history to draw a chart for this period.</p> : failed ? <p role="alert" className="p-8">Chart could not load. The price data table below remains available.</p> : <div ref={host} className="chart-stage" role="group" aria-label={`${symbol} interactive daily price chart. Use left and right arrows to inspect sessions; Home and End move to the first and last session.`} tabIndex={0} onKeyDown={event => { if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) { event.preventDefault(); inspect(event.key); } }} />}
     <p className="sr-only" role="status">{selected?.date}: {selected?.close == null ? "Close unavailable" : `close ${price(selected.close)} ${currency}`}</p>
     {available !== window.length && <p className="px-4 text-xs text-amber-800">Some closes are missing; inspect the data table for unavailable sessions.</p>}

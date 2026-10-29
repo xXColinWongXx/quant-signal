@@ -85,11 +85,26 @@ test("quiet, incomplete, and unavailable assessments never claim to be flagged",
   }
 });
 
-test("stock route connects quote, chart and adjacent evidence before quantitative context", async () => {
+test("stock route groups chart and metrics beside evidence with diagnostics last", async () => {
   const html = renderToStaticMarkup(await StockPage({ params: Promise.resolve({ symbol: "AAPL" }) }));
   before(html, 'aria-label="Price quote"', "Price history");
   before(html, "Price history", 'id="activity-evidence-title"');
-  before(html, 'id="activity-evidence-title"', "Quantitative context");
+  assert.match(html, /class="analysis-primary"/);
+  before(html, "Quantitative context", 'id="activity-evidence-title"');
   before(html, "Quantitative context", "Historical activity context");
   assert.equal(html.split('id="anomalies-heading"').length - 1, 1);
+});
+
+
+test("adjacent evidence distinguishes unavailable assessment from quiet activity", async () => {
+  const { ActivityEvidence } = await import("../src/components/market/activity-evidence.tsx");
+  const unavailable = classifyAnomalies(Object.fromEntries(
+    ["returnZScore", "volumeZScore", "relativeVolume", "volatilityPercentile"]
+      .map(key => [key, { value: null, reason: "insufficient_history" }]),
+  ), null);
+  const html = render(ActivityEvidence, { snapshot: unavailable });
+  assert.match(html, /Incomplete picture/);
+  assert.match(html, /could not be completed/);
+  assert.ok(!html.includes("Within tested ranges"));
+  assert.ok(!html.includes("evidence-triggered"));
 });

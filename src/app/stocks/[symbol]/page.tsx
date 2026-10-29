@@ -61,10 +61,12 @@ export default async function StockPage({ params }: Props) {
       </header>
       <MarketDataNotice freshness={data.freshness} />
       <div className="security-workspace">
+      <div className="analysis-primary">
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />
+      <StockMetrics metrics={metrics} currency={data.currency} activity={<StockActivityMetrics snapshot={anomalies} volatility={metrics.volatility20d.value} relativeVolume={metrics.relativeVolume.value} />} />
+      </div>
       <ActivityEvidence snapshot={anomalies} />
       </div>
-      <StockMetrics metrics={metrics} currency={data.currency} activity={<StockActivityMetrics snapshot={anomalies} volatility={metrics.volatility20d.value} relativeVolume={metrics.relativeVolume.value} />} />
 
       <details className="border-t border-slate-200 py-3 text-xs">
         <summary className="cursor-pointer font-medium text-teal-800">Activity calculation and rule details</summary>
