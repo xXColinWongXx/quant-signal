@@ -15,7 +15,7 @@ export function ActivityBadges({ snapshot }: { snapshot?: AnomalySnapshot }) {
 /** A real percentile scale, never a composite signal score. */
 export function PercentileScale({ value }: { value: number | null }) {
   if (value === null || !Number.isFinite(value)) return <p className="text-xs text-slate-500">Historical percentile unavailable</p>;
-  return <div className="mt-3"><meter className="h-2 w-full accent-teal-800" min={0} max={100} value={value} aria-label="Historical volatility percentile" /><p className="mt-1 flex justify-between text-xs text-slate-500"><span>0</span><span>{value.toFixed(1)}th percentile</span><span>100</span></p></div>;
+  return <div className="mt-3"><meter className="h-2 w-full accent-teal-800" min={0} max={100} value={value} aria-label="Historical volatility percentile" /><p className="mt-1 flex justify-between text-xs text-slate-500"><span>0</span><span>Percentile · {value.toFixed(1)}</span><span>100</span></p></div>;
 }
 
 export function UnavailableValue({ reason }: { reason: string }) {
