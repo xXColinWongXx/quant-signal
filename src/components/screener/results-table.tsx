@@ -1,3 +1,5 @@
+
+import { sessionLabel } from "@/lib/session-label";
 import { MetricValue, UnavailableValue } from "@/components/market/presentation";
 import { useId } from "react";
 import Link from "next/link";
@@ -39,10 +41,10 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
         <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-white px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
           <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline">{row.symbol}</Link>
           <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
-          <span className="mt-1 block text-xs text-slate-500">{row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "History unavailable"}</span>
+          <span className="mt-1 block text-xs text-slate-500">{row.metrics.asOf ? `Metrics · ${sessionLabel(row.metrics.asOf)}` : "History unavailable"}</span>
           {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Refresh needs attention</span>}
         </th>
-        <td className="px-4 py-4 tabular-nums">{formatActivityValue(row.price, "price", row.currency)}{row.priceAsOf && <span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span>}</td>
+        <td className="px-4 py-4 tabular-nums">{formatActivityValue(row.price, "price", row.currency)}{row.priceAsOf && <span className="mt-1 block text-xs text-slate-500">{sessionLabel(row.priceAsOf)}</span>}</td>
         {columns.map((column) => {
           const result = screenerMetric(row, column.key);
           return <td key={column.key} className="px-4 py-4 tabular-nums" title={unavailableMessage(result.reason)}>{result.value === null ? <UnavailableValue reason={unavailableMessage(result.reason)} /> : <MetricValue value={result.value} format={column.format} />}</td>;
@@ -50,7 +52,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
         {smaFilters.map((key) => {
           const comparison = smaComparison(row, key);
           const sma = key === "aboveSma20" ? row.metrics.sma20 : row.metrics.sma50;
-          return <td key={key} className="px-4 py-4" title={comparison.reason ?? ""}>{comparison.value === null ? "Unavailable" : comparison.value ? "Above" : "At or below"}
+          return <td key={key} className="px-4 py-4" title={comparison.reason ?? ""}>{comparison.value === null ? <UnavailableValue reason={comparison.reason ?? "The required comparison data is unavailable."} /> : comparison.value ? "Above" : "At or below"}
             {sma.value !== null && <span className="mt-1 block text-xs text-slate-500">SMA: {formatActivityValue(sma.value, "price", row.currency)}</span>}
           </td>;
         })}
