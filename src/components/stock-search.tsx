@@ -55,7 +55,7 @@ export function StockSearch() {
   const visible = open && query.trim().length > 0;
   const message = state.status === "loading" ? "Searching…"
     : state.status === "error" ? "Search is unavailable. Please try again."
-    : state.status === "success" && !state.results.length ? "No matches among supported securities with available reference data."
+    : state.status === "success" && !state.results.length ? "No matching tracked stocks. Try another ticker or company name."
     : state.status === "success" ? `${state.results.length} results available.` : "";
 
   return (
@@ -64,7 +64,7 @@ export function StockSearch() {
     }} onKeyDown={(event) => {
       if (event.key === "Escape") { setOpen(false); setActive(-1); input.current?.focus(); }
     }}>
-      <label htmlFor={id} className="sr-only">Stock search · Supported securities</label>
+      <label htmlFor={id} className="sr-only">Stock search · Tracked stocks</label>
       <input
         ref={input}
         id={id}

@@ -1,3 +1,4 @@
+import { MetricGuide } from "@/components/market/metric-guide";
 import { MarketDataNotice } from "@/components/market-data-notice";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -39,6 +40,7 @@ export default async function WatchlistPage() {
     <nav aria-label="Watchlist sections" className="flex flex-wrap gap-2">{result.lists.map(list => <a key={list.id} href={`#watchlist-${list.id}`} className="rounded border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-teal-800">{list.name}</a>)}</nav>
     <details open={!result.lists.length} className="monitor-create"><summary className="cursor-pointer font-medium text-teal-800">Create a watchlist</summary><div className="mt-3"><CreateWatchlist /></div></details>
     </div>
+    <MetricGuide />
     <MarketDataNotice />
     {!result.lists.length && <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-slate-600">You haven’t created a watchlist yet. Give your first list a name above, then search for a stock to add.</p>}
     {result.lists.map((list) => <WatchlistCard key={list.id} id={list.id} name={list.name} count={list.items.length}>

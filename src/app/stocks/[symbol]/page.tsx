@@ -1,3 +1,6 @@
+import { MetricGuide } from "@/components/market/metric-guide";
+
+import { sessionLabel } from "@/lib/session-label";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AddToWatchlist } from "@/components/watchlists/add-to-watchlist";
@@ -50,10 +53,10 @@ export default async function StockPage({ params }: Props) {
             <p className="price numeric">{money.format(data.quote.price)}</p>
             {change ? (
               <p className={`text-sm font-medium tabular-nums ${change.amount < 0 ? "text-red-700" : change.amount > 0 ? "text-teal-700" : "text-slate-600"}`}>
-                {signed(change.amount)} USD ({signed(change.percent)}%) <span className="font-normal text-slate-500">1D</span>
+                {signed(change.amount)} {data.currency} ({signed(change.percent)}%) <span className="font-normal text-slate-500">1D</span>
               </p>
             ) : <p className="mt-3 text-sm text-slate-500">Daily change unavailable.</p>}
-            <p className="w-full text-xs text-slate-500">Completed daily session · {data.quote.asOf}</p>
+            <p className="w-full text-xs text-slate-500">Latest stored session · {sessionLabel(data.quote.asOf)}</p>
           </div>
         ) : <p className="mt-3 text-slate-600">No price data available for this security. Historical data has not been loaded yet.</p>}
       </section>
@@ -68,6 +71,7 @@ export default async function StockPage({ params }: Props) {
       <ActivityEvidence snapshot={anomalies} />
       </div>
 
+    <MetricGuide />
       <details className="border-t border-slate-200 py-3 text-xs">
         <summary className="cursor-pointer font-medium text-teal-800">Activity calculation and rule details</summary>
         <div className="mt-4"><StockAnomalies snapshot={anomalies} /></div>

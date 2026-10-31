@@ -1,5 +1,8 @@
 "use client";
 
+import { unavailableMessage } from "@/lib/unusual-activity/formatting";
+import { sessionLabel } from "@/lib/session-label";
+
 import { ActivityBadges, UnavailableValue } from "@/components/market/presentation";
 import Link from "next/link";
 import { useId, useState } from "react";
@@ -16,7 +19,7 @@ const columns: { key: SortKey; label: string }[] = [
 const percent = new Intl.NumberFormat("en-US", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const signedPercent = new Intl.NumberFormat("en-US", { style: "percent", signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function MetricCell({ result, format, signed = false }: { result: MetricResult; format: (value: number) => string; signed?: boolean }) {
-  return result.value === null ? <UnavailableValue reason={result.reason.replaceAll("_", " ")} />
+  return result.value === null ? <UnavailableValue reason={unavailableMessage(result.reason)} />
     : <span className={`tabular-nums ${signed ? result.value > 0 ? "text-teal-800" : result.value < 0 ? "text-red-700" : "" : ""}`}>{format(result.value)}</span>;
 }
 
@@ -45,10 +48,10 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
           <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-white px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
             <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline underline-offset-2">{row.symbol}</Link>
             <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
-            <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics: ${row.metrics.asOf}` : "History unavailable"}</span>
+            <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics · ${sessionLabel(row.metrics.asOf)}` : "History unavailable"}</span>
             {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Refresh needs attention</span>}
           </th>
-          <td className="px-4 py-4 tabular-nums">{row.price === null ? <span className="text-slate-500">Unavailable</span> : <>{new Intl.NumberFormat("en-US", { style: "currency", currency: row.currency }).format(row.price)}<span className="mt-1 block text-xs text-slate-500">{row.priceAsOf}</span></>}</td>
+          <td className="px-4 py-4 tabular-nums">{row.price === null ? <span className="text-slate-500">Unavailable</span> : <>{new Intl.NumberFormat("en-US", { style: "currency", currency: row.currency }).format(row.price)}<span className="mt-1 block text-xs text-slate-500">{sessionLabel(row.priceAsOf)}</span></>}</td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.return1d} format={signedPercent.format} signed /></td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.return20d} format={signedPercent.format} signed /></td>
           <td className="px-4 py-4"><MetricCell result={row.metrics.relativeVolume} format={(value) => `${value.toFixed(2)}x`} /></td>
