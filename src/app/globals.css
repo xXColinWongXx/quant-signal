@@ -235,3 +235,14 @@ meter::-moz-meter-bar { background:#6e8758; }
 
 @container(max-width:560px) { .chart-readout { grid-template-columns:repeat(3,minmax(0,1fr)); min-height:68px; } }
 @media(min-width:768px) and (max-width:1100px) { .filter-groups { grid-template-columns:1fr; }.filter-fields { grid-template-columns:1fr 1fr; } }
+
+/* Product coherence: supporting information remains readable and keyboard reachable. */
+.metric-guide dd { margin-top:6px; color:var(--muted); line-height:1.6; }
+.workspace-main summary { padding-block:5px; }
+.activity-table tbody th { text-align:left; }
+@media(max-width:767px) {
+ .auth-panel { grid-row:1; }
+ .auth-editorial { grid-row:2; }
+ .workspace-main .chart-tabs button,.workspace-header nav a { min-height:44px; }
+ .workspace-header nav a { display:inline-flex; align-items:center; }
+}
