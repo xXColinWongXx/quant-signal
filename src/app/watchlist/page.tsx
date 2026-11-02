@@ -17,7 +17,7 @@ export default async function WatchlistPage() {
     return <section className="watchlist-intro grid gap-8 py-8 md:grid-cols-[1.2fr_1fr] md:gap-12 md:py-16">
       <div>
         <p className="eyebrow">Track / Your monitoring workspace</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">Keep what matters<br /><em>in view.</em></h1>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight">Watchlists</h1>
         <p className="mt-4 max-w-lg leading-relaxed text-slate-600">Build a watchlist around your research. Compare performance, volume and unusual activity in one place, then open a security to understand the evidence.</p>
         <div className="mt-6 flex flex-wrap items-center gap-5 text-sm font-medium"><Link href="/sign-in" className="rounded bg-teal-800 px-5 py-3 text-white">Sign in</Link><Link href="/sign-up" className="text-teal-800 underline underline-offset-4">Create an account</Link></div>
         <Link href="/market" className="mt-6 inline-block text-sm text-slate-600 underline underline-offset-4">Explore the Market first</Link>
@@ -30,7 +30,7 @@ export default async function WatchlistPage() {
   const rows = await watchlistRows(result.lists.flatMap((list) => list.items));
   const bySymbol = new Map(rows.map((row) => [row.symbol, row]));
   return <div className="min-w-0 space-y-5">
-    <div className="work-title"><div><p className="eyebrow">Track / Monitoring workspace</p><h1 className="text-2xl font-semibold tracking-tight">Your watchlists <em>in focus.</em></h1>
+    <div className="work-title"><div><p className="eyebrow">Track / Monitoring workspace</p><h1 className="text-2xl font-semibold tracking-tight">Watchlists</h1>
       <p className="mt-2 text-slate-600">Your securities. Their activity. One monitoring workspace.</p></div></div>
 
     <section aria-label="Watchlist monitoring summary" className="flex flex-wrap gap-x-8 gap-y-3 border-y border-slate-200 py-3 text-sm">

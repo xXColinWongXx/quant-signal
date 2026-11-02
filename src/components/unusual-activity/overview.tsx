@@ -14,7 +14,7 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
   const { coverage } = report;
   return <div className="min-w-0 space-y-5">
     <div className="work-title">
-      <div><p className="eyebrow">Discover / The market observatory</p><h1 className="text-2xl font-semibold tracking-tight">Market <em>in perspective.</em></h1><p className="mt-2 text-slate-600">Daily activity across QuantSignal’s tracked stocks. Flags compare each stock with its own history, not with other stocks.</p></div>
+      <div><p className="eyebrow">Discover / The market observatory</p><h1 className="text-2xl font-semibold tracking-tight">Market</h1><p className="mt-2 text-slate-600">Daily activity across QuantSignal’s tracked stocks. Flags compare each stock with its own history, not with other stocks.</p></div>
       <RetryActivity />
     </div>
     <SessionSummary report={report} />
@@ -28,7 +28,7 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
     </div>
     <MetricGuide />
     <MarketDataNotice />
-    <section aria-label="Scan coverage" className="panel p-4">
+    <section aria-label="Scan coverage" className="border-t border-slate-200 py-3">
       {report.status === "partial" && <p className="mt-5 text-sm text-amber-900">Coverage is incomplete: {coverage.evaluated - coverage.complete} securities have partial rule coverage, {coverage.unavailable} cannot be evaluated, and {coverage.failed} failed to load. Missing checks do not mean normal activity.</p>}
       <details className="text-sm">
         <summary className="w-fit cursor-pointer rounded font-medium text-teal-800">View data coverage and calculation details</summary>
