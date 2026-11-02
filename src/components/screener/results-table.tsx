@@ -1,4 +1,5 @@
 
+import { SecurityIdentity } from "@/components/market/security-identity";
 import { sessionLabel } from "@/lib/session-label";
 import { MetricValue, UnavailableValue } from "@/components/market/presentation";
 import { useId } from "react";
@@ -29,7 +30,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
   }
   return <>
     <p id={scrollHintId} className="text-xs leading-5 text-slate-500">Scroll horizontally to see all metrics. The security column stays visible.</p>
-    <div className="max-h-[70vh] max-w-full overflow-auto overscroll-contain rounded-xl border border-slate-200 bg-white" role="region" aria-label="Screener results" aria-describedby={scrollHintId} tabIndex={0}>
+    <div className="max-h-[70vh] max-w-full overflow-auto overscroll-contain table-surface" role="region" aria-label="Screener results" aria-describedby={scrollHintId} tabIndex={0}>
     <table className="data-table w-full min-w-[1250px] text-left text-sm">
       <caption className="sr-only">Matching securities. Column links sort results and preserve filters. Unavailable values sort last.</caption>
       <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600"><tr>
@@ -39,8 +40,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
       </tr></thead>
       <tbody className="divide-y divide-slate-100">{rows.map((row) => <tr key={row.symbol}>
         <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-white px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
-          <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline">{row.symbol}</Link>
-          <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
+          <SecurityIdentity symbol={row.symbol} name={row.name} />
           <span className="mt-1 block text-xs text-slate-500">{row.metrics.asOf ? `Metrics · ${sessionLabel(row.metrics.asOf)}` : "History unavailable"}</span>
           {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Refresh needs attention</span>}
         </th>
