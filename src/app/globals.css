@@ -229,6 +229,7 @@ meter::-moz-meter-bar { background:#6e8758; }
 .research-controls summary:focus-visible { outline-offset:6px; }
 .monitor-toolbar { display:flex; flex-wrap:wrap; align-items:start; justify-content:space-between; gap:16px; }
 .monitor-toolbar nav { flex:1; }
+.monitor-toolbar nav:empty { display:none; }
 .monitor-create { max-width:100%; border-bottom:1px solid var(--line); padding:10px 0; }
 .monitor-create[open] { width:340px; }
 .monitor-list { border-top:2px solid var(--line); padding-top:20px; }
@@ -285,5 +286,18 @@ meter::-moz-meter-bar { background:#6e8758; }
 .screener-workspace:has(.research-controls>details:not([open])) { grid-template-columns:minmax(0,1fr); }
 .screener-workspace .research-controls:has(>details:not([open])) { position:static; padding-block:8px; background:transparent; border-inline:0; }
 .data-table thead th { vertical-align:bottom; }
-.data-table thead th a { gap:4px; }
+.data-table thead th a { gap:4px; white-space:nowrap; }
 .data-table thead th a>span { flex-shrink:0; }
+.data-table thead th:not(:first-child) button { white-space:nowrap; }
+
+/* Rendered review: preserve context without delaying the mobile data surface. */
+@media(max-width:767px) {
+ .pulse-strip { grid-template-columns:minmax(80px,.65fr) minmax(0,1.35fr); gap:12px; padding:16px; }
+ .pulse-strip>div:first-child { grid-column:1/-1; padding-bottom:12px; border-bottom:1px solid #62765b66; }
+ .pulse-strip>div+div { border-left:0; padding-left:0; }
+ .pulse-strip>div:last-child { grid-column:2; border-top:0; padding-top:0; }
+ .pulse-strip>div:last-child dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .pulse-strip>div:last-child>div:first-child { flex-wrap:wrap; gap:2px; margin-bottom:8px; }
+ .analysis-evidence { padding-block:10px; }
+ .analysis-evidence>div { margin-top:10px; }
+}
