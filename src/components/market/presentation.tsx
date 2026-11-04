@@ -9,7 +9,7 @@ export function MetricValue({ value, format, currency = "USD" }: { value: number
 export function ActivityBadges({ snapshot }: { snapshot?: AnomalySnapshot }) {
   if (!snapshot || snapshot.status === "unavailable") return <span className="text-xs text-slate-500">Activity unavailable</span>;
   if (snapshot.status !== "flagged") return <span className="text-xs text-slate-500">{snapshot.status === "incomplete" ? "Partial activity assessment" : "No unusual activity"}</span>;
-  return <span className="flex flex-wrap gap-1">{snapshot.reasons.map(reason => <span key={reason.id} className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-900">{reason.label}</span>)}</span>;
+  return <span className="flex flex-wrap gap-1">{snapshot.reasons.map(reason => <span key={reason.id} className="activity-label">{reason.label}</span>)}</span>;
 }
 
 /** A real percentile scale, never a composite signal score. */

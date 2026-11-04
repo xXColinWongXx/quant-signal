@@ -18,7 +18,7 @@ export function ActivityReasons({ anomalies, expanded = false }: { anomalies: An
     {!expanded && <>
     <h3 className="text-sm font-semibold text-amber-950">Why flagged</h3>
     <div className="flex flex-wrap gap-2" aria-label="Activity labels">
-      {anomalies.reasons.map((reason) => <span key={reason.id} className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-900">{reason.label}</span>)}
+      {anomalies.reasons.map((reason) => <span key={reason.id} className="activity-label">{reason.label}</span>)}
     </div>
     </>}
     {expanded ? evidence : <details>

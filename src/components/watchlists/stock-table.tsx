@@ -1,5 +1,6 @@
 "use client";
 
+import { SecurityIdentity } from "@/components/market/security-identity";
 import { unavailableMessage } from "@/lib/unusual-activity/formatting";
 import { sessionLabel } from "@/lib/session-label";
 
@@ -34,7 +35,7 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
   if (!rows.length) return <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">No stocks saved yet. Use stock search above, open a stock, and choose <strong>Add to watchlist</strong>. <Link href="/screener" className="text-teal-800 underline">Explore supported stocks</Link>.</p>;
   return <>
     <p id={scrollHintId} className="text-xs leading-5 text-slate-500">Scroll horizontally to see all metrics and stock actions. The security column stays visible.</p>
-    <div className="max-h-[70vh] max-w-full overflow-auto overscroll-contain rounded-lg border border-slate-200" role="region" aria-label={`${name} stocks`} aria-describedby={scrollHintId} tabIndex={0}>
+    <div className="max-h-[70vh] max-w-full overflow-auto overscroll-contain table-surface" role="region" aria-label={`${name} stocks`} aria-describedby={scrollHintId} tabIndex={0}>
       <table className="data-table w-full min-w-[900px] text-left text-sm">
         <caption className="sr-only">{name}: saved stocks and daily metrics. Use column buttons to sort. Unavailable values sort last.</caption>
         <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600"><tr>
@@ -46,8 +47,7 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
         </tr></thead>
         <tbody className="divide-y divide-slate-100">{sortWatchlistRows(rows, key, direction).map((row) => <tr key={row.symbol}>
           <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-white px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
-            <Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-semibold text-teal-800 underline underline-offset-2">{row.symbol}</Link>
-            <span className="mt-1 block text-xs text-slate-600">{row.name}</span>
+            <SecurityIdentity symbol={row.symbol} name={row.name} />
             <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics · ${sessionLabel(row.metrics.asOf)}` : "History unavailable"}</span>
             {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Refresh needs attention</span>}
           </th>
