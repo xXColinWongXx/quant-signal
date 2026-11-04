@@ -29,7 +29,7 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
         layout: { background: { type: ColorType.Solid, color: "#f7f6ef" }, textColor: "#65745b", fontSize: 13, attributionLogo: true },
         grid: { vertLines: { color: "#eef0e6" }, horzLines: { color: "#e0e5d6" } },
         rightPriceScale: { borderColor: "#c6cdbb", scaleMargins: { top: .12, bottom: .08 } },
-        timeScale: { borderColor: "#c6cdbb", timeVisible: false, rightOffset: 1, fixLeftEdge: true, lockVisibleTimeRangeOnResize: true },
+        timeScale: { borderColor: "#c6cdbb", timeVisible: false, rightOffset: 1, lockVisibleTimeRangeOnResize: true },
         crosshair: { mode: CrosshairMode.Normal, vertLine: { color: "#8a987c", labelBackgroundColor: "#304e35" }, horzLine: { color: "#8a987c", labelBackgroundColor: "#304e35" } },
         handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
         handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true },
