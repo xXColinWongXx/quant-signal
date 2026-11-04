@@ -23,3 +23,16 @@ test('quiet activity labels retain all engine reasons and explicit incomplete st
   assert.match(render(ActivityBadges,{snapshot:{status:'incomplete'}}),/Partial activity assessment/);
   assert.match(render(ActivityBadges,{}),/Activity unavailable/);
 });
+
+const { MarketDataNotice } = await import('../src/components/market-data-notice.tsx');
+test('compact freshness copy keeps warnings visible and calendar diagnostics secondary', () => {
+  const html=render(MarketDataNotice,{freshness:{status:'stale',latestSession:'2026-10-23',lastSuccess:'2026-10-24T01:00:00Z',refreshFailed:false}});
+  const [details, visible]=html.split('</details>');
+  assert.match(details,/weekends and exchange holidays/);
+  assert.match(details,/Latest stored session:/);
+  assert.match(details,/dateTime="2026-10-23"/);
+  assert.match(visible,/Stored data needs a freshness check/);
+  assert.doesNotMatch(visible,/calendar date|exchange holidays/);
+  assert.match(render(MarketDataNotice,{freshness:{status:'stale',refreshFailed:true}}).split('</details>')[1],/latest update failed/);
+  assert.match(render(MarketDataNotice,{freshness:{status:'unavailable'}}).split('</details>')[1],/Price history is not available yet/);
+});
