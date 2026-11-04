@@ -18,6 +18,6 @@ export function ActivityEvidence({ snapshot }: { snapshot: AnomalySnapshot }) {
     <p className="mt-2 text-xs leading-5 text-slate-500">{snapshot.status === "flagged" ? "These conditions compare this stock with its own prior history." : snapshot.status === "not_flagged" ? "Available checks are within their historical thresholds." : "Some historical checks could not be completed. Missing checks remain unknown."}</p>
     {triggered.length > 0 && <div className="mt-4">{triggered.map(ruleEvidence)}</div>}
     {remaining.length > 0 && <details className="mt-3 text-sm"><summary>Other activity checks ({remaining.length}){remaining.some(rule => rule.status === "unavailable") ? " · incomplete" : ""}</summary>{remaining.map(ruleEvidence)}</details>}
-    <p className="mt-2 text-xs leading-5 text-slate-500">Flags describe historical unusualness, not the next price move. Full calculation details are below.</p>
+    <p className="mt-2 text-xs leading-5 text-slate-500">Historical unusualness, not a prediction.</p>
   </aside>;
 }

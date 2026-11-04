@@ -14,7 +14,7 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
   const { coverage } = report;
   return <div className="min-w-0 space-y-5">
     <div className="work-title">
-      <div><p className="eyebrow">Discover / The market observatory</p><h1 className="text-2xl font-semibold tracking-tight">Market</h1><p className="mt-2 text-slate-600">Daily activity across QuantSignal’s tracked stocks. Flags compare each stock with its own history, not with other stocks.</p></div>
+      <div><p className="eyebrow">Discover / The market observatory</p><h1 className="text-2xl font-semibold tracking-tight">Market</h1><p className="mt-2 text-slate-600">Daily movement and historical outliers across tracked stocks.</p></div>
       <RetryActivity />
     </div>
     <SessionSummary report={report} />
