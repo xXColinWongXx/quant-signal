@@ -1,0 +1,19 @@
+# Discovery latency and stale-data investigation
+
+Branch: `test/qa-hardening`. Scope: measured read-path/refresh defects only; no UI redesign, new analytics, cache service, or schema changes.
+
+## Evidence before changes
+
+- All 50 stocks are persisted (62,995 rows); every latest session is October 23. All last attempted/successful refreshes are October 25, no active leases or per-symbol errors. Expansion completed; no scheduled runner exists in the repository.
+- Market and valid Screener requests each invoke one activity report. References, histories and refresh states are batched into three queries. Filter/sort navigations repeat this work; URL parsing is negligible. Page reads never instantiate the provider adapter.
+- Three initial database/compute samples loaded all five years: data assembly 1.34–1.46s; history-query round trip/materialization 539–786ms; metric work 310–405ms; anomaly work 231–318ms; sparkline work 1–6ms. These are local wall times including remote database transport, not SQL-only execution times.
+
+## Focused correction
+
+Market/Screener require at most 81 observations: 60 prior rolling volatility values plus the current value and 20-return warmup. Other current metrics require no more than 50; monthly sparklines retain at most 32. Derive the depth from existing anomaly configuration and documented metric requirements. Use one indexed lateral tail query, retaining null rows, dates, per-symbol freshness and failure fallback. Stock detail, watchlist and ingestion reads remain full history. No cache is introduced.
+
+Regression validation compares complete reports and Screener outputs against full histories, including insufficient history, missing close/volume, constant prices, empty histories, stale/error metadata and bulk-read failure fallback. PostgreSQL date/primary-key constraints guarantee valid unique stored dates; the metric engine itself remains unchanged.
+
+## Operational checks
+
+Run ordinary `pnpm market:sync`, without `--reconcile`. Verify actual returned dates separately from `checkedThrough`. Inspect provider date-boundary semantics if the requested final session is absent. Profile again on a stable post-sync dataset, then run all repository checks. Preserve scheduler as a documented production prerequisite.
