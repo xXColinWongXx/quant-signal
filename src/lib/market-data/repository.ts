@@ -1,4 +1,4 @@
-import { and, inArray, asc, eq, or, isNull, lt, gt, sql } from "drizzle-orm";
+import { and, inArray, asc, desc, eq, or, isNull, lt, gt, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "../../db/schema.ts";
 import type { DailyBar, StockReference } from "./types.ts";
@@ -23,6 +23,16 @@ export function marketRepository(db: PostgresJsDatabase<typeof schema>) {
     async histories(symbols: readonly string[]) {
       if (!symbols.length) return [];
       return db.select().from(dailyPrices).where(inArray(dailyPrices.symbol, [...symbols])).orderBy(asc(dailyPrices.symbol), asc(dailyPrices.date));
+    },
+    /** Indexed per-symbol tails in one query; retain null observations and chronological order. */
+    async recentHistories(symbols: readonly string[], count: number) {
+      if (!Number.isSafeInteger(count) || count < 2) throw new RangeError("History count must be an integer of at least two.");
+      if (!symbols.length) return [];
+      const recent = db.select().from(dailyPrices)
+        .where(eq(dailyPrices.symbol, sql`requested.symbol`))
+        .orderBy(desc(dailyPrices.date)).limit(count).as("recent");
+      return db.select({ symbol: recent.symbol, date: recent.date, open: recent.open, high: recent.high, low: recent.low, close: recent.close, volume: recent.volume, source: recent.source, adjustment: recent.adjustment, fetchedAt: recent.fetchedAt }).from(sql`unnest(ARRAY[${sql.join([...new Set(symbols)].map(symbol => sql`${symbol}`), sql`, `)}]::text[]) as requested(symbol)`)
+        .innerJoinLateral(recent, sql`true`).orderBy(asc(recent.symbol), asc(recent.date));
     },
     async states(symbols: readonly string[]) {
       if (!symbols.length) return [];

@@ -1,15 +1,23 @@
+import { defaultAnomalyConfig } from "../anomalies/index.ts";
 import { pricesFromStorage, readPrices } from "./read.ts";
 import type { MarketRepository } from "./repository.ts";
 import type { StockReference, DailyBar } from "./types.ts";
 import type { StockPrices } from "./prices.ts";
 import { supportedSymbols } from "../stocks/universe.ts";
 
-/** Three queries in the healthy path, preserving full normalized histories. */
-export async function readPriceBatch(repository: MarketRepository, symbols: readonly string[], references: Map<string, StockReference>, now = new Date()) {
+// Latest snapshots need SMA50, return/volume baselines, rolling volatility warmup,
+// and at most 32 calendar-month sparkline observations. This is not chart history.
+export const activityHistoryDepth = Math.max(50, 32, 21,
+  defaultAnomalyConfig.returnLookback + 2,
+  defaultAnomalyConfig.volumeLookback + 1,
+  defaultAnomalyConfig.volatilityLookback + 21);
+
+/** Three queries in the healthy path. Only discovery opts into a bounded tail. */
+export async function readPriceBatch(repository: MarketRepository, symbols: readonly string[], references: Map<string, StockReference>, now = new Date(), historyLimit?: number) {
   const unique = [...new Set(symbols)];
   const prices = new Map<string, PromiseSettledResult<StockPrices>>();
   try {
-    const [bars, states] = await Promise.all([repository.histories(unique), repository.states(unique)]);
+    const [bars, states] = await Promise.all([historyLimit === undefined ? repository.histories(unique) : repository.recentHistories(unique, historyLimit), repository.states(unique)]);
     const histories = new Map<string, DailyBar[]>();
     for (const bar of bars) {
       const history = histories.get(bar.symbol) ?? [];
@@ -34,5 +42,5 @@ export async function loadSupportedPrices() {
   const repository = getMarketRepository();
   const references = await repository.references(supportedSymbols);
   const universe = supportedSymbols.map(symbol => ({ symbol, name: references.get(symbol)?.name ?? "Reference metadata unavailable" }));
-  return { universe, prices: await readPriceBatch(repository, supportedSymbols, references) };
+  return { universe, prices: await readPriceBatch(repository, supportedSymbols, references, new Date(), activityHistoryDepth) };
 }
