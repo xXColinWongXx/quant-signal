@@ -64,3 +64,38 @@ pnpm market:sync
 ```
 
 Record the printed duration and updated/cached/failed counts. Do not use `--reconcile` for this verification: that deliberately downloads full history. A cached run does not prove the normal download path. Already verified incremental downloads for the bootstrap symbols do not establish the duration of an all-50 incremental run. Confirm latest session alignment and stored row counts afterward. Full-universe incremental duration is not yet measured.
+
+## QA refresh and latency verification — November 2026
+
+The October 23 stale data was caused by no refresh attempt after October 25;
+all 50 stocks had already been backfilled. The first ordinary incremental run
+updated all 50 in 395.9 seconds, with zero cached, busy, failed or unattempted
+symbols. It returned November 2 bars for a November 3 cutoff.
+
+A second confirmed defect was the adapter's date-only `end_date`: Twelve Data
+can exclude that final daily session. Requests now specify `23:59:59` on the
+requested cutoff date; normalization still rejects later observations. See
+[Twelve Data date-boundary documentation](https://support.twelvedata.com/en/articles/5214728-getting-historical-data).
+The corrected normal incremental run updated all 50 stocks in 397.2 seconds,
+13 overlapping observations each, no cached/busy/failed/unattempted symbols and
+no provider errors. No forced reconciliation or cache reset was needed.
+Post-run storage contains 63,395 rows with all 50 latest sessions on November 4,
+matching that run's November 4 cutoff. No refresh errors or active leases remain.
+This verifies that run, not freshness on subsequent calendar dates.
+
+No scheduler has been enabled. Continue `pnpm market:sync` locally; production
+still needs the scheduled runner, credentials, quota headroom and retained job
+logs described above. The global refresh row is a lease; per-symbol metadata and
+CLI exit status/summary are the completion evidence.
+
+Read-only performance reproduction: `node scripts/profile-discovery.mjs`.
+Run without concurrent ingestion so complete-report equality checks use stable
+observations and refresh metadata. Median paired data assembly fell from 1,360ms
+to 366ms (three queries in both paths; 63,295 versus 4,050 history rows).
+Local production HTTP medians across three requests: Market 1,583ms → 285ms;
+Screener 1,687ms → 335ms; filtered Screener 1,710ms → 271ms. These are local
+wall-clock observations with database/network variability, not latency guarantees.
+The first optimized Market request took 1,008ms; subsequent requests were 285ms
+and 261ms. No cross-request report cache was added. Both pages render the refreshed
+November 4 session. Lint, typecheck, all 183 tests and the Webpack production build
+passed.
