@@ -27,3 +27,10 @@ Run ordinary `pnpm market:sync`, without `--reconcile`. Verify actual returned d
 - Provider capability check with an explicit end-of-day timestamp returned November 4 daily bars. Adapter now sends `end_date=YYYY-MM-DD 23:59:59`, while normalization still rejects any observation outside the requested date range. This fixes the off-by-one boundary; conservative completed-session cutoff remains unchanged.
 - Reference: https://support.twelvedata.com/en/articles/5214728-getting-historical-data . Its date-only end-date example excludes that date. Regression test verifies inclusion of the requested final session and rejection of later sessions.
 - No effective scheduled refresh ran after October 25. Per-symbol attempt/success/error metadata and terminal incomplete-run summaries remain intact. The global sync row is a lease, not a durable run-history ledger; retain job logs in production. Scheduled EOD execution remains required.
+
+### Final verification
+
+- Corrected ordinary sync: 50 updated, zero cached/busy/failed/unattempted, 397.2s; 63,395 stored rows, every symbol ending November 4, matching the run's cutoff. No provider errors or forced reconciliation.
+- Production HTTP medians (three samples): Market 1,583ms → 285ms; Screener 1,687ms → 335ms; filtered Screener 1,710ms → 271ms. First optimized Market request 1,008ms; warm requests 285/261ms. Local timing variability applies.
+- Lint/typecheck, 183 tests and production Webpack build passed. Adapter tests assert explicit end-of-day bounds and reject future bars; the pre-existing request-basis test was updated accordingly.
+- The user committed the implementation during the review; no commits or pushes were performed by the agent. Final operations/report additions remain a separate documentation increment.
