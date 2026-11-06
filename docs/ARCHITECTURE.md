@@ -427,10 +427,10 @@ await source volume; no new service, dependency, secret, or setup is introduced.
 
 ## Unusual Activity Discovery
 
-The dynamic Market homepage (`/`) calls `src/lib/unusual-activity/query.ts`.
+The dynamic Market page (`/market`) calls `src/lib/unusual-activity/query.ts`.
 Its universe comes from the centralized sector configuration, independent of
 search's eight-result limit. The default path batches stored reference metadata,
-full daily histories and refresh states in three queries, then calls
+bounded daily-history tails and refresh states in three queries, then calls
 `calculateMetrics` and `calculateAnomalies` independently for each symbol at its
 latest supplied date. Bulk history/state failures fall back to independent reads
 to retain healthy per-symbol outcomes. No provider requests occur during a scan.
@@ -457,8 +457,14 @@ score or saved filters. `formatting.ts` handles presentation only.
 
 Discovery results now depend on persisted real daily observations. Tests inject
 controlled histories to verify populated results and failures without altering provider data.
-The 50-stock expansion batches database reads without truncating analytics history
-or adding a cache service. Reassess measured cost before further expansion.
+The discovery path now loads the latest 81 stored observations per symbol using an
+indexed lateral query. The depth covers the 60-session volatility baseline plus
+its 20-return warmup and current observation, SMA50, other configured baselines,
+and monthly sparklines. Null observations are retained rather than skipped.
+`activityHistoryDepth` derives anomaly requirements from the shared configuration;
+update its documented metric requirements if future metrics need longer windows.
+Stock-detail charts, watchlists and ingestion retain full-history reads. No report
+cache, derived-metric table or new service is introduced.
 
 
 ## Quantitative Screener
