@@ -35,3 +35,41 @@ test('bulk storage failure retains independent symbol success/error states',asyn
  const result=await readPriceBatch(repo,['OK','BAD'],new Map());
  assert.equal(result.get('OK').status,'fulfilled');assert.equal(result.get('BAD').status,'rejected');
 });
+
+test('bounded discovery SQL preserves complete reports, rankings and filters without dropping null sessions', async t => {
+ const {activityHistoryDepth}=await import('../src/lib/market-data/batch.ts');
+ const {getUnusualActivity}=await import('../src/lib/unusual-activity/query.ts');
+ const {screenRows}=await import('../src/lib/screener/evaluate.ts');
+ const {parseScreenerQuery}=await import('../src/lib/screener/filters.ts');
+ const pg=new PGlite();t.after(()=>pg.close());
+ for(const file of ['0000_initial_schema.sql','0001_better_auth.sql','0002_amused_purple_man.sql'])await pg.exec(await readFile(new URL('../drizzle/'+file,import.meta.url),'utf8'));
+ let queries=0;const db=drizzle(pg,{schema,logger:{logQuery(){queries++;}}});const repo=marketRepository(db);
+ const symbols=['NORMAL','NULL_CLOSE','NULL_VOLUME','SHORT','EMPTY','CONSTANT','STALE','FAILED'];
+ const now=new Date('2026-11-04T12:00:00Z');
+ await db.insert(schema.stocks).values(symbols.map(symbol=>({symbol,companyName:symbol,providerSymbol:symbol,exchange:'NASDAQ',mic:'XNAS',currency:'USD',timezone:'America/New_York',referenceUpdatedAt:now})));
+ const history=Array.from({length:400},(_,i)=>({date:new Date(Date.UTC(2025,9,i+1)).toISOString().slice(0,10),open:100,high:120,low:90,close:100+Math.sin(i),volume:1000+i}));
+ for(const symbol of symbols) {
+  const bars=symbol==='EMPTY'?[]:symbol==='SHORT'?history.slice(-20):history;
+  if(bars.length)await db.insert(schema.dailyPrices).values(bars.map((bar,i)=>({...bar,symbol,source:'twelve-data',adjustment:'splits',fetchedAt:now,close:symbol==='NULL_CLOSE'&&i===bars.length-1?null:symbol==='CONSTANT'?100:bar.close,volume:symbol==='NULL_VOLUME'&&i===bars.length-10?null:bar.volume})));
+  await db.insert(schema.marketRefresh).values({symbol,succeededAt:symbol==='STALE'?new Date('2026-10-01'):now,errorCode:symbol==='FAILED'?'network':null});
+ }
+ const refs=await repo.references(symbols);const full=await readPriceBatch(repo,symbols,refs,now);
+ queries=0;const boundedRefs=await repo.references(symbols);const bounded=await readPriceBatch(repo,symbols,boundedRefs,now,activityHistoryDepth);
+ assert.equal(queries,3);assert.equal(activityHistoryDepth,81);
+ for(const symbol of symbols){const a=full.get(symbol).value,b=bounded.get(symbol).value;assert.deepEqual(b,{...a,history:a.history.slice(-activityHistoryDepth)});}
+ const universe=symbols.map(symbol=>({symbol,name:symbol}));
+ const fullReport=await getUnusualActivity(universe,async symbol=>full.get(symbol).value);
+ const boundedReport=await getUnusualActivity(universe,async symbol=>bounded.get(symbol).value);
+ assert.deepEqual(boundedReport,fullReport);
+ for(const params of [{},{return20d:'1',relVolume:'1'},{returnZScore:'-1',returnZScoreOp:'lt'},{sort:'volatility',direction:'desc'}]){
+  const {state}=parseScreenerQuery(params);assert.deepEqual(screenRows(boundedReport.rows,state),screenRows(fullReport.rows,state));
+ }
+ assert.deepEqual(await repo.recentHistories([],81),[]);
+ await assert.rejects(repo.recentHistories(symbols,0),RangeError);
+});
+
+test('bounded bulk failure preserves independent per-symbol fallback and error states',async()=>{
+ const repo={recentHistories:async()=>{throw Error('bulk');},states:async()=>[],reference:async()=>null,state:async()=>null,history:async symbol=>{if(symbol==='BAD')throw Error('failed');return [];}};
+ const result=await readPriceBatch(repo,['OK','BAD'],new Map(),new Date(),81);
+ assert.equal(result.get('OK').status,'fulfilled');assert.equal(result.get('BAD').status,'rejected');
+});

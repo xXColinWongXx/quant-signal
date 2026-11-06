@@ -22,3 +22,16 @@ test('reference maps a verified US listing and history validates identity',async
  const reference=await provider.reference('AAPL'); assert.equal(reference.name,'Apple');
  await assert.rejects(provider.history(reference,'2026-01-01','2026-01-06'),e=>e.code==='invalid_data');
 });
+test('daily requests include the final session without accepting later observations',async()=>{
+ const reference={symbol:'AAPL',providerSymbol:'AAPL',currency:'USD',mic:'XNAS',timezone:'America/New_York'};
+ let returned='2026-11-04';
+ const provider=twelveData('test',async url=>{
+  const params=new URL(url).searchParams;
+  assert.equal(params.get('end_date'),'2026-11-04 23:59:59');
+  assert.equal(params.get('start_date'),'2026-10-30');
+  return new Response(JSON.stringify({meta:{symbol:'AAPL',currency:'USD',interval:'1day'},values:[bar(returned)]}));
+ });
+ assert.equal((await provider.history(reference,'2026-10-30','2026-11-04'))[0].date,'2026-11-04');
+ returned='2026-11-05';
+ await assert.rejects(provider.history(reference,'2026-10-30','2026-11-04'),e=>e.code==='invalid_data');
+});

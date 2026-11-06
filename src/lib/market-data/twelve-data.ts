@@ -67,7 +67,7 @@ export function twelveData(key: string, request: typeof fetch = fetch, beforeReq
     },
     async history(reference: StockReference, start, end) {
       validDate(start); validDate(end);
-      const data = await get("time_series", { symbol: reference.providerSymbol, mic_code: reference.mic, interval: "1day", start_date: start, end_date: end, outputsize: "5000", order: "asc", adjust: "splits" });
+      const data = await get("time_series", { symbol: reference.providerSymbol, mic_code: reference.mic, interval: "1day", start_date: start, end_date: `${end} 23:59:59`, outputsize: "5000", order: "asc", adjust: "splits" });
       const meta = object(data.meta);
       if (meta.symbol !== reference.providerSymbol || meta.currency !== reference.currency || meta.interval !== "1day" || (meta.mic_code !== undefined && meta.mic_code !== reference.mic) || (meta.exchange_timezone !== undefined && meta.exchange_timezone !== reference.timezone)) throw new MarketDataError("invalid_data");
       const bars = normalizeBars(data.values, start, end);

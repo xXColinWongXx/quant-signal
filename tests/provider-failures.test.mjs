@@ -15,7 +15,7 @@ test("history adapter enforces request basis and safely rejects malformed provid
   });
   const rows = await provider.history(reference, "2026-10-01", "2026-10-13");
   assert.equal(rows[0].close, 11);
-  for (const [key, expected] of Object.entries({ interval: "1day", adjust: "splits", order: "asc", mic_code: "XNAS", start_date: "2026-10-01", end_date: "2026-10-13" })) {
+  for (const [key, expected] of Object.entries({ interval: "1day", adjust: "splits", order: "asc", mic_code: "XNAS", start_date: "2026-10-01", end_date: "2026-10-13 23:59:59" })) {
     assert.equal(url.searchParams.get(key), expected);
   }
   for (const body of [
