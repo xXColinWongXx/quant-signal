@@ -17,3 +17,13 @@ Regression validation compares complete reports and Screener outputs against ful
 ## Operational checks
 
 Run ordinary `pnpm market:sync`, without `--reconcile`. Verify actual returned dates separately from `checkedThrough`. Inspect provider date-boundary semantics if the requested final session is absent. Profile again on a stable post-sync dataset, then run all repository checks. Preserve scheduler as a documented production prerequisite.
+
+## Verified results
+
+- On the stable post-first-sync dataset, all three full/bounded paired runs produced identical complete activity reports and Screener results. Full histories: 63,295 rows; bounded histories: 4,050 rows. Both use three queries.
+- Median data assembly: 1,360ms → 366ms. Median load wall time: 775ms → 258ms; report calculation: 585ms → 99ms. Separately timed breakdown: metrics 319ms → 20ms, anomalies 241ms → 67ms, sparklines 1.15ms → 0.21ms. URL parsing/filtering each stayed below 0.34ms. No duplicate report invocation or provider call was found on either page.
+- `node scripts/profile-discovery.mjs` repeats the read-only comparison. Run against a stable dataset, without ingestion concurrently: changed observations/refresh timestamps between reads correctly fail its equality assertion. Initial exploratory runs during ingestion are not the equivalence evidence above.
+- First ordinary sync: 50 updated, zero cached/busy/failed/unattempted, 395.9 seconds. Latest stored date advanced October 23 → November 2. Requested cutoff was November 3: date-only provider end bounds excluded the final session.
+- Provider capability check with an explicit end-of-day timestamp returned November 4 daily bars. Adapter now sends `end_date=YYYY-MM-DD 23:59:59`, while normalization still rejects any observation outside the requested date range. This fixes the off-by-one boundary; conservative completed-session cutoff remains unchanged.
+- Reference: https://support.twelvedata.com/en/articles/5214728-getting-historical-data . Its date-only end-date example excludes that date. Regression test verifies inclusion of the requested final session and rejection of later sessions.
+- No effective scheduled refresh ran after October 25. Per-symbol attempt/success/error metadata and terminal incomplete-run summaries remain intact. The global sync row is a lease, not a durable run-history ledger; retain job logs in production. Scheduled EOD execution remains required.
