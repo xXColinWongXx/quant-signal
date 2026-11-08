@@ -29,14 +29,14 @@ const form = (values) => {
 test("application wrappers enforce real sessions, ownership, and success-only revalidation", async (t) => {
   const pg = new PGlite();
   t.after(() => pg.close());
-  for (const file of ["0000_initial_schema.sql", "0001_better_auth.sql", "0002_amused_purple_man.sql"]) {
+  for (const file of ["0000_initial_schema.sql", "0001_better_auth.sql", "0002_amused_purple_man.sql", "0003_auth_rate_limit_storage.sql"]) {
     await pg.exec(await readFile(new URL("../drizzle/" + file, import.meta.url), "utf8"));
   }
   const db = drizzle(pg, { schema });
   const auth = betterAuth({ ...authOptions, baseURL: "http://localhost:3000",
     secret: randomBytes(32).toString("base64"),
     database: drizzleAdapter(db, { provider: "pg", transaction: true,
-      schema: { user: schema.users, session: schema.sessions, account: schema.accounts, verification: schema.verifications } }),
+      schema: { user: schema.users, session: schema.sessions, account: schema.accounts, verification: schema.verifications, rateLimit: schema.rateLimits } }),
   });
   Object.assign(globalThis.qaAuth, { auth, db, headers: new Headers(), paths: [], dbCalls: 0 });
   await assert.rejects(requireSession(), /REDIRECT:\/sign-in/);
@@ -47,7 +47,7 @@ test("application wrappers enforce real sessions, ownership, and success-only re
   assert.equal(globalThis.qaAuth.dbCalls, 0);
   async function signup(email) {
     const response = await auth.handler(new Request("http://localhost:3000/api/auth/sign-up/email", {
-      method: "POST", headers: { origin: "http://localhost:3000", "content-type": "application/json" },
+      method: "POST", headers: { origin: "http://localhost:3000", "content-type": "application/json", "x-vercel-forwarded-for": email === "owner@qa.test" ? "198.51.100.21" : "198.51.100.22" },
       body: JSON.stringify({ email, name: "QA user", password: "QA-only-password-12345" }),
     }));
     assert.equal(response.status, 200);

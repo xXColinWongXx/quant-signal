@@ -3,7 +3,7 @@ import "server-only";
 import { betterAuth } from "better-auth/minimal";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { getDb } from "@/db";
-import { users, sessions, accounts, verifications } from "@/db/schema";
+import { users, sessions, accounts, verifications, rateLimits } from "@/db/schema";
 import { getAuthEnvironment } from "./env";
 import { authOptions } from "./options";
 
@@ -16,7 +16,7 @@ function createAuth() {
     database: drizzleAdapter(getDb(), {
       provider: "pg",
       transaction: true,
-      schema: { user: users, session: sessions, account: accounts, verification: verifications },
+      schema: { user: users, session: sessions, account: accounts, verification: verifications, rateLimit: rateLimits },
     }),
   });
 }
