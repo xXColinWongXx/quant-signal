@@ -24,7 +24,7 @@ test('real bulk SQL reads preserve single-symbol prices, nulls, freshness and an
  await db.insert(schema.stocks).values(supportedSymbols.map(symbol=>({symbol,companyName:symbol,providerSymbol:symbol,exchange:'NASDAQ',mic:'XNAS',currency:'USD',timezone:'America/New_York',referenceUpdatedAt:now})));
  const history=Array.from({length:100},(_,i)=>({date:new Date(Date.UTC(2026,6,i+1)).toISOString().slice(0,10),open:100,high:110,low:90,close:100+Math.sin(i),volume:1000+i}));
  for(const symbol of supportedSymbols.slice(0,49))await db.insert(schema.dailyPrices).values(history.map((bar,i)=>({...bar,symbol,source:"twelve-data",adjustment:"splits",fetchedAt:now,close:symbol==='AAPL'&&i===99?null:bar.close})));
- queries=0;const references=await repo.references(supportedSymbols);const batch=await readPriceBatch(repo,supportedSymbols,references,now);
+ queries=0;const references=repo.references(supportedSymbols);const batch=await readPriceBatch(repo,supportedSymbols,references,now);
  assert.equal(queries,3);assert.equal(batch.size,50);
  for(const symbol of supportedSymbols){const single=await readPrices(repo,symbol,now);assert.deepEqual(batch.get(symbol).value,single);const asOf=single.history.at(-1)?.date??null;assert.deepEqual(calculateMetrics(batch.get(symbol).value.history,asOf),calculateMetrics(single.history,asOf));assert.deepEqual(calculateAnomalies(batch.get(symbol).value.history,asOf),calculateAnomalies(single.history,asOf));}
  assert.equal(batch.get('AAPL').value.quote,null);
@@ -34,6 +34,22 @@ test('bulk storage failure retains independent symbol success/error states',asyn
  const repo={histories:async()=>{throw Error('bulk');},states:async()=>[],reference:async()=>null,state:async()=>null,history:async symbol=>{if(symbol==='BAD')throw Error('failed');return [];}};
  const result=await readPriceBatch(repo,['OK','BAD'],new Map());
  assert.equal(result.get('OK').status,'fulfilled');assert.equal(result.get('BAD').status,'rejected');
+});
+
+test('discovery starts reference, history and state reads concurrently',async()=>{
+ const started=[];let resolveReferences,resolveHistory,resolveStates;
+ const references=new Promise(resolve=>{resolveReferences=resolve;});
+ const history=new Promise(resolve=>{resolveHistory=resolve;});
+ const states=new Promise(resolve=>{resolveStates=resolve;});
+ const repo={
+  recentHistories:()=>{started.push('history');return history;},
+  states:()=>{started.push('states');return states;},
+ };
+ started.push('references');
+ const result=readPriceBatch(repo,['AAPL'],references,new Date('2026-11-07T12:00:00Z'),81);
+ assert.deepEqual(started,['references','history','states']);
+ resolveReferences(new Map());resolveHistory([]);resolveStates([]);
+ assert.equal((await result).get('AAPL').status,'fulfilled');
 });
 
 test('bounded discovery SQL preserves complete reports, rankings and filters without dropping null sessions', async t => {
@@ -53,8 +69,8 @@ test('bounded discovery SQL preserves complete reports, rankings and filters wit
   if(bars.length)await db.insert(schema.dailyPrices).values(bars.map((bar,i)=>({...bar,symbol,source:'twelve-data',adjustment:'splits',fetchedAt:now,close:symbol==='NULL_CLOSE'&&i===bars.length-1?null:symbol==='CONSTANT'?100:bar.close,volume:symbol==='NULL_VOLUME'&&i===bars.length-10?null:bar.volume})));
   await db.insert(schema.marketRefresh).values({symbol,succeededAt:symbol==='STALE'?new Date('2026-10-01'):now,errorCode:symbol==='FAILED'?'network':null});
  }
- const refs=await repo.references(symbols);const full=await readPriceBatch(repo,symbols,refs,now);
- queries=0;const boundedRefs=await repo.references(symbols);const bounded=await readPriceBatch(repo,symbols,boundedRefs,now,activityHistoryDepth);
+ const refs=repo.references(symbols);const full=await readPriceBatch(repo,symbols,refs,now);
+ queries=0;const boundedRefs=repo.references(symbols);const bounded=await readPriceBatch(repo,symbols,boundedRefs,now,activityHistoryDepth);
  assert.equal(queries,3);assert.equal(activityHistoryDepth,81);
  for(const symbol of symbols){const a=full.get(symbol).value,b=bounded.get(symbol).value;assert.deepEqual(b,{...a,history:a.history.slice(-activityHistoryDepth)});}
  const universe=symbols.map(symbol=>({symbol,name:symbol}));

@@ -2,3 +2,7 @@ allowBuilds:
   esbuild: true
   sharp: false
   unrs-resolver: false
+
+# GHSA-mrhx-c7xc-m3w5: keep Better Auth's Zod dependency on the patched release.
+overrides:
+  zod: 4.6.6

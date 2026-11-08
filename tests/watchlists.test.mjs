@@ -21,7 +21,7 @@ const form = (values) => {
 test("watchlist persistence and authenticated commands against isolated PostgreSQL", async (t) => {
   const pg = new PGlite();
   t.after(() => pg.close());
-  for (const file of ["0000_initial_schema.sql", "0001_better_auth.sql", "0002_amused_purple_man.sql"]) {
+  for (const file of ["0000_initial_schema.sql", "0001_better_auth.sql", "0002_amused_purple_man.sql", "0003_auth_rate_limit_storage.sql"]) {
     await pg.exec(await readFile(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
   }
   const db = drizzle(pg, { schema });
@@ -110,10 +110,10 @@ test("watchlist persistence and authenticated commands against isolated PostgreS
     const auth = betterAuth({
       ...authOptions, baseURL: "http://localhost:3000", secret: randomBytes(32).toString("base64"),
       database: drizzleAdapter(db, { provider: "pg", transaction: true,
-        schema: { user: schema.users, session: schema.sessions, account: schema.accounts, verification: schema.verifications } }),
+        schema: { user: schema.users, session: schema.sessions, account: schema.accounts, verification: schema.verifications, rateLimit: schema.rateLimits } }),
     });
     const signup = await auth.handler(new Request("http://localhost:3000/api/auth/sign-up/email", {
-      method: "POST", headers: { "content-type": "application/json", origin: "http://localhost:3000" },
+      method: "POST", headers: { "content-type": "application/json", origin: "http://localhost:3000", "x-vercel-forwarded-for": "198.51.100.23" },
       body: JSON.stringify({ email: "session@example.test", name: "Session user", password: "Test-only-long-password-123" }),
     }));
     assert.equal(signup.status, 200);

@@ -27,6 +27,7 @@ test("auth migrations and credential lifecycle against isolated PostgreSQL", asy
   const legacyId = legacy.rows[0].id;
   await pg.query("INSERT INTO watchlists (user_id, name) VALUES ($1, 'Existing list')", [legacyId]);
   await pg.exec(await readFile(new URL("../drizzle/0001_better_auth.sql", import.meta.url), "utf8"));
+  await pg.exec(await readFile(new URL("../drizzle/0003_auth_rate_limit_storage.sql", import.meta.url), "utf8"));
   const existing = await pg.query("SELECT name, email_verified FROM users WHERE id = $1", [legacyId]);
   assert.equal(existing.rows[0].name, "QuantSignal user");
   assert.equal(existing.rows[0].email_verified, false);
@@ -39,14 +40,14 @@ test("auth migrations and credential lifecycle against isolated PostgreSQL", asy
     trustedOrigins: ["http://localhost:3000"],
     database: drizzleAdapter(drizzle(pg, { schema }), {
       provider: "pg", transaction: true,
-      schema: { user: schema.users, session: schema.sessions, account: schema.accounts, verification: schema.verifications },
+      schema: { user: schema.users, session: schema.sessions, account: schema.accounts, verification: schema.verifications, rateLimit: schema.rateLimits },
     }),
   });
   const password = "Test-only-long-password-123";
   const email = "auth@example.test";
-  const request = (path, body, cookie, origin = "http://localhost:3000") => auth.handler(new Request(`http://localhost:3000/api/auth/${path}`, {
+  const request = (path, body, cookie, origin = "http://localhost:3000", authInstance = auth, ip = "198.51.100.10") => authInstance.handler(new Request(`http://localhost:3000/api/auth/${path}`, {
     method: body === undefined ? "GET" : "POST",
-    headers: { "content-type": "application/json", origin, ...(cookie ? { cookie } : {}) },
+    headers: { "content-type": "application/json", origin, "x-vercel-forwarded-for": ip, ...(cookie ? { cookie } : {}) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   }));
   const sessionCookie = (response) => response.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
@@ -90,5 +91,19 @@ test("auth migrations and credential lifecycle against isolated PostgreSQL", asy
     assert.equal((await request("sign-out", {}, cookie, "https://untrusted.example")).status, 403);
     await pg.exec("UPDATE sessions SET expires_at = now() - interval '1 day'");
     assert.equal(await (await request("get-session", undefined, cookie)).json(), null);
+  });
+  await t.test("rate limits share counters across auth instances", async () => {
+    const adapter = () => drizzleAdapter(drizzle(pg, { schema }), {
+      provider: "pg", transaction: true,
+      schema: { user: schema.users, session: schema.sessions, account: schema.accounts, verification: schema.verifications, rateLimit: schema.rateLimits },
+    });
+    const first = betterAuth({ ...authOptions, baseURL: "http://localhost:3000", secret: randomBytes(32).toString("base64"), database: adapter() });
+    const second = betterAuth({ ...authOptions, baseURL: "http://localhost:3000", secret: randomBytes(32).toString("base64"), database: adapter() });
+    for (let i = 0; i < 3; i++) {
+      const response = await request("sign-up/email", { email: `limited-${i}@example.test`, password: "short", name: "Test" }, undefined, "http://localhost:3000", first, "198.51.100.20");
+      assert.equal(response.status, 400);
+    }
+    const limited = await request("sign-up/email", { email: "limited-4@example.test", password: "short", name: "Test" }, undefined, "http://localhost:3000", second, "198.51.100.20");
+    assert.equal(limited.status, 429);
   });
 });

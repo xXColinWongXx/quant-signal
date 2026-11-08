@@ -13,6 +13,9 @@ export const authOptions = {
     updateAge: 60 * 60 * 24,
     cookieCache: { enabled: false },
   },
-  advanced: { database: { generateId: "uuid" as const } },
-  rateLimit: { enabled: true },
+  advanced: {
+    database: { generateId: "uuid" as const },
+    ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for"] },
+  },
+  rateLimit: { enabled: true, storage: "database" as const },
 };
