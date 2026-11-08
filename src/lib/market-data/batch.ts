@@ -13,11 +13,11 @@ export const activityHistoryDepth = Math.max(50, 32, 21,
   defaultAnomalyConfig.volatilityLookback + 21);
 
 /** Three queries in the healthy path. Only discovery opts into a bounded tail. */
-export async function readPriceBatch(repository: MarketRepository, symbols: readonly string[], references: Map<string, StockReference>, now = new Date(), historyLimit?: number) {
+export async function readPriceBatch(repository: MarketRepository, symbols: readonly string[], references: Map<string, StockReference> | Promise<Map<string, StockReference>>, now = new Date(), historyLimit?: number) {
   const unique = [...new Set(symbols)];
   const prices = new Map<string, PromiseSettledResult<StockPrices>>();
   try {
-    const [bars, states] = await Promise.all([historyLimit === undefined ? repository.histories(unique) : repository.recentHistories(unique, historyLimit), repository.states(unique)]);
+    const [referenceMap, bars, states] = await Promise.all([references, historyLimit === undefined ? repository.histories(unique) : repository.recentHistories(unique, historyLimit), repository.states(unique)]);
     const histories = new Map<string, DailyBar[]>();
     for (const bar of bars) {
       const history = histories.get(bar.symbol) ?? [];
@@ -25,7 +25,7 @@ export async function readPriceBatch(repository: MarketRepository, symbols: read
     }
     const refresh = new Map(states.map(state => [state.symbol, state]));
     for (const symbol of unique) {
-      try { prices.set(symbol, { status: "fulfilled", value: pricesFromStorage(references.get(symbol) ?? null, histories.get(symbol) ?? [], refresh.get(symbol) ?? null, now) }); }
+      try { prices.set(symbol, { status: "fulfilled", value: pricesFromStorage(referenceMap.get(symbol) ?? null, histories.get(symbol) ?? [], refresh.get(symbol) ?? null, now) }); }
       catch { prices.set(symbol, { status: "rejected", reason: new Error("Market data unavailable.") }); }
     }
   } catch {
@@ -40,7 +40,9 @@ export async function readPriceBatch(repository: MarketRepository, symbols: read
 export async function loadSupportedPrices() {
   const { getMarketRepository } = await import("./server.ts");
   const repository = getMarketRepository();
-  const references = await repository.references(supportedSymbols);
+  const referencesPromise = repository.references(supportedSymbols);
+  const prices = await readPriceBatch(repository, supportedSymbols, referencesPromise, new Date(), activityHistoryDepth);
+  const references = await referencesPromise;
   const universe = supportedSymbols.map(symbol => ({ symbol, name: references.get(symbol)?.name ?? "Reference metadata unavailable" }));
-  return { universe, prices: await readPriceBatch(repository, supportedSymbols, references, new Date(), activityHistoryDepth) };
+  return { universe, prices };
 }
