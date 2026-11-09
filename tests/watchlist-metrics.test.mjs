@@ -32,6 +32,23 @@ test("shared symbols fetch once, individual failures preserve all other rows", a
   assert.equal(rows[1].metrics.return1d.value, null);
 });
 
+test("default watchlist reads batch unique symbols and preserves per-symbol failures", async () => {
+  const calls = [];
+  const rows = await watchlistRows([...stocks, stocks[0]], undefined, async (symbols) => {
+    calls.push(symbols);
+    return new Map([
+      ["AAPL", { status: "fulfilled", value: await getStockPrices("AAPL") }],
+      ["MSFT", { status: "rejected", reason: new Error("unavailable") }],
+      ["NVDA", { status: "fulfilled", value: await getStockPrices("NVDA") }],
+    ]);
+  });
+  assert.deepEqual(calls, [["AAPL", "MSFT", "NVDA"]]);
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].dataError, false);
+  assert.equal(rows[1].dataError, true);
+  assert.equal(rows[2].dataError, false);
+});
+
 test("empty lists never fetch and invalid quotes are not rendered as prices", async () => {
   assert.deepEqual(await watchlistRows([], () => { throw new Error("should not fetch"); }), []);
   for (const price of [0, -1, NaN, Infinity]) {
