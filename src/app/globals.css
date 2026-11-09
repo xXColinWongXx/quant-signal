@@ -269,7 +269,9 @@ meter::-moz-meter-bar { background:#6e8758; }
 .data-table,.activity-table { font-size:var(--type-body); }
 .data-table thead,.activity-table thead { font-size:var(--type-meta); }
 .data-table tbody th { text-align:left; }
-.data-table tbody tr>*,.activity-table tbody tr,.highlight,.leader-row { transition:background-color 140ms ease; }
+.highlight { transition:background-color 140ms ease; }
+/* Wheel scrolling moves the hovered row under a stationary pointer; avoid animating row backgrounds on each crossed row/cell. */
+.activity-table tbody tr,.data-table tbody tr>*,.leader-row { transition:none; }
 .workspace-main .numeric,.security-quote,.metric-row { font-variant-numeric:tabular-nums lining-nums; }
 .workspace-main .eyebrow { text-transform:none; letter-spacing:0; }
 .workspace-main .section-label .index { color:var(--muted); }

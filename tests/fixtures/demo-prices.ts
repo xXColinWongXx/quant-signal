@@ -25,3 +25,8 @@ export async function getStockPrices(symbol: string): Promise<StockPrices> {
     history,
   };
 }
+
+export async function getStockPricesBatch(symbols: readonly string[]) {
+  const results = await Promise.allSettled([...new Set(symbols)].map(getStockPrices));
+  return new Map([...new Set(symbols)].map((symbol, index) => [symbol, results[index]]));
+}
