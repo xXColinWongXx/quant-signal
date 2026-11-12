@@ -1,3 +1,3 @@
 # Completed Implementation Plans
 
-Move completed significant implementation plans here when keeping them is useful for project history and architectural context.
+Completed or superseded implementation plans live here when they are useful for project history. Their test counts and environment notes are historical snapshots, not the current validation result; use the root README and CI workflow for current commands. Current release gates are in `docs/DEPLOYMENT.md` and `docs/MARKET_OPERATIONS.md`.

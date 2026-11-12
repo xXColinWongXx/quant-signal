@@ -1,15 +1,7 @@
 # Active Implementation Plans
 
-Use this directory for focused plans for substantial features or refactors.
+There are currently no active product implementation plans. QuantSignal V1 is feature-frozen.
 
-A plan should normally include:
+External release work (hosting, provider rights, production credentials, database migrations, and scheduled refresh) is tracked in `docs/DEPLOYMENT.md` and `docs/MARKET_OPERATIONS.md`; those operational gates do not authorize new product features.
 
-- goal,
-- scope,
-- explicit non-goals,
-- relevant files/docs,
-- implementation steps,
-- acceptance criteria,
-- validation steps.
-
-Do not create plans for trivial edits.
+Use this directory only for a specifically approved substantial implementation. Keep deferred ideas in `docs/ROADMAP.md` under Future work.
