@@ -1,5 +1,7 @@
 "use client";
 
+import { concepts } from "@/lib/education/concepts";
+
 import Link from "next/link";
 import { useState } from "react";
 import { Arrow } from "./landing-icons";
@@ -8,7 +10,7 @@ import { demoRelativeVolume, priorVolumes } from "./demo-data";
 const lessons = [
   { title: "Establish the usual", text: "Start with the 20 sessions before the day you’re studying. Their average gives you a reference point.", detail: "In this example, those 20 sessions average 50 million shares. The current session is left out.", label: "The reference", value: "50", unit: "M", caption: "shares per prior session, on average" },
   { title: "Measure the difference", text: "Divide the current session’s volume by that prior average. You’re comparing this stock with its own history.", detail: "Move the slider. The reference stays fixed while the current volume and relative-volume reading change.", label: "The comparison", value: "", unit: "×", caption: "the prior 20-session average" },
-  { title: "Read it in context", text: "More volume means more shares changed hands. Combine that observation with price movement and historical context.", detail: "Volume alone cannot tell you who traded, why they traded, or what the price will do next.", label: "The interpretation", value: "", unit: "", caption: "participation, rather than a price prediction" },
+  { title: "Read it in context", text: "More volume means more shares changed hands. Combine that observation with price movement and historical context.", detail: concepts.relativeVolume.caveat, label: "The interpretation", value: "", unit: "", caption: "participation, rather than a price prediction" },
 ];
 
 export function VolumeStudy() {
