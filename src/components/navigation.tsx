@@ -7,6 +7,7 @@ const links = [
   { href: "/market", label: "Market" },
   { href: "/screener", label: "Screener" },
   { href: "/watchlist", label: "Watchlists" },
+  { href: "/learn", label: "Learn" },
 ];
 
 export function Navigation() {
