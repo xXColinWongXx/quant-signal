@@ -1,3 +1,4 @@
+import { ColumnHelp } from "@/components/education/metric-help";
 
 import { SecurityIdentity } from "@/components/market/security-identity";
 import { sessionLabel } from "@/lib/session-label";
@@ -25,6 +26,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
     const direction = selected ? state.direction === "asc" ? "desc" : "asc" : key === "symbol" ? "asc" : "desc";
     return <th key={key} scope="col" aria-sort={selected ? state.direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-slate-50 sm:w-48 sm:min-w-48 sm:max-w-48" : ""} ${active ? "bg-teal-50" : ""}`}>
       <Link href={screenerUrl({ ...state, sort: key, direction })} className="inline-flex min-h-11 items-center rounded hover:text-teal-800">{label}<span aria-hidden="true"> {selected ? state.direction === "asc" ? "↑" : "↓" : "↕"}</span></Link>
+      <ColumnHelp metric={key} />
       {active && <span className="mt-1 block text-xs text-teal-800">Filter active</span>}
     </th>;
   }

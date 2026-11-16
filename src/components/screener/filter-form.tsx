@@ -1,3 +1,4 @@
+import { ColumnHelp } from "@/components/education/metric-help";
 import { numericFilters, operators, smaFilters, type QueryParams, type ScreenerState } from "@/lib/screener/filters";
 
 const operatorLabels = { gte: "At least (≥)", gt: "Greater than (>)", lte: "At most (≤)", lt: "Less than (<)" };
@@ -15,8 +16,8 @@ export function ScreenerFilterForm({ params, state, errors }: { params: QueryPar
       <input type="hidden" name="sort" value={state.sort} />
       <input type="hidden" name="direction" value={state.direction} />
       <div className="filter-groups">
-        {[{ title: "Performance", keys: ["return1d", "return20d"] }, { title: "Activity & risk", keys: ["relVolume", "volatility", "returnZScore", "volumeZScore"] }].map(group => <section key={group.title} className="filter-group" aria-label={group.title}><h3>{group.title}</h3><div className="filter-fields">{numericFilters.filter(filter => group.keys.includes(filter.key)).map((filter) => <fieldset key={filter.key} className="min-w-0">
-          <legend className="mb-2 text-sm font-medium">{filter.label}</legend>
+        {[{ title: "Performance", keys: ["return1d", "return20d"] }, { title: "Activity & variability", keys: ["relVolume", "volatility", "returnZScore", "volumeZScore"] }].map(group => <section key={group.title} className="filter-group" aria-label={group.title}><h3>{group.title}</h3><div className="filter-fields">{numericFilters.filter(filter => group.keys.includes(filter.key)).map((filter) => <fieldset key={filter.key} className="min-w-0">
+          <legend className="mb-2 text-sm font-medium">{filter.label}</legend><ColumnHelp metric={filter.key} />
           <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2 sm:grid-cols-2">
             <select name={`${filter.key}Op`} aria-label={`${filter.label} comparison`} defaultValue={raw(`${filter.key}Op`) || "gte"} className={control}>
               {operators.map((operator) => <option key={operator} value={operator}>{operatorLabels[operator]}</option>)}
