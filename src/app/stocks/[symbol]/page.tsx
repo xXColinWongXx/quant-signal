@@ -1,3 +1,6 @@
+import { MetricHelp } from "@/components/education/metric-help";
+import { ReadingGuide } from "@/components/education/reading-guide";
+import { StockExplanation } from "@/components/education/stock-explanation";
 import { MetricGuide } from "@/components/market/metric-guide";
 
 import { sessionLabel } from "@/lib/session-label";
@@ -47,7 +50,7 @@ export default async function StockPage({ params }: Props) {
         <p className="mt-2 text-slate-600">{stock.name}</p>
       </div>
       <section aria-label="Price quote" className="quote-block">
-        <h2 className="text-sm font-medium text-slate-500">Latest daily close · {data.currency}</h2>
+        <h2 className="text-sm font-medium text-slate-500">Latest daily close · {data.currency}</h2><MetricHelp id="price" label="About the close" />
         {data.quote ? (
           <div className="security-quote">
             <p className="price numeric">{money.format(data.quote.price)}</p>
@@ -63,6 +66,9 @@ export default async function StockPage({ params }: Props) {
       <div><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
       </header>
       <MarketDataNotice freshness={data.freshness} />
+      <MetricHelp id="dailyChange" />
+      <ReadingGuide page="stock" />
+      <StockExplanation metrics={metrics} snapshot={anomalies} quote={data.quote} />
       <div className="security-workspace">
       <div className="analysis-primary">
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />

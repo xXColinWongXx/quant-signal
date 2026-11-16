@@ -1,3 +1,4 @@
+import { MetricHelp } from "@/components/education/metric-help";
 import { ActivityReasons } from "@/components/unusual-activity/reasons";
 import type { AnomalySnapshot } from "@/lib/anomalies";
 import type { AnomalyResult } from "@/lib/anomalies/types";
@@ -32,7 +33,7 @@ export function StockAnomalies({ snapshot }: { snapshot: AnomalySnapshot }) {
     </div>}
     <dl className="mt-6 grid gap-4 sm:grid-cols-2">
       {snapshot.rules.map((rule) => <div key={rule.id} className="rounded-xl border border-slate-200 p-4">
-        <dt className="font-medium">{rule.label}</dt>
+        <dt className="font-medium"><MetricHelp id={rule.id} label={rule.label} value={rule.result.value} /></dt>
         <dd className="mt-2 text-xl font-semibold tabular-nums">{rule.result.value === null ? "Unavailable" : `${rule.result.value.toFixed(2)} ${rule.unit}`}</dd>
         <dd className="mt-2 text-sm text-slate-600">{rule.status === "triggered" ? "Condition met" : rule.status === "not_triggered" ? "Condition not met" : "Not evaluated"}</dd>
         <dd className="mt-2 text-xs leading-5 text-slate-500">
