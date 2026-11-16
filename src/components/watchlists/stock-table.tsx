@@ -1,5 +1,7 @@
 "use client";
 
+import { MetricHelp, ColumnHelp } from "@/components/education/metric-help";
+
 import { SecurityIdentity } from "@/components/market/security-identity";
 import { unavailableMessage } from "@/lib/unusual-activity/formatting";
 import { sessionLabel } from "@/lib/session-label";
@@ -40,9 +42,9 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
         <caption className="sr-only">{name}: saved stocks and daily metrics. Use column buttons to sort. Unavailable values sort last.</caption>
         <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600"><tr>
           {columns.map((column) => <th key={column.key} scope="col" aria-sort={key === column.key ? direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${column.key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-slate-50 sm:w-48 sm:min-w-48 sm:max-w-48" : ""}`}>
-            <button className="min-h-11 rounded text-left hover:text-teal-800" onClick={() => sort(column.key)}>{column.label}<span aria-hidden="true"> {key === column.key ? direction === "asc" ? "↑" : "↓" : "↕"}</span></button>
+            <button className="min-h-11 rounded text-left hover:text-teal-800" onClick={() => sort(column.key)}>{column.label}<span aria-hidden="true"> {key === column.key ? direction === "asc" ? "↑" : "↓" : "↕"}</span></button><ColumnHelp metric={column.key} />
           </th>)}
-          <th scope="col" className="px-4 py-3 font-medium">Activity</th>
+          <th scope="col" className="px-4 py-3 font-medium"><MetricHelp id="anomaly" label="Activity" /></th>
           <th scope="col" className="px-4 py-3 font-medium">Manage</th>
         </tr></thead>
         <tbody className="divide-y divide-slate-100">{sortWatchlistRows(rows, key, direction).map((row) => <tr key={row.symbol}>

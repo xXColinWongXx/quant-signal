@@ -1,5 +1,7 @@
 "use client";
 
+import { MetricHelp } from "@/components/education/metric-help";
+
 import { useEffect, useRef, useState } from "react";
 import type { IChartApi, ISeriesApi, Time } from "lightweight-charts";
 import { chartWindow, chartSeries, type ChartRange } from "@/lib/market-data/chart-view";
@@ -77,7 +79,7 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
     {available !== window.length && <p className="px-4 text-xs text-amber-800">Some closes are missing; inspect the data table for unavailable sessions.</p>}
     {style === "candles" && window.some(point => point.open == null || point.high == null || point.low == null) && <p className="px-4 text-xs text-amber-800">Some OHLC values are missing; those candles are unavailable.</p>}
     <div className="chart-foot"><div className="flex flex-wrap justify-between gap-2"><span>{window.length} daily observations · Drag to pan · Scroll to zoom · Arrow keys to inspect</span><span>Missing observations stay unavailable</span></div>
-      <details className="mt-2"><summary className="w-fit text-teal-800">View price data</summary><div className="max-h-60 overflow-auto" tabIndex={0} role="region" aria-label={`${symbol} price observations`}><table className="data-table w-full"><caption className="sr-only">{symbol} daily prices for {range}</caption><thead><tr><th scope="col">Date</th><th scope="col">Close ({currency})</th><th scope="col">Volume</th></tr></thead><tbody>{window.map(point => <tr key={point.date}><th scope="row" className="text-left font-normal">{point.date}</th><td>{price(point.close)}</td><td>{point.volume?.toLocaleString("en-US") ?? "Unavailable"}</td></tr>)}</tbody></table></div></details>
+      <details className="mt-2"><summary className="w-fit text-teal-800">View price data</summary><div className="max-h-60 overflow-auto" tabIndex={0} role="region" aria-label={`${symbol} price observations`}><table className="data-table w-full"><caption className="sr-only">{symbol} daily prices for {range}</caption><thead><tr><th scope="col">Date</th><th scope="col"><MetricHelp id="price" label={`Close (${currency})`} /></th><th scope="col"><MetricHelp id="volume" /></th></tr></thead><tbody>{window.map(point => <tr key={point.date}><th scope="row" className="text-left font-normal">{point.date}</th><td>{price(point.close)}</td><td>{point.volume?.toLocaleString("en-US") ?? "Unavailable"}</td></tr>)}</tbody></table></div></details>
       <p className="mt-2 text-[10px]">TradingView Lightweight Charts™ · Copyright (с) 2025 TradingView, Inc. <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="underline">TradingView</a></p>
     </div>
   </section>;

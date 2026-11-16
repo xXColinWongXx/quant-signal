@@ -303,3 +303,13 @@ meter::-moz-meter-bar { background:#6e8758; }
  .analysis-evidence { padding-block:10px; }
  .analysis-evidence>div { margin-top:10px; }
 }
+
+/* In-flow explanations remain usable inside scrolling tables and on touch devices. */
+.metric-help { font-size: 0.75rem; font-weight: 400; white-space: normal; }
+.metric-help > summary { cursor: pointer; width: fit-content; min-height: 2rem; padding-block: 0.35rem; color: var(--color-teal-800, #285346); }
+.metric-help > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.metric-help-content { min-width: min(15rem, 100%); max-width: 38rem; padding: 0.75rem; margin-block: 0.35rem; background: #f3f4ed; color: #354539; border-left: 2px solid #687c60; text-align: left; }
+.metric-row:has(.metric-help[open]) { align-items: start; }
+.metric-row dt:has(.metric-help) { min-width: 0; }
+.pulse-strip .metric-help > summary { color: #eceddf; letter-spacing: normal; text-transform: none; }
+.metric-row dd { flex-shrink: 0; }

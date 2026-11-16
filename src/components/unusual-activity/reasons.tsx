@@ -1,3 +1,4 @@
+import { interpretRule } from "@/lib/education/interpretation";
 import type { AnomalySnapshot } from "@/lib/anomalies";
 import { unavailableMessage } from "@/lib/unusual-activity/formatting";
 
@@ -9,7 +10,7 @@ export function ActivityReasons({ anomalies, expanded = false }: { anomalies: An
         {anomalies.reasons.map((reason) => <li key={reason.id}>
           <span className="font-medium text-slate-800">{reason.label}: </span>
           {reason.absolute ? "Absolute value of " : ""}{reason.result.value?.toFixed(2)} {reason.unit} ≥ {reason.threshold} {reason.unit}.
-          <span className="block text-xs text-slate-500">Baseline: {reason.baseline}.</span>
+          <span className="block text-xs text-slate-500">{interpretRule(reason)}</span>
         </li>)}
       </ul>
     <p className="text-xs text-slate-500">{anomalies.evaluatedRules} of {anomalies.rules.length} rules evaluated. Display values are rounded; conditions use full precision.</p>

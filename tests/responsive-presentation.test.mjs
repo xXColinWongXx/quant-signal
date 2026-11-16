@@ -101,7 +101,7 @@ test("grouped research controls expose errors even when valid filters are active
   const html = render(ScreenerFilterForm, { params, ...parsed });
   assert.match(html, /<details open=""/);
   assert.match(html, /role="alert"/);
-  for (const group of ["Performance", "Activity &amp; risk", "Trend"]) assert.ok(html.includes(group));
+  for (const group of ["Performance", "Activity &amp; variability", "Trend"]) assert.ok(html.includes(group));
   assert.match(html, /name="return20d"[^>]*value="10"/);
 });
 

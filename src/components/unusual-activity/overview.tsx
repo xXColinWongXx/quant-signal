@@ -1,3 +1,4 @@
+import { ReadingGuide } from "@/components/education/reading-guide";
 import { MetricGuide } from "@/components/market/metric-guide";
 import { SessionSummary } from "@/components/market/session-summary";
 import { MarketDataNotice } from "@/components/market-data-notice";
@@ -17,6 +18,7 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
       <div><p className="eyebrow">Discover / The market observatory</p><h1 className="text-2xl font-semibold tracking-tight">Market</h1><p className="mt-2 text-slate-600">Daily movement and historical outliers across tracked stocks.</p></div>
       <RetryActivity />
     </div>
+    <ReadingGuide page="market" />
     <SessionSummary report={report} />
     <div className="market-workspace">
     {report.flagged.length > 0 ? <ActivityDashboard rows={report.flagged} /> : <section className="panel border-l-4 border-l-teal-800 p-4">
