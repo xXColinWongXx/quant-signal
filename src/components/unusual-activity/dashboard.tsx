@@ -1,5 +1,7 @@
 "use client";
 
+import { MetricHelp } from "@/components/education/metric-help";
+
 import { SecurityIdentity } from "@/components/market/security-identity";
 import { sessionLabel } from "@/lib/session-label";
 import { MetricValue } from "@/components/market/presentation";
@@ -25,7 +27,7 @@ export function ActivityDashboard({ rows }: { rows: ActivityRow[] }) {
     </article>)}</div>
     <div className="panel overflow-hidden"><div className="section-label"><h2><span className="index">01</span>Activity monitor</h2><span className="text-[10px] text-slate-500">Rules met against each stock’s history</span></div>
       <div className="overflow-x-auto" role="region" aria-label="Unusual activity comparisons" tabIndex={0}>
-        <table className="activity-table min-w-[760px]"><caption className="sr-only">Flagged securities, metrics and evidence. Sorted using the selected metric.</caption><thead><tr><th scope="col">Security / session</th><th scope="col">Close</th><th scope="col">1D</th><th scope="col">20D</th><th scope="col">Relative volume</th><th scope="col">Return z-score</th><th scope="col">20D volatility</th><th scope="col">Why flagged</th></tr></thead>
+        <table className="activity-table min-w-[760px]"><caption className="sr-only">Flagged securities, metrics and evidence. Sorted using the selected metric.</caption><thead><tr><th scope="col">Security / session</th><th scope="col"><MetricHelp id="price" label="Close" /></th><th scope="col"><MetricHelp id="return1d" label="1D" /></th><th scope="col"><MetricHelp id="return20d" label="20D" /></th><th scope="col"><MetricHelp id="relativeVolume" label="Relative volume" /></th><th scope="col"><MetricHelp id="returnZScore" label="Return z-score" /></th><th scope="col"><MetricHelp id="volatility20d" label="20D volatility" /></th><th scope="col"><MetricHelp id="anomalyReasons" label="Why flagged" /></th></tr></thead>
           <tbody>{sorted.map(row => <tr key={row.symbol}><th scope="row" className="min-w-28 text-left"><SecurityIdentity symbol={row.symbol} /><span className="mt-1 block text-[10px] font-normal text-slate-500">{sessionLabel(row.priceAsOf)}</span>{row.freshness?.status === "stale" && <span className="block text-[10px] text-amber-800">Refresh needs attention</span>}</th>
             <td>{formatActivityValue(row.price, "price", row.currency)}</td><td><MetricValue value={row.metrics.return1d.value} format="return" /></td><td><MetricValue value={row.metrics.return20d.value} format="return" /></td><td>{formatActivityValue(row.metrics.relativeVolume.value, "ratio")}</td><td>{formatActivityValue(row.anomalies.rules.find(rule => rule.id === "returnZScore")?.result.value ?? null, "z-score")}</td><td>{formatActivityValue(row.metrics.volatility20d.value, "volatility")}</td>
             <td className="min-w-52 max-w-72"><details><summary className="text-xs text-amber-800">{row.anomalies.reasons.map(reason => reason.label).join(" · ")}</summary><ActivityReasons anomalies={row.anomalies} expanded /><p className="text-xs text-slate-500">Volume z-score {formatActivityValue(row.anomalies.rules.find(rule => rule.id === "volumeZScore")?.result.value ?? null, "z-score")}</p></details></td>

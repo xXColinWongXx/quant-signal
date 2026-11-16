@@ -19,7 +19,8 @@ test('metric help exposes units and historical comparison without adding signals
   const html = render(MetricGuide);
   assert.match(html, /<details/);
   assert.match(html, /<summary/);
-  for (const text of ['Return z-score','Volume z-score','SMA20 / SMA50','prior 20 sessions','prior 60-return average','annualized percentage','not a forecast','Unavailable values are not zero']) assert.ok(html.includes(text), text);
+  for (const id of ['returnZScore', 'volumeZScore', 'sma20', 'sma50', 'relativeVolume', 'volatility20d', 'ranking', 'anomaly']) assert.ok(html.includes(`/learn/glossary#${id}`), id);
+  assert.match(html, /Learn how these measurements fit together/);
 });
 test('zero and unavailable returns have no directional styling and percentile is not a score', () => {
   for (const value of [0,null]) assert.doesNotMatch(render(MetricValue,{value,format:'return'}), /text-teal-800|text-red-700/);
