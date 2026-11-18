@@ -62,3 +62,20 @@ There is no public seeded/static market-data mode today. Test fixtures are synth
 ## Production architecture
 
 The app needs a Next.js host, PostgreSQL, configured HTTPS auth origin, and explicit migrations. Live-provider deployment additionally needs server-side provider credentials, verified external-use rights, and a scheduled `market:sync` runner with retained sanitized job results and operational failure notification. This repository does not provision hosting, a scheduler, secrets, or monitoring. Avoid adding queues, microservices, streaming infrastructure, or a separate analytics implementation without a demonstrated requirement.
+
+
+### Daily Market Brief
+
+Market opts into a bounded 82-observation tail per supported stock through the
+existing three-query batch. Current rows are reused; `src/lib/daily-brief/compare.ts`
+calculates only the preceding snapshot, filtering observations to that date first.
+Other activity consumers retain the 81-observation tail. No snapshots, schema,
+provider requests, or persistent caches were added.
+
+The comparison pair is the latest session represented by current metrics and the
+newest stored observation date before it. A stock must contain both exact dates.
+Transitions require complete rule coverage in both snapshots; independently
+available metric pairs may still appear in change rankings. Those rankings use
+absolute differences with symbol tie-breaks, not new anomaly thresholds or scores.
+Stored adjusted history is not a vintage archive: later provider corrections cannot
+be reversed, and a universe-wide missing session cannot be inferred without a calendar.
