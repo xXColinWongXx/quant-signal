@@ -77,6 +77,14 @@ test('bounded discovery SQL preserves complete reports, rankings and filters wit
  const fullReport=await getUnusualActivity(universe,async symbol=>full.get(symbol).value);
  const boundedReport=await getUnusualActivity(universe,async symbol=>bounded.get(symbol).value);
  assert.deepEqual(boundedReport,fullReport);
+ queries=0;
+ const briefRefs=await repo.references(symbols);
+ const briefBatch=await readPriceBatch(repo,symbols,briefRefs,now,activityHistoryDepth+1);
+ assert.equal(queries,3);
+ const briefReport=await getUnusualActivity(universe,async symbol=>briefBatch.get(symbol).value,{brief:true});
+ const fullBrief=await getUnusualActivity(universe,async symbol=>full.get(symbol).value,{brief:true});
+ assert.deepEqual(briefReport,fullBrief);
+
  for(const params of [{},{return20d:'1',relVolume:'1'},{returnZScore:'-1',returnZScoreOp:'lt'},{sort:'volatility',direction:'desc'}]){
   const {state}=parseScreenerQuery(params);assert.deepEqual(screenRows(boundedReport.rows,state),screenRows(fullReport.rows,state));
  }
