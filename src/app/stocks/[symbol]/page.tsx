@@ -62,17 +62,17 @@ export default async function StockPage({ params }: Props) {
             <p className="w-full text-xs text-slate-500">Latest stored session · {sessionLabel(data.quote.asOf)}</p>
           </div>
         ) : <p className="mt-3 text-slate-600">No price data available for this security. Historical data has not been loaded yet.</p>}
+      <MetricHelp id="dailyChange" label="About daily change" />
       </section>
       <div><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
       </header>
       <MarketDataNotice freshness={data.freshness} />
-      <MetricHelp id="dailyChange" />
       <ReadingGuide page="stock" />
-      <StockExplanation metrics={metrics} snapshot={anomalies} quote={data.quote} />
+      <StockExplanation symbol={stock.symbol} metrics={metrics} snapshot={anomalies} quote={data.quote} />
       <div className="security-workspace">
       <div className="analysis-primary">
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />
-      <StockMetrics metrics={metrics} currency={data.currency} activity={<StockActivityMetrics snapshot={anomalies} volatility={metrics.volatility20d.value} relativeVolume={metrics.relativeVolume.value} />} />
+      <StockMetrics quote={data.quote} metrics={metrics} currency={data.currency} activity={<StockActivityMetrics snapshot={anomalies} volatility={metrics.volatility20d.value} relativeVolume={metrics.relativeVolume.value} />} />
       </div>
       <ActivityEvidence snapshot={anomalies} />
       </div>
