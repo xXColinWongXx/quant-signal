@@ -313,3 +313,9 @@ meter::-moz-meter-bar { background:#6e8758; }
 .metric-row dt:has(.metric-help) { min-width: 0; }
 .pulse-strip .metric-help > summary { color: #eceddf; letter-spacing: normal; text-transform: none; }
 .metric-row dd { flex-shrink: 0; }
+
+@media (max-width: 767px) {
+  .metric-help > summary { min-height: 44px; display: list-item; align-content: center; }
+  .metric-row:has(.metric-help[open]) { flex-wrap: wrap; }
+  .metric-row:has(.metric-help[open]) dt { width: 100%; }
+}
