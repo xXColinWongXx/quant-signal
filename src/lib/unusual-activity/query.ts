@@ -1,3 +1,4 @@
+import { compareSessions, type DailyBrief } from "../daily-brief/compare.ts";
 import { calculateAnomalies, type AnomalySnapshot } from "../anomalies/index.ts";
 import { calculateMetrics, type MetricSnapshot } from "../metrics/index.ts";
 import { getStockPrices } from "../market-data/service.ts";
@@ -17,6 +18,7 @@ export type ActivityRow = Stock & {
   freshness?: StockPrices["freshness"];
 };
 export type ActivityReport = {
+  brief?: DailyBrief;
   rows: ActivityRow[];
   flagged: ActivityRow[];
   status: "ready" | "partial" | "error";
@@ -27,20 +29,23 @@ export type ActivityReport = {
 export async function getUnusualActivity(
   universe?: readonly Stock[],
   loadPrices: (symbol: string) => Promise<StockPrices> = getStockPrices,
+  options: { brief?: boolean } = {},
 ): Promise<ActivityReport> {
   if (universe === undefined && loadPrices === getStockPrices) {
-    const { loadSupportedPrices } = await import("../market-data/batch.ts");
-    const batch = await loadSupportedPrices();
+    const { loadSupportedPrices, activityHistoryDepth } = await import("../market-data/batch.ts");
+    const batch = await loadSupportedPrices(options.brief ? activityHistoryDepth + 1 : activityHistoryDepth);
     return getUnusualActivity(batch.universe, async symbol => {
       const result = batch.prices.get(symbol);
       if (!result || result.status === "rejected") throw new Error("Market data unavailable.");
       return result.value;
-    });
+    }, options);
   }
   const unique = [...new Map((universe ?? await listStocks()).map((stock) => [stock.symbol, stock])).values()];
+  const histories = new Map<string, PricePoint[]>();
   const rows = await Promise.all(unique.map(async (stock): Promise<ActivityRow> => {
     try {
       const data = await loadPrices(stock.symbol);
+      if (options.brief) histories.set(stock.symbol, data.history);
       const asOf = data.history.reduce<string | null>((latest, point) => latest === null || point.date > latest ? point.date : latest, null);
       const price = data.quote?.price;
       return {
@@ -67,6 +72,7 @@ export async function getUnusualActivity(
     failed: rows.filter((row) => row.failed).length,
   };
   return { rows, coverage,
+    ...(options.brief ? { brief: compareSessions(rows, histories) } : {}),
     flagged: rows.filter((row) => !row.failed && row.anomalies.status === "flagged"),
     status: coverage.total > 0 && coverage.failed === coverage.total ? "error"
       : coverage.complete < coverage.total ? "partial" : "ready" };

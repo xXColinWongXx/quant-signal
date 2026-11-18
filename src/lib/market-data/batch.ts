@@ -37,11 +37,11 @@ export async function readPriceBatch(repository: MarketRepository, symbols: read
   return prices;
 }
 
-export async function loadSupportedPrices() {
+export async function loadSupportedPrices(historyDepth = activityHistoryDepth) {
   const { getMarketRepository } = await import("./server.ts");
   const repository = getMarketRepository();
   const referencesPromise = repository.references(supportedSymbols);
-  const prices = await readPriceBatch(repository, supportedSymbols, referencesPromise, new Date(), activityHistoryDepth);
+  const prices = await readPriceBatch(repository, supportedSymbols, referencesPromise, new Date(), historyDepth);
   const references = await referencesPromise;
   const universe = supportedSymbols.map(symbol => ({ symbol, name: references.get(symbol)?.name ?? "Reference metadata unavailable" }));
   return { universe, prices };
