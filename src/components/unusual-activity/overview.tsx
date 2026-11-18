@@ -1,3 +1,4 @@
+import { DailyMarketBrief } from "@/components/market/daily-brief";
 import { ReadingGuide } from "@/components/education/reading-guide";
 import { MetricGuide } from "@/components/market/metric-guide";
 import { SessionSummary } from "@/components/market/session-summary";
@@ -20,8 +21,9 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
     </div>
     <ReadingGuide page="market" />
     <SessionSummary report={report} />
+    {report.brief && <DailyMarketBrief brief={report.brief} />}
     <div className="market-workspace">
-    {report.flagged.length > 0 ? <ActivityDashboard rows={report.flagged} /> : <section className="panel border-l-4 border-l-teal-800 p-4">
+    {report.flagged.length > 0 ? <ActivityDashboard rows={report.flagged} showHighlights={!report.brief} /> : <section className="panel border-l-4 border-l-teal-800 p-4">
       <h2 className="text-xl font-semibold">{coverage.evaluated ? "No unusual activity found in available data" : "No securities could be evaluated"}</h2>
       <p className="mt-3 text-sm leading-6 text-slate-600">{coverage.evaluated ? "No evaluated condition triggered. Explore the session leaders; missing checks remain unknown." : "There is not enough valid data to check the configured conditions. See data coverage below for details."}</p>
       {report.rows[0] && <Link href={`/stocks/${encodeURIComponent(report.rows[0].symbol)}`} className="mt-4 inline-block text-sm font-medium text-teal-800 underline">Explore stock analysis</Link>}
