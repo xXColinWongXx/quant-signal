@@ -1,0 +1,73 @@
+import Link from "next/link";
+import { MetricHelp } from "@/components/education/metric-help";
+import { SecurityIdentity } from "./security-identity";
+import { sessionLabel } from "@/lib/session-label";
+import { formatActivityValue, type ActivityFormat } from "@/lib/unusual-activity/formatting";
+import type { BriefEntry, BriefMetric, DailyBrief } from "@/lib/daily-brief/compare";
+
+const metrics: { key: BriefMetric; title: string; format: ActivityFormat }[] = [
+  { key: "relativeVolume", title: "Relative volume", format: "ratio" },
+  { key: "returnZScore", title: "Return z-score", format: "z-score" },
+  { key: "volatilityPercentile", title: "Volatility percentile", format: "percentile" },
+  { key: "return20d", title: "20-session momentum", format: "return" },
+];
+function TransitionRows({ title, entries }: { title: string; entries: BriefEntry[] }) {
+  if (!entries.length) return null;
+  const render = (entry: BriefEntry) => <li key={entry.symbol} className="py-3">
+    <SecurityIdentity symbol={entry.symbol} name={entry.name} compact />
+    {entry.transition === "cleared" ? <p className="mt-1 text-sm text-slate-600">Previously: {entry.previousReasons.join(" · ")}. No configured conditions met in the latest session.</p> : <>
+      {entry.added.length > 0 && <p className="mt-1 text-sm text-amber-800">New reason: {entry.added.join(" · ")}</p>}
+      {entry.removed.length > 0 && <p className="mt-1 text-sm text-slate-600">No longer triggered: {entry.removed.join(" · ")}</p>}
+      {!entry.added.length && !entry.removed.length && <p className="mt-1 text-sm text-slate-600">Still triggered: {entry.currentReasons.join(" · ")}</p>}
+    </>}
+  </li>;
+  return <section className="min-w-0"><h3 className="font-semibold">{title} <span className="font-normal text-slate-500">{entries.length}</span></h3>
+    <ul className="divide-y divide-slate-200">{entries.slice(0,3).map(render)}</ul>
+    {entries.length > 3 && <details className="text-sm"><summary>Show {entries.length-3} more</summary><ul className="divide-y divide-slate-200">{entries.slice(3).map(render)}</ul></details>}
+  </section>;
+}
+export function DailyMarketBrief({ brief }: { brief: DailyBrief }) {
+  const { counts } = brief;
+  const changedReasons = brief.entries.filter(entry => entry.transition === "persistent" && (entry.added.length || entry.removed.length));
+  return <section aria-labelledby="daily-brief-heading" className="space-y-4 border-y border-slate-200 py-4">
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div><p className="eyebrow">Since last session · tracked universe</p><h2 id="daily-brief-heading" className="text-xl font-semibold">Daily Market Brief</h2>
+        <p className="mt-1 text-sm text-slate-600">{brief.session && brief.previousSession ? <><time dateTime={brief.previousSession}>{sessionLabel(brief.previousSession)}</time> → <time dateTime={brief.session}>{sessionLabel(brief.session)}</time> · stored completed sessions</> : "Not enough stored sessions to compare yet."}</p>
+      </div>
+      <details className="max-w-lg text-sm text-slate-600"><summary>How to read session changes</summary>
+        <dl className="mt-2 space-y-2"><div><dt className="font-medium">New anomaly</dt><dd>One or more configured conditions are met in the latest session, but none were met in the previous session.</dd></div>
+          <div><dt className="font-medium">Remains unusual</dt><dd>At least one configured condition is met in both sessions. The reasons can change.</dd></div>
+          <div><dt className="font-medium">Returned to normal</dt><dd>Previously flagged, with no configured conditions met now. This describes tested activity—not company health or a recommendation.</dd></div></dl>
+        <p className="mt-2">Transitions require all anomaly checks in both sessions. Calculations use stored adjusted history as of each date; later provider corrections cannot be undone. This is not a whole-market summary.</p>
+      </details>
+    </header>
+    <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="Session transition counts">
+      <p><strong className="numeric text-amber-800">{counts.new}</strong> newly unusual</p>
+      <p><strong className="numeric">{counts.persistent}</strong> remain unusual</p>
+      <p><strong className="numeric">{counts.cleared}</strong> returned to normal</p>
+      <p><strong className="numeric">{counts.normal}</strong> normal in both</p>
+      {counts.unavailable > 0 && <p><strong className="numeric">{counts.unavailable}</strong> not fully comparable</p>}
+    </div>
+    {brief.stale > 0 && <p className="text-sm text-amber-900">Freshness needs attention for {brief.stale} tracked stocks. This compares the displayed stored dates, not today’s market.</p>}
+    {brief.previousSession && counts.new === 0 && <p className="text-sm text-slate-600">No new anomalies among fully comparable stocks.{counts.unavailable > 0 ? " Incomplete comparisons remain unknown." : ""} Current-session leaders remain below.</p>}
+    <div className="grid gap-5 md:grid-cols-3">
+      <TransitionRows title="New unusual activity" entries={brief.entries.filter(entry => entry.transition === "new")} />
+      <TransitionRows title="Changed reasons · still unusual" entries={changedReasons} />
+      <TransitionRows title="Returned to normal" entries={brief.entries.filter(entry => entry.transition === "cleared")} />
+    </div>
+    {Object.values(brief.changes).some(list => list.length > 0) && <div className="border-t border-slate-200 pt-4">
+      <h3 className="font-semibold">Largest available changes</h3><p className="mt-1 text-sm text-slate-600">Ranked separately by size of change. A ranking alone is not an anomaly.</p>
+      <div className="mt-3 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(metric => {
+        const changes = brief.changes[metric.key].filter(change => formatActivityValue(change.before,metric.format) !== formatActivityValue(change.after,metric.format)).slice(0,3);
+        return changes.length > 0 && <section key={metric.key} className="min-w-0"><MetricHelp id={metric.key} label={metric.title} />
+          <ul className="divide-y divide-slate-200">{changes.map(change => <li key={change.symbol} className="py-3 text-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-2"><Link className="font-semibold hover:underline" href={`/stocks/${encodeURIComponent(change.symbol)}`}>{change.symbol}</Link>
+              <span className="numeric whitespace-nowrap"><span className="text-slate-500">{formatActivityValue(change.before,metric.format)}</span> → {formatActivityValue(change.after,metric.format)}</span></div>
+            <p className="mt-1 text-xs text-slate-500">{metric.key === "returnZScore" ? Math.abs(change.after) > Math.abs(change.before) ? "Farther from its own prior return mean." : Math.abs(change.after) < Math.abs(change.before) ? "Closer to its own prior return mean." : "Same distance from the mean; opposite side." : metric.key === "relativeVolume" ? `${change.after > change.before ? "Higher" : "Lower"} volume relative to each session’s prior average.` : metric.key === "volatilityPercentile" ? `${change.after > change.before ? "Higher" : "Lower"} rank within its own volatility history.` : `${change.after > change.before ? "Higher" : "Lower"} trailing 20-session price return.`}</p>
+          </li>)}</ul>
+        </section>;
+      })}</div>
+    </div>}
+    <details className="text-sm text-slate-600"><summary>Comparison coverage and unchanged activity</summary><ul className="mt-2 divide-y divide-slate-200">{brief.entries.map(entry => <li key={entry.symbol} className="flex flex-wrap justify-between gap-2 py-2"><Link className="font-medium hover:underline" href={`/stocks/${encodeURIComponent(entry.symbol)}`}>{entry.symbol}</Link><span>{entry.unavailable ?? (entry.transition === "normal" ? "No conditions met in either session." : entry.transition === "persistent" ? `Remains unusual: ${entry.currentReasons.join(" · ")}` : entry.transition === "new" ? "New anomaly." : "No configured conditions met now.")}</span></li>)}</ul></details>
+  </section>;
+}
