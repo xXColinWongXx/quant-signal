@@ -1,3 +1,4 @@
+import { ReadingGuide } from "@/components/education/reading-guide";
 import { MetricGuide } from "@/components/market/metric-guide";
 import { AppliedFilters } from "@/components/screener/applied-filters";
 import { MarketDataNotice } from "@/components/market-data-notice";
@@ -21,6 +22,7 @@ export default async function ScreenerPage({ searchParams }: { searchParams: Pro
   const incomplete = results?.excluded.filter((item) => item.status === "unavailable" || item.status === "failed") ?? [];
   return <div className="space-y-4">
     <header className="work-title"><div><p className="eyebrow">Discover / Research conditions</p><h1 className="mt-2 text-2xl font-semibold tracking-tight">Screener</h1><p className="mt-3 text-slate-600">Filter QuantSignal’s tracked stocks by performance, volume and historical activity.</p></div></header>
+    <ReadingGuide page="screener" />
     <MarketDataNotice />
     {results && <a href="#screener-results-heading" className="inline-flex min-h-11 items-center text-sm font-medium text-teal-800 underline xl:hidden">Jump to {results.matches.length} results</a>}
     <div className="screener-workspace grid items-start gap-5">

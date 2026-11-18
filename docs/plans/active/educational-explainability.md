@@ -49,3 +49,41 @@ Proposed commit boundaries (not committed):
 2. `feat(education): integrate contextual help and stock reading guides` — analytical surfaces, shared guide, landing reuse and presentation-test updates.
 3. `feat(learn): add concise lessons and linked metric glossary` — Learn routes and navigation.
 
+
+## Final beginner review — 2026-11-17
+
+Review performed on `feature/education-layer`. The checkout initially used
+`codex/educational-explainability`; the requested branch was fast-forwarded to its
+existing education commits before edits. No new commits or pushes were made.
+
+- Market: reviewed coverage, same-session breadth, ranking versus anomaly copy,
+  column disclosures and the reading guide. Existing distinctions match the code.
+- Stock Detail: moved daily-change help beside the quote, named the stock in the
+  immediate interpretation, supplied aligned quote values to SMA disclosures, and
+  kept rule thresholds/baselines inside secondary methodology disclosures.
+- Screener: added a collapsed guide explaining percentage inputs, ratios, signed
+  z-score comparisons and matching versus flagging; added help beside SMA filters.
+- Watchlists: added a collapsed guide to signed-out and signed-in surfaces,
+  explaining monitoring, dates and flags. No account or watchlist data was changed.
+- Learn: split z-scores and anomalies into sequential lessons (nine topics total),
+  with a numerical z-score example before classification.
+- Glossary: continues to render the same canonical content as metric help; formulas
+  now sit behind a separate “How it is calculated” disclosure on both surfaces.
+- Precision: tiny nonzero returns say “less than 0.01%” instead of implying a zero
+  move. Short rule interpretations use engine status, never rounded values or a
+  separately calculated threshold.
+
+Mathematical audit checked return endpoints, current-close inclusion in SMAs,
+prior-only volume means, 20-return sample volatility and annualization, signed
+z-scores, midpoint percentile ranks, configurable inclusive anomaly rules and
+same-session ranking/breadth eligibility against their implementations. No new
+metrics or changes to calculations were needed.
+
+Validation: lint, typecheck, all 195 tests and `pnpm build --webpack` passed.
+Three new tests cover tiny returns, brief rule semantics and methodology/SMA
+rendering. Chrome checks covered all six routes, 390px layouts, Enter activation
+and the Stock Detail → glossary anchor → Learn path. Native touch hardware and
+screen readers were not tested. Watchlists was signed out in the browser; the
+monitoring table was reviewed in source and covered by existing rendering tests.
+An observed hydration warning identified extension-injected HTML/body attributes,
+not education component markup; no unrelated browser changes were made.

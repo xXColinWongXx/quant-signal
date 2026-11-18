@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { concepts, conceptIds } from "../src/lib/education/concepts.ts";
 import { lessons } from "../src/lib/education/lessons.ts";
-import { interpretValue, interpretRule, interpretTrend, stockExplanation } from "../src/lib/education/interpretation.ts";
+import { interpretValue, interpretRuleBrief, interpretRule, interpretTrend, stockExplanation } from "../src/lib/education/interpretation.ts";
 import { classifyAnomalies } from "../src/lib/anomalies/index.ts";
 import { calculateMetrics } from "../src/lib/metrics/index.ts";
 import "./helpers/register-tsx.mjs";
@@ -62,7 +62,7 @@ test("SMA comparisons handle equality, missing values and both directions", () =
   assert.match(interpretTrend(Infinity, 100, 20), /unavailable/);
 });
 test("all lessons and contextual glossary links resolve to complete canonical entries", () => {
-  assert.equal(lessons.length, 8);
+  assert.equal(lessons.length, 9);
   const glossary = renderToStaticMarkup(createElement(Glossary));
   for (const id of conceptIds) {
     for (const field of ["name", "short", "plain", "interpretation", "purpose", "caveat"]) assert.ok(concepts[id][field]);
@@ -71,11 +71,36 @@ test("all lessons and contextual glossary links resolve to complete canonical en
     assert.match(help, /<details class="metric-help"><summary>/);
     assert.ok(help.includes(`/learn/glossary#${id}`));
     assert.doesNotMatch(help, /<details[^>]* open/);
-    assert.match(help, /value is unavailable/);
+    assert.match(help, /is unavailable/);
   }
   const learn = renderToStaticMarkup(createElement(Learn));
   for (const lesson of lessons) {
     assert.ok(learn.includes(`id="${lesson.id}"`));
     for (const id of lesson.concepts) assert.ok(concepts[id]);
   }
+});
+
+
+test("small nonzero returns retain direction without claiming a zero move", () => {
+  assert.match(interpretValue("return1d", -0.000001), /fell less than 0.01%/);
+  assert.match(interpretValue("return1d", 0.000001), /rose less than 0.01%/);
+  assert.match(interpretValue("return1d", 0), /unchanged/);
+});
+
+test("immediate rule interpretation respects configured flags without methodology", () => {
+  const snapshot = classifyAnomalies({ ...base, returnZScore: value(-2.9) }, date, { returnZThreshold: 3 });
+  assert.match(interpretRuleBrief(snapshot.rules[0]), /did not meet/);
+  assert.doesNotMatch(interpretRuleBrief(snapshot.rules[0]), /Baseline:|≥/);
+  const flagged = classifyAnomalies({ ...base, returnZScore: value(-2.9) }, date);
+  assert.match(interpretRuleBrief(flagged.rules[0]), /flagged this activity/);
+  assert.match(stockExplanation(metrics, flagged, null, "KO")[0].text, /KO’s closing price fell/);
+});
+
+test("metric help separates calculation details and interprets SMA with aligned price", () => {
+  const html = renderToStaticMarkup(createElement(MetricHelp, { id: "sma20", value: 100, price: 105 }));
+  assert.match(html, /current close is above/);
+  assert.match(html, /<details[^>]*><summary[^>]*>How it is calculated<\/summary>/);
+  assert.doesNotMatch(html, /<details[^>]* open/);
+  const missing = renderToStaticMarkup(createElement(MetricHelp, { id: "sma20", value: 100, price: null }));
+  assert.match(missing, /comparison is unavailable/);
 });

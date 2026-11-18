@@ -1,3 +1,4 @@
+import { ReadingGuide } from "@/components/education/reading-guide";
 import { MetricGuide } from "@/components/market/metric-guide";
 import { MarketDataNotice } from "@/components/market-data-notice";
 import type { Metadata } from "next";
@@ -20,6 +21,7 @@ export default async function WatchlistPage() {
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">Watchlists</h1>
         <p className="mt-4 max-w-lg leading-relaxed text-slate-600">Build a watchlist around your research. Compare performance, volume and unusual activity in one place, then open a security to understand the evidence.</p>
         <div className="mt-6 flex flex-wrap items-center gap-5 text-sm font-medium"><Link href="/sign-in" className="rounded bg-teal-800 px-5 py-3 text-white">Sign in</Link><Link href="/sign-up" className="text-teal-800 underline underline-offset-4">Create an account</Link></div>
+        <ReadingGuide page="watchlist" />
         <Link href="/market" className="mt-6 inline-block text-sm text-slate-600 underline underline-offset-4">Explore the Market first</Link>
       </div>
       <ol className="divide-y divide-slate-200 border-y border-slate-200">
@@ -33,6 +35,7 @@ export default async function WatchlistPage() {
     <div className="work-title"><div><p className="eyebrow">Track / Monitoring workspace</p><h1 className="text-2xl font-semibold tracking-tight">Watchlists</h1>
       <p className="mt-2 text-slate-600">Your securities. Their activity. One monitoring workspace.</p></div></div>
 
+    <ReadingGuide page="watchlist" />
     <section aria-label="Watchlist monitoring summary" className="flex flex-wrap gap-x-8 gap-y-3 border-y border-slate-200 py-3 text-sm">
       <p><strong className="numeric">{result.lists.length}</strong> {result.lists.length === 1 ? "watchlist" : "watchlists"}</p><p><strong className="numeric">{rows.length}</strong> unique {rows.length === 1 ? "security" : "securities"}</p><p><strong className="numeric">{rows.filter(row => row.anomalies.status === "flagged").length}</strong> with unusual activity</p><p><strong className="numeric">{rows.filter(row => row.dataError || row.freshness?.status === "stale").length}</strong> needing data attention</p>
     </section>

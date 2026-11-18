@@ -1,8 +1,8 @@
 import type { AnomalySnapshot } from "@/lib/anomalies";
 import type { MetricSnapshot } from "@/lib/metrics";
 import { stockExplanation } from "@/lib/education/interpretation";
-export function StockExplanation({ metrics, snapshot, quote }: { metrics: MetricSnapshot; snapshot: AnomalySnapshot; quote: { price: number; asOf: string } | null }) {
-  const sections = stockExplanation(metrics, snapshot, quote);
+export function StockExplanation({ metrics, snapshot, quote, symbol }: { symbol: string; metrics: MetricSnapshot; snapshot: AnomalySnapshot; quote: { price: number; asOf: string } | null }) {
+  const sections = stockExplanation(metrics, snapshot, quote, symbol);
   return <section className="border-l-2 border-teal-800 px-4 py-2" aria-labelledby="stock-explanation-heading">
     <h2 id="stock-explanation-heading" className="text-sm font-semibold">Reading this session</h2>
     <p className="mt-2 text-sm">{sections[0].text}</p>

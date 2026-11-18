@@ -1,5 +1,5 @@
 import { MetricHelp } from "@/components/education/metric-help";
-import { interpretRule } from "@/lib/education/interpretation";
+import { interpretRuleBrief } from "@/lib/education/interpretation";
 import type { AnomalySnapshot } from "@/lib/anomalies";
 import { unavailableMessage } from "@/lib/unusual-activity/formatting";
 import { MetricValue } from "./presentation";
@@ -10,8 +10,9 @@ export function ActivityEvidence({ snapshot }: { snapshot: AnomalySnapshot }) {
   function ruleEvidence(rule: AnomalySnapshot["rules"][number]) {
     return <div key={rule.id} className={`evidence-item ${rule.status === "triggered" ? "evidence-triggered" : ""}`}>
       <div className="flex items-start justify-between gap-3"><div><h3 className="text-xs font-medium">{rule.label}</h3><MetricHelp id={rule.id} label="Understand this metric" value={rule.result.value} /></div><span className="numeric shrink-0 text-sm font-semibold"><MetricValue value={rule.result.value} format={rule.id === "relativeVolume" ? "ratio" : rule.id === "volatilityPercentile" ? "percentile" : "z-score"} /></span></div>
-      <p className="mt-1">{rule.status === "triggered" ? "◆ Flagged" : rule.status === "unavailable" ? "Unavailable" : "Not flagged"}<span className="text-slate-500"> · {rule.absolute ? "absolute " : ""}≥ {rule.threshold} {rule.unit}</span></p>
-      <p className="mt-1 text-xs leading-5">{interpretRule(rule)}</p>
+      <p className="mt-1">{rule.status === "triggered" ? "◆ Flagged" : rule.status === "unavailable" ? "Unavailable" : "Not flagged"}</p>
+      <p className="mt-1 text-xs leading-5">{interpretRuleBrief(rule)}</p>
+      <details className="mt-2 text-xs"><summary className="cursor-pointer text-teal-800">Rule methodology</summary><p className="mt-2">{rule.absolute ? "Absolute value" : "Value"} ≥ {rule.threshold} {rule.unit}. Baseline: {rule.baseline}. Rules compare full-precision values.</p></details>
       {rule.status === "unavailable" && <p className="text-xs">{unavailableMessage(rule.result.reason)}</p>}
     </div>;
   }

@@ -25,11 +25,11 @@ export function ScreenerFilterForm({ params, state, errors }: { params: QueryPar
             <input name={filter.key} aria-label={`${filter.label} threshold`} type="number" inputMode={filter.key === "relVolume" || filter.key === "volatility" ? "decimal" : undefined} step="any" min={filter.key === "relVolume" || filter.key === "volatility" ? 0 : undefined} defaultValue={raw(filter.key)} placeholder="Any" className={control} />
           </div>
         </fieldset>)}</div></section>)}
-        <section className="filter-group" aria-label="Trend"><h3>Trend</h3><div className="filter-fields">{smaFilters.map((key) => <label key={key} className="grid gap-2 text-sm font-medium">{key === "aboveSma20" ? "Price vs. SMA20" : "Price vs. SMA50"}
+        <section className="filter-group" aria-label="Trend"><h3>Trend</h3><div className="filter-fields">{smaFilters.map((key) => <div key={key}><ColumnHelp metric={key} /><label className="grid gap-2 text-sm font-medium">{key === "aboveSma20" ? "Price vs. SMA20" : "Price vs. SMA50"}
           <select name={key} defaultValue={raw(key)} className={control}>
             <option value="">Any</option><option value="true">Above</option><option value="false">At or below</option>
           </select>
-        </label>)}</div></section>
+        </label></div>)}</div></section>
       </div>
       <details className="text-xs text-slate-500"><summary>Evaluation notes</summary><p>A missing metric cannot pass an active filter. SMA comparisons require price and moving average data from the same date. Apply edits before sorting; the table uses the applied URL filters.</p></details>
       {errors.length > 0 && <div role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-800"><p className="font-semibold">Correct the filters before viewing results.</p><ul className="mt-2 list-disc pl-5">{errors.map((error, index) => <li key={index}>{error}</li>)}</ul></div>}
