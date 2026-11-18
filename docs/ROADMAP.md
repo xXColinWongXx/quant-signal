@@ -37,3 +37,13 @@ Potential later product directions, intentionally outside V1:
 - A seeded public demo using data explicitly permitted for redistribution.
 
 No new metrics, anomaly rules, chart indicators, screening workflows, AI, portfolio management, news, crypto, options, or backtesting are part of the current release scope.
+
+
+### Daily Market Brief — implemented
+
+- Market now compares the latest two represented completed sessions: new,
+  persistent, cleared, and normal anomalies, with explicit unknown coverage.
+- Added/removed reasons and paired relative volume, return z-score, volatility
+  percentile, and 20-session momentum changes reuse the shared analytics engine.
+- Existing current-state discovery, leaders and screener semantics are preserved.
+- Personalized watchlist changes and SMA transition summaries remain deferred.

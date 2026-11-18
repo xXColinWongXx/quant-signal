@@ -12,19 +12,19 @@ import { activitySortOptions, sortActivity, type ActivitySort } from "@/lib/unus
 import { formatActivityValue } from "@/lib/unusual-activity/formatting";
 import { ActivityReasons } from "./reasons";
 
-export function ActivityDashboard({ rows }: { rows: ActivityRow[] }) {
+export function ActivityDashboard({ rows, showHighlights = true }: { rows: ActivityRow[]; showHighlights?: boolean }) {
   const [sort, setSort] = useState<ActivitySort>("returnZScore");
   const sorted = sortActivity(rows, sort);
   return <section aria-labelledby="activity-results-heading" className="min-w-0 space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="activity-results-heading" className="text-base font-semibold"><span className="mr-2 text-amber-800">↗</span>Unusual activity <span className="ml-2 text-slate-500">{rows.length}</span></h2>
       <label className="flex flex-wrap items-center gap-2 text-xs text-slate-500">Sort results<select value={sort} onChange={event => setSort(event.target.value as ActivitySort)} className="max-w-full rounded border border-slate-200 bg-slate-50 px-2 py-2 text-xs">{activitySortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
     </div>
-    <div className="highlight-grid" role="region" aria-label="Leading flagged securities" tabIndex={0}>{sorted.slice(0, 3).map(row => <article key={row.symbol} className="highlight">
+    {showHighlights && <div className="highlight-grid" role="region" aria-label="Leading flagged securities" tabIndex={0}>{sorted.slice(0, 3).map(row => <article key={row.symbol} className="highlight">
       <div className="flex items-center justify-between gap-2"><h3 className="min-w-0"><SecurityIdentity symbol={row.symbol} name={row.name} compact /></h3><span className="numeric text-sm">{formatActivityValue(row.price, "price", row.currency)}</span></div>
       <div className="my-3 flex items-center justify-between gap-2"><span className="numeric text-xl"><MetricValue value={row.metrics.return1d.value} format="return" /></span><Sparkline history={row.sparkline} symbol={row.symbol} /></div>
       <p className="text-[10px] text-slate-500">1D return · 1M price preview, independent scale</p>
       <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-amber-800">{row.anomalies.reasons.map(reason => reason.label).join(" · ")}</p>
-    </article>)}</div>
+    </article>)}</div>}
     <div className="panel overflow-hidden"><div className="section-label"><h2><span className="index">01</span>Activity monitor</h2><span className="text-[10px] text-slate-500">Rules met against each stock’s history</span></div>
       <div className="overflow-x-auto" role="region" aria-label="Unusual activity comparisons" tabIndex={0}>
         <table className="activity-table min-w-[760px]"><caption className="sr-only">Flagged securities, metrics and evidence. Sorted using the selected metric.</caption><thead><tr><th scope="col">Security / session</th><th scope="col"><MetricHelp id="price" label="Close" /></th><th scope="col"><MetricHelp id="return1d" label="1D" /></th><th scope="col"><MetricHelp id="return20d" label="20D" /></th><th scope="col"><MetricHelp id="relativeVolume" label="Relative volume" /></th><th scope="col"><MetricHelp id="returnZScore" label="Return z-score" /></th><th scope="col"><MetricHelp id="volatility20d" label="20D volatility" /></th><th scope="col"><MetricHelp id="anomalyReasons" label="Why flagged" /></th></tr></thead>
