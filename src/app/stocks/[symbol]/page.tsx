@@ -68,7 +68,7 @@ export default async function StockPage({ params }: Props) {
       </header>
       <MarketDataNotice freshness={data.freshness} />
       <ReadingGuide page="stock" />
-      <StockExplanation symbol={stock.symbol} metrics={metrics} snapshot={anomalies} quote={data.quote} />
+      <StockExplanation symbol={stock.symbol} metrics={metrics} snapshot={anomalies} quote={data.quote} freshness={data.freshness} currency={data.currency} />
       <div className="security-workspace">
       <div className="analysis-primary">
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />
