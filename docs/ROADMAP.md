@@ -47,3 +47,11 @@ No new metrics, anomaly rules, chart indicators, screening workflows, AI, portfo
   percentile, and 20-session momentum changes reuse the shared analytics engine.
 - Existing current-state discovery, leaders and screener semantics are preserved.
 - Personalized watchlist changes and SMA transition summaries remain deferred.
+
+
+### Guided Analysis — implemented
+
+Stock Detail includes a deterministic summary and optional walkthrough connecting
+price movement, unusualness, volume, 5/20-session returns, moving averages,
+volatility and exact engine reasons. Canonical glossary links explain the evidence.
+No indicators, anomaly rules, prediction, AI, queries or schema changes were added.

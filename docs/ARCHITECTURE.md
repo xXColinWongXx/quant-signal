@@ -79,3 +79,17 @@ available metric pairs may still appear in change rankings. Those rankings use
 absolute differences with symbol tie-breaks, not new anomaly thresholds or scores.
 Stored adjusted history is not a vintage archive: later provider corrections cannot
 be reversed, and a universe-wide missing session cannot be inferred without a calendar.
+
+
+### Guided stock analysis
+
+`src/lib/education/guided-analysis.ts` consumes existing MetricSnapshot,
+AnomalySnapshot, quote and freshness outputs. It returns structured steps with
+category, headline, explanation and canonical glossary-linked evidence, plus a
+compact synthesis. No history processing, data fetching or threshold evaluation
+occurs in this layer. Anomaly statements require aligned sessions and the engine’s
+triggered status; non-triggering rules are not described as a statistically typical
+range. Price direction comes from 1D return, independently of z-score sign. SMA
+comparisons require a quote from the metrics session. Missing checks remain unknown.
+The Stock Detail explanation component renders this as an optional walkthrough,
+replacing its earlier reading summary while keeping chart and raw evidence intact.
