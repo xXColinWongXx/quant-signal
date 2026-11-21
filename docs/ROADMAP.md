@@ -31,7 +31,7 @@ Current provider permission uncertainty and scheduler details are recorded in [M
 
 Potential later product directions, intentionally outside V1:
 
-- Historical Signal Explorer.
+- Expanded historical matching controls (beyond the initial shared-condition explorer).
 - Saved screeners and end-of-day alerts.
 - Larger supported stock universe.
 - A seeded public demo using data explicitly permitted for redistribution.
@@ -55,3 +55,10 @@ Stock Detail includes a deterministic summary and optional walkthrough connectin
 price movement, unusualness, volume, 5/20-session returns, moving averages,
 volatility and exact engine reasons. Canonical glossary links explain the evidence.
 No indicators, anomaly rules, prediction, AI, queries or schema changes were added.
+
+
+### Historical Signal Explorer — implemented
+
+Stock Detail provides explicit shared-condition matches, 1/5/20-session descriptive
+forward outcomes, per-horizon coverage and individual historical evidence. Guided
+Analysis links to the section. No predictive score, backtest or chart redesign.

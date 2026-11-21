@@ -422,3 +422,34 @@ inactive, all active conditions combine with AND, and comparisons use unrounded
 values. Sorting uses signed raw values, unavailable values last in either
 direction, and alphabetical symbol ties. No anomaly flag or composite score is
 required for screener inclusion.
+
+
+## Historical Signal Explorer matching (V1)
+
+For the latest stored session, choose the first triggered anomaly rule in the
+engine's declared order: Large Price Move, Elevated Volume, High Relative Volume,
+Elevated Volatility. Require historical triggering of that selected rule and the
+same sign (positive, zero, negative) of 20-session return. For Large Price Move,
+also require the same return-z-score sign; that sign is not price direction.
+Other reasons need not match. No distance score, numerical proximity band or
+adaptive widening is applied. Non-anomalous current states are not searched.
+Missing selected-rule or momentum evidence excludes a candidate explicitly.
+
+Historical reconstruction reuses shared rolling metrics and the current anomaly
+configuration. Each state ends on its evaluation date; cached prior return,
+volume and volatility readings supply baselines without recalculating every
+rolling volatility window. Matching never reads forward outcomes.
+
+After qualification, 1/5/20-session close-to-close returns use complete valid
+stored observation windows. Only outcomes ending on or before the current as-of
+date are visible. The current event is excluded. Each horizon independently
+reports available count, strictly positive count, median, arithmetic mean, minimum
+and maximum. Zero returns are available but not positive. No missing values are
+filled. Median is the middle observation, or mean of the central pair.
+
+Matches remain separate even when adjacent, so outcomes can overlap and are not
+independent samples. Fewer than five matches receive a limited-context notice;
+this is a presentation caution, not a statistical sufficiency guarantee. Larger
+samples are not automatically reliable. Stored adjusted prices are not a vintage
+archive; later provider revisions cannot be undone. Missing exchange sessions
+cannot be inferred. Outcomes exclude dividend reinvestment and are not forecasts.
