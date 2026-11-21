@@ -17,6 +17,7 @@ export function StockExplanation({ metrics, snapshot, quote, symbol, freshness, 
       {analysis.asOf && <p className="text-xs text-slate-500">Stored session · <time dateTime={analysis.asOf}>{sessionLabel(analysis.asOf)}</time></p>}
     </div>
     <p className="mt-2 text-sm leading-6">{analysis.summary}</p>
+    {snapshot.asOf === metrics.asOf && snapshot.status === "flagged" && <a href="#historical-context" className="mt-2 inline-block text-sm text-teal-800 underline">See how {symbol} behaved after similar historical conditions</a>}
     {analysis.notice && <p className="mt-2 text-sm text-amber-800">{analysis.notice}</p>}
     <details className="mt-2 text-sm">
       <summary className="w-fit cursor-pointer text-teal-800">Walk through the evidence</summary>
