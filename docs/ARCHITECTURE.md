@@ -93,3 +93,20 @@ range. Price direction comes from 1D return, independently of z-score sign. SMA
 comparisons require a quote from the metrics session. Missing checks remain unknown.
 The Stock Detail explanation component renders this as an optional walkthrough,
 replacing its earlier reading summary while keeping chart and raw evidence intact.
+
+
+### Historical Signal Explorer
+
+Stock Detail passes its already-loaded history and current snapshots to the pure
+`src/lib/historical-context/index.ts` helper. No additional storage queries,
+provider requests, services, persistence or client calculation were introduced.
+Non-anomalous current conditions exit before scanning historical states. Rolling
+metrics are computed once per past session; prior baseline readings are reused.
+The current configuration is used for historical classification. All data is
+truncated at the displayed as-of session before matching or outcome calculation.
+
+The server-rendered Historical Context section shows criteria, median-first
+outcomes and an expandable chronological event table. Guided Analysis links to
+its anchor when flagged. Canonical historical-outcome education lives alongside
+the existing glossary. The chart remains unchanged; no event-marker integration
+is included. Profile with `node scripts/profile-historical-context.mjs` (read-only).

@@ -1,3 +1,5 @@
+import { HistoricalContext } from "@/components/historical-context";
+import { historicalContext } from "@/lib/historical-context";
 import { MetricHelp } from "@/components/education/metric-help";
 import { ReadingGuide } from "@/components/education/reading-guide";
 import { StockExplanation } from "@/components/education/stock-explanation";
@@ -77,6 +79,7 @@ export default async function StockPage({ params }: Props) {
       <ActivityEvidence snapshot={anomalies} />
       </div>
 
+    <HistoricalContext report={historicalContext(data.history, metrics.asOf, { metrics, anomalies })} />
     <MetricGuide />
       <details className="border-t border-slate-200 py-3 text-xs">
         <summary className="cursor-pointer font-medium text-teal-800">Activity calculation and rule details</summary>
