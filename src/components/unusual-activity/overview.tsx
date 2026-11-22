@@ -1,3 +1,4 @@
+import { FreshnessSummary } from "@/components/market/freshness-summary";
 import { DailyMarketBrief } from "@/components/market/daily-brief";
 import { ReadingGuide } from "@/components/education/reading-guide";
 import { MetricGuide } from "@/components/market/metric-guide";
@@ -21,6 +22,7 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
     </div>
     <ReadingGuide page="market" />
     <SessionSummary report={report} />
+    <FreshnessSummary rows={report.rows} />
     {report.brief && <DailyMarketBrief brief={report.brief} />}
     <div className="market-workspace">
     {report.flagged.length > 0 ? <ActivityDashboard rows={report.flagged} showHighlights={!report.brief} /> : <section className="panel border-l-4 border-l-teal-800 p-4">

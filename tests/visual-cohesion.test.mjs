@@ -29,7 +29,7 @@ test('compact freshness copy keeps warnings visible and calendar diagnostics sec
   const html=render(MarketDataNotice,{freshness:{status:'stale',latestSession:'2026-10-23',lastSuccess:'2026-10-24T01:00:00Z',refreshFailed:false}});
   const [details, visible]=html.split('</details>');
   assert.match(details,/weekends and exchange holidays/);
-  assert.match(details,/Latest stored session:/);
+  assert.match(html.split('<details>')[0],/Latest stored session ·/);
   assert.match(details,/dateTime="2026-10-23"/);
   assert.match(visible,/Stored data needs a freshness check/);
   assert.doesNotMatch(visible,/calendar date|exchange holidays/);

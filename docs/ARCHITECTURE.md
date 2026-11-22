@@ -61,7 +61,7 @@ There is no public seeded/static market-data mode today. Test fixtures are synth
 
 ## Production architecture
 
-The app needs a Next.js host, PostgreSQL, configured HTTPS auth origin, and explicit migrations. Live-provider deployment additionally needs server-side provider credentials, verified external-use rights, and a scheduled `market:sync` runner with retained sanitized job results and operational failure notification. This repository does not provision hosting, a scheduler, secrets, or monitoring. Avoid adding queues, microservices, streaming infrastructure, or a separate analytics implementation without a demonstrated requirement.
+The app needs a Next.js host, PostgreSQL, configured HTTPS auth origin, and explicit migrations. Live-provider deployment additionally needs server-side provider credentials, verified external-use rights, and a scheduled `market:sync` runner with retained sanitized job results and operational failure notification. The repository includes a scheduled/manual GitHub Actions wrapper for the existing command (`.github/workflows/market-sync.yml`). It becomes active only after default-branch merge, Actions enablement and repository-secret configuration. Hosting, secrets and independent missed-run monitoring are not provisioned. Avoid adding queues, microservices, streaming infrastructure, or a separate analytics implementation without a demonstrated requirement.
 
 
 ### Daily Market Brief

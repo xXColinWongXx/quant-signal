@@ -1,0 +1,57 @@
+name: Daily market refresh
+
+on:
+  schedule:
+    # Existing cutoff is yesterday in New York after 02:00.
+    # Tue–Sat 07:23 UTC = 02:23 EST / 03:23 EDT, covering Mon–Fri sessions.
+    - cron: '23 7 * * 2-6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: market-data-sync
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Refresh persisted daily data
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${DATABASE_URL:-}" || -z "${TWELVE_DATA_API_KEY:-}" ]]; then
+            echo "::error::Configure DATABASE_URL and TWELVE_DATA_API_KEY repository secrets."
+            exit 1
+          fi
+          pnpm market:sync 2>&1 | tee "$RUNNER_TEMP/market-sync.log"
+      - name: Publish sanitized refresh summary
+        if: always()
+        shell: bash
+        run: |
+          echo '## Daily market refresh' >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f "$RUNNER_TEMP/market-sync.log" ]]; then
+            grep -E '^Refresh (complete|incomplete): [0-9]+ updated, [0-9]+ cached, [0-9]+ busy, [0-9]+ failed, [0-9]+ unattempted; [0-9.]+ seconds\.$' "$RUNNER_TEMP/market-sync.log" >> "$GITHUB_STEP_SUMMARY" || echo 'No completion summary. Inspect failed setup, interruption, or timeout in the job log.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Sync did not start. Inspect failed setup steps in the job log.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Mark failed refresh
+        if: failure()
+        run: echo '::error::Market refresh did not complete. Stored data remains available; inspect the sanitized logs and rerun after resolving the cause.'
