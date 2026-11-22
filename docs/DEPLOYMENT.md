@@ -19,7 +19,7 @@ Until a permitted dataset is available, a publicly accessible application backed
 - [ ] Install from the lockfile using Node 24.20.0 and pnpm 11.24.0.
 - [ ] Apply migrations deliberately with `pnpm db:migrate` against the production database. Verify migration status before enabling traffic; this project does not migrate on startup.
 - [ ] Build and start the app. Confirm Better Auth uses the exact public HTTPS origin and that proxy/IP handling matches the host.
-- [ ] Configure an external scheduled runner for `pnpm market:sync` after the provider's completed-session publication window (the existing operations guidance recommends after 02:00 America/New_York). Retain sanitized status/logs and alert on nonzero exit or incomplete refresh. Do not run concurrent scheduled jobs.
+- [ ] Enable the `Daily market refresh` GitHub Actions workflow on the default branch. Add repository secrets `DATABASE_URL` and `TWELVE_DATA_API_KEY`; verify a manual dispatch and then a scheduled run. The Tue–Sat 07:23 UTC schedule covers Mon–Fri completed sessions using the existing after-02:00 New York cutoff. Enable failed-run notifications for the schedule owner and retain Actions logs. Do not configure a second overlapping scheduler. See `docs/MARKET_OPERATIONS.md` for limitations and retry instructions.
 - [ ] Run the routes and workflows in [Smoke Test Checklist](SMOKE_TEST.md), including auth, ownership isolation, stale-data presentation, and mobile checks.
 
 ## Required environment variables
