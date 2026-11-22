@@ -13,12 +13,17 @@ export function pricesFromStorage(reference: StockReference | null, history: rea
   const latest = history.at(-1);
   const previous = history.at(-2);
   const lastSuccess = state?.succeededAt?.toISOString() ?? null;
-  const historyOld = !!latest && latest.date < shiftDate(completedThrough(now), -4);
-  const stale = historyOld || !!state?.errorCode || !state?.succeededAt || now.getTime() - state.succeededAt.getTime() > 36 * 60 * 60_000;
+  const cutoff = completedThrough(now);
+  const historyOld = !!latest && latest.date < shiftDate(cutoff, -4);
+  // No scheduled weekend sessions: tolerate the gap until Monday's overnight run.
+  // Holidays still use the conservative calendar-day coverage tolerance, not a fabricated calendar.
+  const cutoffDay = new Date(`${cutoff}T12:00:00Z`).getUTCDay();
+  const successWindowHours = cutoffDay === 0 || cutoffDay === 6 ? 84 : 36;
+  const stale = historyOld || !!state?.errorCode || !state?.succeededAt || now.getTime() - state.succeededAt.getTime() > successWindowHours * 60 * 60_000;
   return {
     currency: reference?.currency ?? "USD", source: "twelve-data",
     quote: latest?.close != null ? { price: latest.close, previousClose: previous?.close ?? null, asOf: latest.date } : null,
     history: history.map(({ date, open, high, low, close, volume }) => ({ date, open, high, low, close, volume })),
-    freshness: { status: !history.length ? "unavailable" : stale ? "stale" : "current", lastSuccess, latestSession: latest?.date ?? null, refreshFailed: !!state?.errorCode },
+    freshness: { status: !history.length ? "unavailable" : stale ? "stale" : "current", lastSuccess, latestSession: latest?.date ?? null, refreshFailed: !!state?.errorCode, lastAttempt: state?.attemptedAt?.toISOString() ?? null, checkedThrough: state?.checkedThrough ?? null },
   };
 }
