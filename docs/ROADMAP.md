@@ -62,3 +62,10 @@ No indicators, anomaly rules, prediction, AI, queries or schema changes were add
 Stock Detail provides explicit shared-condition matches, 1/5/20-session descriptive
 forward outcomes, per-horizon coverage and individual historical evidence. Guided
 Analysis links to the section. No predictive score, backtest or chart redesign.
+
+### Market daily workspace — implemented
+
+- Brief-first hierarchy with deterministic session-change highlights and static evidence visuals.
+- Secondary Market Pulse, responsive session-leader grid and full-width expandable activity table.
+- Existing formulas, qualification rules, ingestion and persisted-data reads preserved.
+- Comprehensive comparisons, calculation coverage and education remain available through disclosure.
