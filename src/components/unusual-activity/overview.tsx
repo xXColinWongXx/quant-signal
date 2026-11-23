@@ -15,23 +15,22 @@ const coverageLabels = { flagged: "Flagged", not_flagged: "No conditions met", i
 
 export function ActivityOverview({ report }: { report: ActivityReport }) {
   const { coverage } = report;
-  return <div className="min-w-0 space-y-5">
+  return <div className="market-daily-workspace min-w-0 space-y-5">
     <div className="work-title">
       <div><p className="eyebrow">Discover / The market observatory</p><h1 className="text-2xl font-semibold tracking-tight">Market</h1><p className="mt-2 text-slate-600">Daily movement and historical outliers across tracked stocks.</p></div>
       <RetryActivity />
     </div>
-    <ReadingGuide page="market" />
+    {report.brief ? <DailyMarketBrief brief={report.brief} rows={report.rows} /> : <FreshnessSummary rows={report.rows} />}
     <SessionSummary report={report} />
-    <FreshnessSummary rows={report.rows} />
-    {report.brief && <DailyMarketBrief brief={report.brief} />}
-    <div className="market-workspace">
-    {report.flagged.length > 0 ? <ActivityDashboard rows={report.flagged} showHighlights={!report.brief} /> : <section className="panel border-l-4 border-l-teal-800 p-4">
+    <MarketLeaders rows={report.rows} />
+    <div>
+    {report.flagged.length > 0 ? <ActivityDashboard rows={report.flagged} showHighlights={false} uniformlyStale={report.rows.length > 0 && report.rows.every(row => row.freshness?.status === "stale")} /> : <section className="panel border-l-4 border-l-teal-800 p-4">
       <h2 className="text-xl font-semibold">{coverage.evaluated ? "No unusual activity found in available data" : "No securities could be evaluated"}</h2>
       <p className="mt-3 text-sm leading-6 text-slate-600">{coverage.evaluated ? "No evaluated condition triggered. Explore the session leaders; missing checks remain unknown." : "There is not enough valid data to check the configured conditions. See data coverage below for details."}</p>
       {report.rows[0] && <Link href={`/stocks/${encodeURIComponent(report.rows[0].symbol)}`} className="mt-4 inline-block text-sm font-medium text-teal-800 underline">Explore stock analysis</Link>}
     </section>}
-    <MarketLeaders rows={report.rows} />
     </div>
+    <ReadingGuide page="market" />
     <MetricGuide />
     <MarketDataNotice />
     <section aria-label="Scan coverage" className="border-t border-slate-200 py-3">
