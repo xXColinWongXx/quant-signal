@@ -346,3 +346,13 @@ Watchlists retain their existing routes and now share the landing visual languag
 means existing baselines and price history, not the future similar-event explorer.
 Motion can be paused and respects reduced-motion preferences. The original and
 hybrid design boards remain available as separate visual references.
+
+### Daily Market workspace
+
+Market opens with a dated Market Brief and up to three transparent, prioritized
+session changes. Before/after values, price previews and baseline-marked volume
+bars support interpretation. Complete comparisons and education remain expandable.
+A secondary Market Pulse and horizontal session leaders precede the full-width
+unusual-activity table, initially showing ten rows with an explicit view-all action.
+Rankings alone never imply anomaly qualification. Freshness stays beside briefing
+dates, and stored EOD sessions are never automatically described as today's market.

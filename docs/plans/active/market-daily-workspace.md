@@ -1,0 +1,66 @@
+# Market daily workspace
+
+Audit: competing dark pulse, unprioritized transition lists, persistent 40-row table,
+and finite sidebar created repetition and dead space. Preserve all data semantics.
+
+Design: brief with three categorical highlights (new, added reasons, cleared,
+removed reasons; tie by absolute z-score change then symbol). Quiet fallback uses
+existing separate metric rankings and never labels ranks as anomalies. Full
+comparisons remain disclosed. Static sparklines and baseline-marked RVOL bars
+retain textual values; no chart library or new computation. Supporting compact forest pulse,
+horizontal leaders, full-width top-ten activity table with explicit view-all.
+
+Freshness stays adjacent to dates; title remains Market Brief rather than claiming
+that every healthy EOD session is today. Consistently stale rows avoid repeated
+warnings; heterogeneous stale rows retain them. Calculations and query path unchanged.
+
+## Verification
+
+Rendered the live 50-stock / 39-flagged session at 1920, 1440, 768, 390 and
+360px. Browser DOM measurements showed no document-width overflow. Moved
+methodology below highlights after the first mobile review. Verified full brief
+disclosure and the activity table expanding from 10 to 39 rows and back to 10.
+Fresh/stale, quiet, partial-comparison and deterministic ordering cases are covered
+by automated fixtures; the persisted dataset was not changed to manufacture states.
+
+No query, history calculation, ingestion, chart-library or provider changes.
+Static SVGs reuse loaded history; only the top ten activity rows mount initially.
+Deep comparison markup remains server-rendered inside native details elements.
+
+Final checks: lint and typecheck passed; all 259 tests passed (six added);
+Webpack production build passed. Existing Node module-type warnings remain.
+Verified MRK briefing-to-detail continuity for session date, daily return, relative
+volume and Elevated Volume reason. No database/provider performance benchmark was
+needed for the unchanged read path; no new queries or metric computations added.
+
+## Visual composition pass
+
+Retain the shipped hierarchy and priority selection. Replace equal briefing columns
+with a lead and two supporting stories. Use a light editorial surface, compact dark
+Pulse, sage ranking board and contained research table. Enlarge static price previews;
+mark comparison/current sessions, encode signed return deviation with paired markers,
+and draw relative volume against an explicit 1× reference. Rails are geometric
+presentation only, with exact values and explicit scale limits, never probabilities.
+Keep all analytics, data reads, sorting, freshness and expansion behavior unchanged.
+Validate populated, quiet, missing, flat and extreme-value visuals in tests, plus
+rendered laptop/desktop/tablet/mobile review before final validation.
+
+
+### Composition verification
+
+Reviewed the actual persisted session at 1280×900, 1440×900, 1920×1080,
+768×1024, 390×844 and 360×800. Refined the initial oversized lead, narrow-screen
+axis labels, odd-category ranking gaps and table date wrapping after rendered review.
+Desktop shows a lead beside two supporting stories; tablet places the lead above
+two supporting stories; mobile is sequential. Exact values remain text, with
+outline/filled markers and accessible SVG labels. No animation or new client state.
+
+Verified keyboard focus, table expansion to 39 rows, alphabetical sorting and
+collapse to ten. Seven additional tests cover rails, missing/flat history, actual
+comparison dates, zero volume, outlier bounds and editorial priority. Final lint,
+typecheck, all 266 tests and Webpack production build passed. Existing Node
+module-type warnings remain. Quiet/stale and partial states are covered by existing
+fixtures; live data was not modified to manufacture those states.
+
+No analytics, priorities, provider calls or database reads changed. New graphics are
+server-rendered SVG; optional sparkline stretching leaves other surfaces unchanged.
