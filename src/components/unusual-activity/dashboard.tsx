@@ -17,7 +17,7 @@ export function ActivityDashboard({ rows, showHighlights = true, uniformlyStale 
   const [expanded, setExpanded] = useState(false);
   const sorted = sortActivity(rows, sort);
   const visible = expanded ? sorted : sorted.slice(0,10);
-  return <section aria-labelledby="activity-results-heading" className="min-w-0 space-y-4">
+  return <section aria-labelledby="activity-results-heading" className="activity-research min-w-0 space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="activity-results-heading" className="text-base font-semibold"><span className="mr-2 text-amber-800">↗</span>Current unusual activity <span className="ml-2 text-slate-500">{rows.length}</span></h2>
       <label className="flex flex-wrap items-center gap-2 text-xs text-slate-500">Sort results<select value={sort} onChange={event => setSort(event.target.value as ActivitySort)} className="max-w-full rounded border border-slate-200 bg-slate-50 px-2 py-2 text-xs">{activitySortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
     </div>
