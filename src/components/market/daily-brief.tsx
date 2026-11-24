@@ -49,6 +49,7 @@ export function DailyMarketBrief({ brief, rows = [] }: { brief: DailyBrief; rows
     {rows.length===0 && brief.stale > 0 && <p className="text-sm text-amber-900">Freshness needs attention for {brief.stale} tracked stocks. This compares the displayed stored dates, not today’s market.</p>}
     {brief.previousSession && counts.new === 0 && <p className="text-sm text-slate-600">No new anomalies among fully comparable stocks.{counts.unavailable > 0 ? " Incomplete comparisons remain unknown." : ""} Current-session leaders remain below.</p>}
     <BriefFocus brief={brief} rows={rows} />
+    <p className="brief-visual-key">○ Previous session · ◆ Latest session · Deviation is distance from each session’s prior mean, not probability.</p>
       <details className="brief-method text-sm text-slate-600"><summary>How to read session changes</summary>
         <dl className="mt-2 space-y-2"><div><dt className="font-medium">New anomaly</dt><dd>One or more configured conditions are met in the latest session, but none were met in the previous session.</dd></div>
           <div><dt className="font-medium">Remains unusual</dt><dd>At least one configured condition is met in both sessions. The reasons can change.</dd></div>
