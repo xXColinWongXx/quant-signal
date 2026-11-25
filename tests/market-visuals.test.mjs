@@ -55,3 +55,27 @@ test('editorial lead preserves priority, supporting links and explicit missing e
   assert.match(html,/Analyze C/); assert.match(html,/Relative volume unavailable/);
   assert.match(html,/Return deviation unavailable/); assert.doesNotMatch(html,/0.00x/);
 });
+
+const { BriefComparisons } = await import('../src/components/market/brief-comparisons.tsx');
+const { FreshnessSummary } = await import('../src/components/market/freshness-summary.tsx');
+test('selected stocks share display domains while preserving exact observations', () => {
+ const html = render(BriefComparisons, { entries: [
+  {symbol:'A',before:-5.2,after:1,relativeVolume:4.2},
+  {symbol:'B',before:null,after:-.4,relativeVolume:0},
+ ] });
+ assert.equal((html.match(/minus 6 to plus 6/g)||[]).length,2);
+ assert.equal((html.match(/Scale zero to 5 times/g)||[]).length,2);
+ assert.match(html,/-5.20σ/); assert.match(html,/0.00x/);
+ assert.match(html,/previous Unavailable/);
+ assert.match(html,/href="\/learn\/glossary#relativeVolume"/);
+});
+test('compact freshness suppresses only an already displayed identical session', () => {
+ const row = {freshness:{latestSession:'2026-11-20',status:'fresh',lastAttempt:'2026-11-21',refreshFailed:false}};
+ const compact = render(FreshnessSummary,{rows:[row],compact:true,contextSession:'2026-11-20'});
+ assert.doesNotMatch(compact,/Latest stored session/);
+ assert.match(compact,/Daily \/ EOD/);
+ const mixed = render(FreshnessSummary,{rows:[row,{freshness:{...row.freshness,latestSession:'2026-11-19'}}],compact:true,contextSession:'2026-11-20'});
+ assert.match(mixed,/Latest stored sessions/);
+ const stale = render(FreshnessSummary,{rows:[{freshness:{...row.freshness,status:'stale'}}],compact:true,contextSession:'2026-11-20'});
+ assert.match(stale,/1 stale histories/); assert.match(stale,/not today/);
+});
