@@ -17,7 +17,7 @@ test('quiet fallback never labels metric ranks as anomalies or includes unavaila
 test('full comparisons are secondary while focused links are available immediately',()=>{
  const brief={...base,entries:[entry('A','new',['Large Price Move'])],counts:{...base.counts,new:1}};
  const html=renderToStaticMarkup(createElement(DailyMarketBrief,{brief}));
- assert.match(html,/brief-focus/);assert.match(html,/Analyze A/);assert.match(html,/<details class="brief-all"><summary>Explore all/);assert.doesNotMatch(html,/Today.s Market/);
+ assert.match(html,/brief-focus/);assert.match(html,/Analyze A/);assert.match(html,/<details class="brief-all"><summary>All session changes/);assert.doesNotMatch(html,/Today.s Market/);
 });
 test('freshness stays adjacent to briefing and never relabels stale history as today',()=>{
  const row={symbol:'A',metrics:calculateMetrics([],null),freshness:{status:'stale',latestSession:base.session,lastAttempt:'2026-11-21T07:00:00Z',lastSuccess:null,refreshFailed:true}};

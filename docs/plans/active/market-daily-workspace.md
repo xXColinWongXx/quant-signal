@@ -64,3 +64,49 @@ fixtures; live data was not modified to manufacture those states.
 
 No analytics, priorities, provider calls or database reads changed. New graphics are
 server-rendered SVG; optional sparkline stretching leaves other surfaces unchanged.
+
+## Identity audit — November 24
+
+Reviewed live `/market` and sampled the attached 34-second reference video before
+editing. The video supplies the same design-pattern checklist as the request;
+it is reference material, not an additional source of task instructions.
+
+| Pattern | Finding and decision |
+| --- | --- |
+| Tags/pills | Not prevalent; keep native select controls, avoid new badges. |
+| Italics | Not present; no change. |
+| Trendy serif | Not present; keep research-oriented sans serif. |
+| Negative kerning | Present in ticker/title styles; return to normal spacing. |
+| Over-detailed UI | Repeated miniature evidence panels; unify aligned comparisons. |
+| Dividers | Present throughout non-tabular sections; remove ornamental rules. |
+| Tonal variations | Several near-identical sage/beige fields; reduce to page, plot and table. |
+| Bordered containers | Repeated section framing; retain table containment only. |
+| Decorative diagrams | None; retain real baseline and observation graphics. |
+| Redundant copy | Dates, EOD context and education repeat; consolidate. |
+| Faux code paths | Hidden Market eyebrow still exists in markup; remove it. |
+| Section numbering | Story/monitor numbers are decorative; remove. Leader ranks are real. |
+| Eyebrows | Brief/Pulse labels repeat headings; integrate useful context. |
+| Grain/dithering | Not present; do not add. |
+| ASCII/terminal graphics | Not present; observation markers encode data, not terminal decoration. |
+| Rounded icon boxes | Not present; do not add. |
+| Excessive monospace | Limited to ranks/numerics; retain tabular numbers for comparison. |
+| All-caps subtitles | Story categories use uppercase/tracking; use sentence case. |
+| Gradients | Not present; do not add. |
+| Periods in titles | Not present in Market headings; no change. |
+
+Composition: one lead trajectory, concise secondary changes, and a single aligned
+comparison field. Equal reference positions across selected stocks encode each
+stock's own standardized return and relative-volume baseline. Reuse calculated
+values; shared display domains change only geometry. Keep a real previous-close
+reference in the price plot; remove arbitrary area fills and decorative grid lines.
+Consolidate healthy EOD context and retain full stale/failure/never-attempted warnings.
+
+### Identity pass verification
+
+- Replaced repeated per-stock panels with one lead price trajectory, two supporting stories, and aligned historical comparison rails. Common display domains preserve exact values and never affect selection or qualification.
+- Consolidated duplicate session copy, nested comparison methodology under all changes, and linked canonical Learn/reference content. Preserved stale/failed/missing freshness warnings.
+- Removed decorative section numbers, redundant mini-labels, repeated preview charts, and analytical-area borders. Retained real rank positions, table separators, baseline references, and numeric alignment.
+- Inspected the rendered initial viewport at 1280/1440/1920px and the full 1440px page. Checked 390px and 360px layouts, mobile comparison rails, and session-change disclosure. No page-level horizontal overflow observed; the research table keeps its intentional scroll region.
+- Live review used November 20 stored data with 50 stale histories. No ingestion was performed. Quiet/missing-data behavior remains covered by deterministic fixtures rather than changing the live database.
+- Validation: lint, typecheck, all 268 tests, and Webpack production build passed. Added shared display-domain and compact freshness/date coverage; updated presentation assertions for revised labels.
+- Visuals remain server-rendered SVG/CSS using already-loaded data. No new requests, providers, packages, chart instances, or analytics calculations were introduced. No production performance benchmark was claimed.

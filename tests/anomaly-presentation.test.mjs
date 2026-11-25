@@ -45,8 +45,8 @@ test("Market highlights and comparison rows retain engine explanations and parti
       relativeVolume: missing, volatility20d: value(0.2) },
   }] });
   const card = html.slice(html.indexOf("<article"));
-  before(card, "Test security", "Activity monitor");
-  before(card, "Large Price Move", "Activity monitor");
+  before(card, "Test security", "<table");
+  before(card, "Large Price Move", "<table");
   assert.match(html, /<table/);
   assert.match(html, /Absolute value of -4.00 σ ≥ 3 σ/);
   assert.match(html, /60 prior daily returns/);

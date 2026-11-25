@@ -21,5 +21,5 @@ test('partial stale comparisons remain unknown rather than normal',()=>{
 test('reason changes and metric pairs retain links, units and education',()=>{
  const html=render({...base,counts:{...base.counts,persistent:1},entries:[{symbol:'AAA',name:'Alpha',transition:'persistent',unavailable:null,added:['Elevated Volume'],removed:['Large Price Move'],currentReasons:['Elevated Volume'],previousReasons:['Large Price Move']}],changes:{...base.changes,relativeVolume:[{symbol:'AAA',name:'Alpha',before:0.9,after:2.4}]}});
  for(const text of ['New reason:','Elevated Volume','No longer triggered:','Large Price Move','0.90','2.40','ranking alone is not an anomaly','Higher'])assert.ok(html.includes(text),text);
- assert.match(html,/href="\/stocks\/AAA"/);assert.match(html,/How to read session changes/);
+ assert.match(html,/href="\/stocks\/AAA"/);assert.match(html,/Comparison method/);
 });
