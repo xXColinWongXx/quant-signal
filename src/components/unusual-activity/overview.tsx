@@ -1,7 +1,5 @@
 import { FreshnessSummary } from "@/components/market/freshness-summary";
 import { DailyMarketBrief } from "@/components/market/daily-brief";
-import { ReadingGuide } from "@/components/education/reading-guide";
-import { MetricGuide } from "@/components/market/metric-guide";
 import { SessionSummary } from "@/components/market/session-summary";
 import { MarketDataNotice } from "@/components/market-data-notice";
 import Link from "next/link";
@@ -17,7 +15,7 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
   const { coverage } = report;
   return <div className="market-daily-workspace min-w-0 space-y-5">
     <div className="work-title">
-      <div><p className="eyebrow">Discover / The market observatory</p><h1 className="text-2xl font-semibold tracking-tight">Market</h1><p className="mt-2 text-slate-600">Daily movement and historical outliers across tracked stocks.</p></div>
+      <h1 className="text-2xl font-semibold">Market</h1>
       <RetryActivity />
     </div>
     {report.brief ? <DailyMarketBrief brief={report.brief} rows={report.rows} /> : <FreshnessSummary rows={report.rows} />}
@@ -30,13 +28,12 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
       {report.rows[0] && <Link href={`/stocks/${encodeURIComponent(report.rows[0].symbol)}`} className="mt-4 inline-block text-sm font-medium text-teal-800 underline">Explore stock analysis</Link>}
     </section>}
     </div>
-    <ReadingGuide page="market" />
-    <MetricGuide />
+    <footer className="market-reference"><nav aria-label="Market reference"><Link href="/learn#reading">Reading market activity</Link><Link href="/learn/glossary">Metric definitions</Link></nav>
     <MarketDataNotice />
-    <section aria-label="Scan coverage" className="border-t border-slate-200 py-3">
+    <section aria-label="Scan coverage">
       {report.status === "partial" && <p className="mt-5 text-sm text-amber-900">Coverage is incomplete: {coverage.evaluated - coverage.complete} securities have partial rule coverage, {coverage.unavailable} cannot be evaluated, and {coverage.failed} failed to load. Missing checks do not mean normal activity.</p>}
       <details className="text-sm">
-        <summary className="w-fit cursor-pointer rounded font-medium text-teal-800">View data coverage and calculation details</summary>
+        <summary className="w-fit cursor-pointer rounded font-medium text-teal-800">Data coverage</summary>
         <ul className="mt-4 divide-y divide-slate-100">
           {report.rows.map((row) => <li key={row.symbol} className="py-3">
             <div className="flex flex-wrap justify-between gap-2"><Link href={`/stocks/${encodeURIComponent(row.symbol)}`} className="font-medium text-teal-800 underline">{row.symbol} · {row.name}</Link>
@@ -48,5 +45,6 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
         {!coverage.total && <p className="mt-3 text-slate-500">No tracked stocks are available to display.</p>}
       </details>
     </section>
+    </footer>
   </div>;
 }
