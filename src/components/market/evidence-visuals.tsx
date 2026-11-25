@@ -5,12 +5,12 @@ import { formatActivityValue as format } from "@/lib/unusual-activity/formatting
 const finite = (value: number | null | undefined): value is number => value !== null && value !== undefined && Number.isFinite(value);
 
 /** Position encodes standardized distance, not probability or anomaly qualification. */
-export function DeviationRail({ before, after }: { before?: number | null; after?: number | null }) {
+export function DeviationRail({ before, after, scale = 3, labelled = true, showAxis = true }: { before?: number | null; after?: number | null; scale?: number; labelled?: boolean; showAxis?: boolean }) {
   if (!finite(after)) return <p className="evidence-unavailable">Return deviation unavailable</p>;
-  const bound = Math.max(3, Math.ceil(Math.abs(after)), finite(before) ? Math.ceil(Math.abs(before)) : 0);
+  const bound = Math.max(Number.isFinite(scale) ? scale : 3, 3, Math.ceil(Math.abs(after)), finite(before) ? Math.ceil(Math.abs(before)) : 0);
   const x = (value: number) => 12 + ((value / bound + 1) / 2) * 216;
   return <div className="evidence-rail">
-    <div className="evidence-heading"><Link href="/learn/glossary#returnZScore">Return deviation</Link><strong className="numeric">{finite(before) ? `${format(before,"z-score")} → ` : ""}{format(after,"z-score")}</strong></div>
+    <div className="evidence-heading">{labelled && <Link href="/learn/glossary#returnZScore">Return deviation</Link>}<strong className="numeric">{finite(before) ? `${format(before,"z-score")} → ` : ""}{format(after,"z-score")}</strong></div>
     <svg viewBox="0 0 240 30" preserveAspectRatio="none" role="img" aria-label={`Return z-score: previous ${format(before ?? null,"z-score")}; current ${format(after,"z-score")}. Scale minus ${bound} to plus ${bound} standard deviations, zero is each session's prior mean. Not a probability.`}>
       <line x1="12" x2="228" y1="16" y2="16" className="rail-track" />
       <line x1="120" x2="120" y1="5" y2="27" className="rail-reference" />
@@ -18,23 +18,23 @@ export function DeviationRail({ before, after }: { before?: number | null; after
       <path d={`M ${x(after)} 9 l 7 7 l -7 7 l -7 -7 Z`} className="rail-current" />
 
     </svg>
-    <div className="rail-axis"><span>−{bound}σ</span><span>0 · prior mean</span><span>+{bound}σ</span></div>
+    {showAxis && <div className="rail-axis"><span>−{bound}σ</span><span>0 · prior mean</span><span>+{bound}σ</span></div>}
   </div>;
 }
 
-export function VolumeRail({ value }: { value?: number | null }) {
+export function VolumeRail({ value, scale = 2, labelled = true, showAxis = true }: { value?: number | null; scale?: number; labelled?: boolean; showAxis?: boolean }) {
   if (!finite(value) || value < 0) return <p className="evidence-unavailable">Relative volume unavailable</p>;
-  const max = Math.max(2, Math.ceil(value));
+  const max = Math.max(Number.isFinite(scale) ? scale : 2, 2, Math.ceil(value));
   const x = (n: number) => 12 + n / max * 216;
   return <div className="evidence-rail">
-    <div className="evidence-heading"><Link href="/learn/glossary#relativeVolume">Relative volume</Link><strong className="numeric">{format(value,"ratio")}</strong></div>
+    <div className="evidence-heading">{labelled && <Link href="/learn/glossary#relativeVolume">Relative volume</Link>}<strong className="numeric">{format(value,"ratio")}</strong></div>
     <svg viewBox="0 0 240 30" preserveAspectRatio="none" role="img" aria-label={`Relative volume ${format(value,"ratio")}. Reference 1 times the prior 20-session average. Scale zero to ${max} times.`}>
       <rect x="12" y="8" width="216" height="14" className="rail-track-fill" />
       <rect x="12" y="8" width={216 * (value / max)} height="14" className="rail-current" />
       <line x1={x(1)} x2={x(1)} y1="3" y2="27" className="volume-reference-halo" /><line x1={x(1)} x2={x(1)} y1="3" y2="27" className="rail-reference" />
 
     </svg>
-    <div className="rail-axis"><span>0</span><span>Reference: 1× prior avg</span><span>{max}×</span></div>
+    {showAxis && <div className="rail-axis"><span>0</span><span>Reference: 1× prior avg</span><span>{max}×</span></div>}
   </div>;
 }
 
@@ -59,12 +59,11 @@ export function BriefPricePreview({ history = [], symbol, previousSession, curre
   const points = history.map(point => { const p = coordinates(point); return `${p.x},${p.y}`; }).join(" ");
   return <figure className="brief-price-preview">
     <svg viewBox="0 0 440 104" preserveAspectRatio="none" role="img" aria-label={`${symbol} daily closes from ${history[0].date} to ${last.date}. Previous comparison ${previous ? `${previous.date}: ${format(previous.close,"price",currency)}` : 'unavailable'}; latest ${format(last.close,"price",currency)}. Independent price scale.`}>
-      {[10,52,94].map(y => <line key={y} x1="10" x2="430" y1={y} y2={y} className="preview-grid" />)}
-      <polygon points={`10,104 ${points} 430,104`} className="preview-area" />
+      {prior && <line x1="10" x2="430" y1={prior.y} y2={prior.y} className="preview-reference" />}
       <polyline points={points} fill="none" className="preview-line" vectorEffect="non-scaling-stroke" />
-      {prior && <><line x1={prior.x} x2={prior.x} y1="4" y2="100" className="preview-session" /><circle cx={prior.x} cy={prior.y} r="4" className="rail-previous" /></>}
+      {prior && <><circle cx={prior.x} cy={prior.y} r="4" className="rail-previous" /></>}
       <path d={`M ${end.x} ${end.y - 5} l 5 5 l -5 5 l -5 -5 Z`} className="rail-current" />
     </svg>
-    <figcaption><span>1M closes · independent scale</span><span className="numeric">{previous ? `${format(previous.close,"price",currency)} → ` : ""}{format(last.close,"price",currency)}</span></figcaption>
+    <figcaption><span>{previous ? "1M price · line marks previous close" : "1M price · independent scale"}</span><span className="numeric">{previous ? `${format(previous.close,"price",currency)} → ` : ""}{format(last.close,"price",currency)}</span></figcaption>
   </figure>;
 }
