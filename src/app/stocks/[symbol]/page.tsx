@@ -1,9 +1,10 @@
 import { HistoricalContext } from "@/components/historical-context";
 import { historicalContext } from "@/lib/historical-context";
 import { MetricHelp } from "@/components/education/metric-help";
-import { ReadingGuide } from "@/components/education/reading-guide";
+
 import { StockExplanation } from "@/components/education/stock-explanation";
-import { MetricGuide } from "@/components/market/metric-guide";
+import Link from "next/link";
+import { DeviationRail, VolumeRail, PercentileRail } from "@/components/market/evidence-visuals";
 
 import { sessionLabel } from "@/lib/session-label";
 import type { Metadata } from "next";
@@ -47,7 +48,7 @@ export default async function StockPage({ params }: Props) {
     <div className="space-y-5">
       <header className="security-header">
       <div>
-        <p className="eyebrow">Understand / Stock analysis</p>
+
         <h1 className="text-3xl font-semibold tracking-tight">{stock.symbol}</h1>
         <p className="mt-2 text-slate-600">{stock.name}</p>
       </div>
@@ -68,19 +69,18 @@ export default async function StockPage({ params }: Props) {
       </section>
       <div><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
       </header>
-      <MarketDataNotice freshness={data.freshness} />
-      <ReadingGuide page="stock" />
-      <StockExplanation symbol={stock.symbol} metrics={metrics} snapshot={anomalies} quote={data.quote} freshness={data.freshness} currency={data.currency} />
+      <MarketDataNotice freshness={data.freshness} contextSession={data.quote?.asOf} />
       <div className="security-workspace">
       <div className="analysis-primary">
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />
+      <section className="stock-baselines" aria-label="Current observations against historical baselines"><h2>Current observation vs. its history</h2><DeviationRail after={anomalies.rules.find(rule=>rule.id==='returnZScore')?.result.value}/><VolumeRail value={metrics.relativeVolume.value}/><PercentileRail value={anomalies.rules.find(rule=>rule.id==='volatilityPercentile')?.result.value}/></section>
       <StockMetrics quote={data.quote} metrics={metrics} currency={data.currency} activity={<StockActivityMetrics snapshot={anomalies} volatility={metrics.volatility20d.value} relativeVolume={metrics.relativeVolume.value} />} />
       </div>
-      <ActivityEvidence snapshot={anomalies} />
+      <div className="analysis-sidebar"><StockExplanation symbol={stock.symbol} metrics={metrics} snapshot={anomalies} quote={data.quote} freshness={data.freshness} currency={data.currency} /><ActivityEvidence snapshot={anomalies} /></div>
       </div>
 
     <HistoricalContext report={historicalContext(data.history, metrics.asOf, { metrics, anomalies })} />
-    <MetricGuide />
+    <nav className="reference-links" aria-label="Analysis reference"><Link href="/learn#reading">Read the evidence</Link><Link href="/learn/glossary">Metric definitions</Link></nav>
       <details className="border-t border-slate-200 py-3 text-xs">
         <summary className="cursor-pointer font-medium text-teal-800">Activity calculation and rule details</summary>
         <div className="mt-4"><StockAnomalies snapshot={anomalies} /></div>
