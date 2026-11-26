@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Navigation } from "@/components/navigation";
 import { StockSearch } from "@/components/stock-search";
@@ -7,7 +7,7 @@ import { AccountNav } from "@/components/auth/account-nav";
 import { WorkspaceFrame } from "@/components/workspace-frame";
 import "./globals.css";
 
-const interfaceFont = DM_Sans({ subsets: ["latin"], variable: "--font-landing-ui", display: "swap" });
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${interfaceFont.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-lg focus:bg-white focus:p-3">
