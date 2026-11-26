@@ -1,13 +1,9 @@
 "use client";
-
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import type { ReactNode } from "react";
-
 export function WorkspaceFrame({ children, header }: { children: ReactNode; header: ReactNode }) {
-  const isLanding = usePathname() === "/";
-  return <>
-    {!isLanding && header}
-    <main id="main-content" tabIndex={-1} className={isLanding ? "landing-main" : "workspace-main workspace-width min-w-0 flex-1 py-5"}>{children}</main>
-    {!isLanding && <footer className="workspace-width border-t border-slate-200 py-4 text-xs text-slate-500">QuantSignal / Discover. Understand. Track. Validate.</footer>}
-  </>;
+ const path=usePathname();
+ const page=path.startsWith('/learn')?'reading':path.includes('sign-')||path==='/account'?'account':'research';
+ return <>{header}<main id="main-content" tabIndex={-1} data-page={page} className="workspace-main workspace-width min-w-0 flex-1">{children}</main><footer className="workspace-footer workspace-width"><span>QuantSignal · Daily market research</span><Link href="/learn#limits">Historical evidence, not predictions</Link></footer></>;
 }

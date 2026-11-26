@@ -35,7 +35,7 @@ export function StockMetrics({ metrics, currency, activity, quote }: { metrics: 
   ];
 
   return <section aria-labelledby="stock-metrics-heading" className="panel overflow-hidden">
-    <div className="section-label"><h2 id="stock-metrics-heading"><span className="index">02</span>Quantitative context</h2><span className="text-[11px] text-slate-500">{sessionLabel(metrics.asOf)} · chart range does not change metrics</span></div>
+    <div className="section-label"><h2 id="stock-metrics-heading">Quantitative context</h2><span className="text-[11px] text-slate-500">{sessionLabel(metrics.asOf)} · chart range does not change metrics</span></div>
     <div className="metric-grid">
       {[{ title: "Performance", cards: cards.slice(0, 3) }, { title: "Trend", cards: cards.slice(3, 5) }].map(group => <section key={group.title} className="metric-group"><h3 className="eyebrow mb-2">{group.title}</h3><dl>{group.cards.map(({id,label,result,format}) => <div className="metric-row" key={label}><dt><MetricHelp id={id} value={result.value} price={quote?.asOf === metrics.asOf ? quote?.price : null} /></dt><dd className={group.title === "Performance" && result.value !== null ? result.value < 0 ? "sign-negative" : result.value > 0 ? "sign-positive" : "" : ""}>{result.value === null ? <UnavailableValue reason={explanations[result.reason]} /> : format(result.value)}</dd></div>)}</dl></section>)}
       <div className="metric-group">{activity ?? <><h3 className="eyebrow">Activity</h3><dl>{cards.slice(5).map(card => <div className="metric-row" key={card.label}><dt><MetricHelp id={card.id} value={card.result.value} /></dt><dd>{card.result.value === null ? "Unavailable" : card.format(card.result.value)}</dd></div>)}</dl></>}</div>

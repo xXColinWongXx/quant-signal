@@ -11,6 +11,6 @@ export function chartSeries(history: PricePoint[]) {
   return {
     line: history.map(point => point.close === null ? { time: point.date } : { time: point.date, value: point.close }),
     candles: history.map(point => point.open == null || point.high == null || point.low == null || point.close === null ? { time: point.date } : { time: point.date, open: point.open, high: point.high, low: point.low, close: point.close }),
-    volume: history.map(point => point.volume == null ? { time: point.date } : { time: point.date, value: point.volume, color: point.open != null && point.close != null ? point.close >= point.open ? "#99ad87" : "#c88e73" : "#abb59d" }),
+    volume: history.map(point => point.volume == null ? { time: point.date } : { time: point.date, value: point.volume, color: point.open != null && point.close != null ? point.close >= point.open ? "#78ae9e" : "#d5939e" : "#a9b6c8" }),
   };
 }

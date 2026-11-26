@@ -29,10 +29,10 @@ function TransitionRows({ title, entries }: { title: string; entries: BriefEntry
     {entries.length > 3 && <details className="text-sm"><summary>Show {entries.length-3} more</summary><ul className="divide-y divide-slate-200">{entries.slice(3).map(render)}</ul></details>}
   </section>;
 }
-export function DailyMarketBrief({ brief, rows = [] }: { brief: DailyBrief; rows?: readonly ActivityRow[] }) {
+export function DailyMarketBrief({ brief, rows = [], compact=false }: { brief: DailyBrief; rows?: readonly ActivityRow[]; compact?:boolean }) {
   const { counts } = brief;
   const changedReasons = brief.entries.filter(entry => entry.transition === "persistent" && (entry.added.length || entry.removed.length));
-  return <section aria-labelledby="daily-brief-heading" className="daily-workspace-brief">
+  return <section aria-labelledby="daily-brief-heading" className={`daily-workspace-brief ${compact ? "brief-compact" : ""}`}>
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div><h2 id="daily-brief-heading" className="brief-title">Market Brief</h2>
         <p className="mt-1 text-sm text-slate-600">{brief.session && brief.previousSession ? <><time dateTime={brief.session}>{sessionLabel(brief.session)}</time> · compared with <time dateTime={brief.previousSession}>{sessionLabel(brief.previousSession)}</time></> : "Not enough stored sessions to compare yet."}</p>
@@ -48,7 +48,7 @@ export function DailyMarketBrief({ brief, rows = [] }: { brief: DailyBrief; rows
     {rows.length>0 && <FreshnessSummary rows={rows} compact contextSession={brief.session} />}
     {rows.length===0 && brief.stale > 0 && <p className="text-sm text-amber-900">Freshness needs attention for {brief.stale} tracked stocks. This compares the displayed stored dates, not today’s market.</p>}
     {brief.previousSession && counts.new === 0 && <p className="text-sm text-slate-600">No new anomalies among fully comparable stocks.{counts.unavailable > 0 ? " Incomplete comparisons remain unknown." : ""} Current-session leaders remain below.</p>}
-    <BriefFocus brief={brief} rows={rows} />
+    <BriefFocus brief={brief} rows={rows} compact={compact} />
     <details className="brief-all"><summary>All session changes</summary>
       <details className="brief-method text-sm text-slate-600"><summary>Comparison method</summary>
         <dl className="mt-2 space-y-2"><div><dt className="font-medium">New anomaly</dt><dd>One or more configured conditions are met in the latest session, but none were met in the previous session.</dd></div>
@@ -57,7 +57,7 @@ export function DailyMarketBrief({ brief, rows = [] }: { brief: DailyBrief; rows
         <p className="mt-2">Transitions require all anomaly checks in both sessions. Calculations use stored adjusted history as of each date; later provider corrections cannot be undone. This is not a whole-market summary.</p>
       </details>
 
-    <p className="my-3 text-xs text-slate-600">Highlights prioritize new anomalies, added reasons, cleared conditions, then removed reasons. Ties use absolute return-z-score change, then symbol. With no transitions, separate metric rankings supply examples. No composite score. Price previews use independent scales.</p>
+    <p className="my-3 text-xs text-slate-600">Comparable current flags are ordered by absolute return z-score, then relative volume, then symbol. Session transitions fill remaining places. With no transitions, separate metric rankings supply examples. No composite score. Price previews use independent scales.</p>
     <div className="grid gap-5 md:grid-cols-3">
       <TransitionRows title="New unusual activity" entries={brief.entries.filter(entry => entry.transition === "new")} />
       <TransitionRows title="Changed reasons · still unusual" entries={changedReasons} />

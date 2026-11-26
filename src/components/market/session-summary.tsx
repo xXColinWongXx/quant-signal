@@ -6,10 +6,10 @@ import { universeBreadth } from "@/lib/unusual-activity/breadth";
 export function SessionSummary({ report }: { report: ActivityReport }) {
   const breadth = universeBreadth(report.rows);
   const categories = [
-    { label:"Advancing", count:breadth.advancing, color:"#527749" },
-    { label:"Declining", count:breadth.declining, color:"#b96c48" },
-    { label:"Unchanged", count:breadth.unchanged, color:"#abb4a4" },
-    { label:"Unavailable / other session", count:breadth.unavailable, color:"#6f776a" },
+    { label:"Advancing", count:breadth.advancing, color:"#16715c" },
+    { label:"Declining", count:breadth.declining, color:"#b33e50" },
+    { label:"Unchanged", count:breadth.unchanged, color:"#acb6c3" },
+    { label:"Unavailable / other session", count:breadth.unavailable, color:"#627285" },
   ];
   return <section aria-label="Tracked-universe session summary" className="market-pulse">
     <div className="pulse-context"><h2>Market pulse</h2><p>{report.rows.length} tracked stocks · <time dateTime={breadth.session ?? undefined}>{sessionLabel(breadth.session)}</time></p><p><strong className="numeric">{report.flagged.length}</strong> flagged across stored sessions</p></div>

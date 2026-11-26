@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth/session";
 import { SignOutButton } from "@/components/auth/sign-out-button";
@@ -15,7 +16,7 @@ export default async function AccountPage() {
         <div><dt className="text-sm text-slate-500">Name</dt><dd className="mt-1 break-words font-medium">{user.name || "Not provided"}</dd></div>
         <div><dt className="text-sm text-slate-500">Email</dt><dd className="mt-1 break-words font-medium">{user.email}</dd></div>
       </dl>
-      <SignOutButton />
+      <nav className="account-links"><Link href="/watchlist" className="primary-action">Open your watchlists</Link><Link href="/market">Return to Market →</Link></nav><SignOutButton />
     </section>
   );
 }

@@ -26,5 +26,5 @@ export function MetricHelp({ id, label, value, price }: { id: ConceptId; label?:
 }
 export function ColumnHelp({ metric }: { metric: string }) {
   const id = metricConcepts[metric];
-  return id ? <MetricHelp id={id} label={`About ${concepts[id].name}`} /> : null;
+  return id ? <Link className="column-help" href={`/learn/glossary#${id}`} aria-label={`About ${concepts[id].name}`}>Definition</Link> : null;
 }

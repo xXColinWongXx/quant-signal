@@ -17,7 +17,7 @@ export function ActivityEvidence({ snapshot }: { snapshot: AnomalySnapshot }) {
     </div>;
   }
   return <aside className="analysis-evidence" aria-labelledby="activity-evidence-title">
-    <p className="eyebrow mb-2">Historical context</p><MetricHelp id="anomaly" />
+
     <h2 id="activity-evidence-title" className="text-lg font-semibold">{snapshot.status === "flagged" ? "Why it stands out" : snapshot.status === "not_flagged" ? "Within tested ranges" : "Incomplete picture"}</h2>
     <p className="mt-2 text-xs leading-5 text-slate-500">{snapshot.status === "flagged" ? "These conditions compare this stock with its own prior history." : snapshot.status === "not_flagged" ? "Available checks are within their historical thresholds." : "Some historical checks could not be completed. Missing checks remain unknown."}</p>
     {triggered.length > 0 && <div className="mt-4">{triggered.map(ruleEvidence)}</div>}
