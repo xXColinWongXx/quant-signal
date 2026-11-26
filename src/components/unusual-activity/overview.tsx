@@ -1,3 +1,5 @@
+import { ActivityMap } from "@/components/market/activity-map";
+import { activityMap } from "@/lib/unusual-activity/activity-map";
 import { FreshnessSummary } from "@/components/market/freshness-summary";
 import { DailyMarketBrief } from "@/components/market/daily-brief";
 import { SessionSummary } from "@/components/market/session-summary";
@@ -18,8 +20,9 @@ export function ActivityOverview({ report }: { report: ActivityReport }) {
       <h1 className="text-2xl font-semibold">Market</h1>
       <RetryActivity />
     </div>
-    {report.brief ? <DailyMarketBrief brief={report.brief} rows={report.rows} /> : <FreshnessSummary rows={report.rows} />}
     <SessionSummary report={report} />
+    <div className="market-discovery-grid">{report.brief ? <DailyMarketBrief brief={report.brief} rows={report.rows} compact /> : <FreshnessSummary rows={report.rows} />}
+    <ActivityMap model={activityMap(report.rows)} /></div>
     <MarketLeaders rows={report.rows} />
     <div>
     {report.flagged.length > 0 ? <ActivityDashboard rows={report.flagged} showHighlights={false} uniformlyStale={report.rows.length > 0 && report.rows.every(row => row.freshness?.status === "stale")} /> : <section className="panel border-l-4 border-l-teal-800 p-4">
