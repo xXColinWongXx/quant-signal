@@ -9,14 +9,17 @@ export const dynamic = "force-dynamic";
 export default async function AccountPage() {
   const { user } = await requireSession();
   return (
-    <section className="account-panel panel p-5">
-      <h1 className="text-3xl font-semibold tracking-tight">Your account</h1>
-      <p className="mt-3 text-slate-600">You’re signed in to QuantSignal.</p>
-      <dl className="my-8 space-y-5">
-        <div><dt className="text-sm text-slate-500">Name</dt><dd className="mt-1 break-words font-medium">{user.name || "Not provided"}</dd></div>
-        <div><dt className="text-sm text-slate-500">Email</dt><dd className="mt-1 break-words font-medium">{user.email}</dd></div>
-      </dl>
-      <nav className="account-links"><Link href="/watchlist" className="primary-action">Open your watchlists</Link><Link href="/market">Return to Market →</Link></nav><SignOutButton />
-    </section>
+    <div className="auth-workspace archive-page">
+      <div className="auth-statement" aria-hidden="true"><span>QuantSignal / Account</span><p>Signed in.<br/>Research saved.</p><span>Your watchlists are kept with this account.</span></div>
+      <section className="account-panel">
+        <h1>Your account</h1>
+        <p className="auth-lede">You’re signed in to QuantSignal.</p>
+        <dl className="account-details">
+          <div><dt>Name</dt><dd>{user.name || "Not provided"}</dd></div>
+          <div><dt>Email</dt><dd>{user.email}</dd></div>
+        </dl>
+        <nav className="account-links"><Link href="/watchlist" className="archive-button min-h-11">Open your watchlists</Link><Link href="/market">Return to Market →</Link></nav><SignOutButton />
+      </section>
+    </div>
   );
 }
