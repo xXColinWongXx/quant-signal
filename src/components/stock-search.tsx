@@ -59,7 +59,7 @@ export function StockSearch() {
     : state.status === "success" ? `${state.results.length} results available.` : "";
 
   return (
-    <div className="relative w-full md:w-64" onBlur={(event) => {
+    <div className="stock-search" onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) { setOpen(false); setActive(-1); }
     }} onKeyDown={(event) => {
       if (event.key === "Escape") { setOpen(false); setActive(-1); input.current?.focus(); }
@@ -97,25 +97,25 @@ export function StockSearch() {
             select(state.results[active]);
           }
         }}
-        className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500"
+        className="stock-search-input"
       />
       <span role="status" className="sr-only">{visible ? message : ""}</span>
       {visible && (
-        <div className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+        <div className="stock-search-results">
           <ul id={`${id}-results`} role="listbox" aria-label="Matching stocks" aria-busy={state.status === "loading"} className="max-h-72 overflow-y-auto">
             {state.results.map((stock, index) => (
               <li key={stock.symbol} id={`${id}-option-${index}`} role="option" aria-selected={active === index}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => select(stock)}
-                className={`cursor-pointer px-4 py-3 text-sm hover:bg-teal-50 ${active === index ? "bg-teal-50" : ""}`}>
-                <span className="block font-semibold text-teal-900">{stock.symbol}</span>
-                <span className="block text-slate-600">{stock.name}</span>
+                className="stock-search-option" data-active={active === index}>
+                <span className="stock-search-symbol">{stock.symbol}</span>
+                <span className="stock-search-name">{stock.name}</span>
               </li>
             ))}
           </ul>
-          {state.results.length === 0 && <p className="px-4 py-3 text-sm text-slate-600">{message}</p>}
+          {state.results.length === 0 && <p className="stock-search-message">{message}</p>}
           {state.status === "error" && (
-            <button type="button" className="m-3 mt-0 rounded px-2 py-1 text-sm font-medium text-teal-800 underline" onClick={() => {
+            <button type="button" className="stock-search-retry" onClick={() => {
               requestVersion.current += 1;
               setState({ status: "loading", results: [] });
               setAttempt((value) => value + 1);
