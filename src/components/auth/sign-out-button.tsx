@@ -21,5 +21,5 @@ export function SignOutButton() {
       setPending(false);
     }
   }
-  return <div><button type="button" onClick={signOut} disabled={pending} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">{pending ? "Signing out…" : "Sign out"}</button>{error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}</div>;
+  return <div><button type="button" onClick={signOut} disabled={pending} className="account-link">{pending ? "Signing out…" : "Sign out"}</button>{error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}</div>;
 }

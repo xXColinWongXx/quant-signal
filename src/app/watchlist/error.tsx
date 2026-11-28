@@ -1,5 +1,6 @@
 "use client";
+import { ArchiveStatement, RetryButton } from "@/components/archive-state";
 
 export default function WatchlistError() {
-  return <section role="alert" className="panel p-6 sm:p-8"><h1 className="text-2xl font-semibold">Watchlists unavailable</h1><p className="mt-3 text-slate-600">We couldn’t load your watchlists. Check your connection and try again.</p><button className="mt-5 rounded-lg bg-teal-800 px-4 py-2 text-sm font-medium text-white" onClick={() => window.location.reload()}>Try again</button></section>;
+  return <ArchiveStatement area="Watchlists / Unavailable" title="Watchlists unavailable." action={<RetryButton onClick={() => window.location.reload()} />}><p>We couldn’t load your watchlists. Check your connection and try again.</p></ArchiveStatement>;
 }

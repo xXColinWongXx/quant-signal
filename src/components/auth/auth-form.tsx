@@ -43,23 +43,23 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     }
   }
 
-  const inputClass = "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900";
+  const inputClass = "archive-input auth-input min-h-11";
   return (
-    <div className="auth-workspace"><section className="auth-panel panel p-5">
-      <h1 className="text-2xl font-semibold tracking-tight">{signUp ? "Create your account" : "Sign in to QuantSignal"}</h1>
-      <p className="mt-2 text-sm text-slate-600">{signUp ? "Use your name, email, and a password to get started." : "Welcome back. Enter your email and password."}</p>
-      <form onSubmit={submit} className="mt-6 space-y-5" aria-busy={pending}>
-        {signUp && <div><label htmlFor="auth-name" className="text-sm font-medium">Name</label><input id="auth-name" name="name" autoComplete="name" required maxLength={100} disabled={pending} className={inputClass} /></div>}
-        <div><label htmlFor="auth-email" className="text-sm font-medium">Email</label><input id="auth-email" name="email" type="email" autoComplete="email" required maxLength={254} disabled={pending} className={inputClass} /></div>
+    <div className="auth-workspace archive-page"><div className="auth-statement" aria-hidden="true"><span>QuantSignal / Account</span><p>{signUp ? <>Keep your<br/>research together.</> : <>Return to<br/>your research.</>}</p><span>Watchlists are saved to your account. Market, Screener and stock analysis stay open without one.</span></div><section className="auth-panel">
+      <h1>{signUp ? "Create your account" : "Sign in to QuantSignal"}</h1>
+      <p className="auth-lede">{signUp ? "Use your name, email, and a password to get started." : "Welcome back. Enter your email and password."}</p>
+      <form onSubmit={submit} className="auth-fields" aria-busy={pending}>
+        {signUp && <div><label htmlFor="auth-name">Name</label><input id="auth-name" name="name" autoComplete="name" required maxLength={100} disabled={pending} className={inputClass} /></div>}
+        <div><label htmlFor="auth-email">Email</label><input id="auth-email" name="email" type="email" autoComplete="email" required maxLength={254} disabled={pending} className={inputClass} /></div>
         <div>
-          <label htmlFor="auth-password" className="text-sm font-medium">Password</label>
+          <label htmlFor="auth-password">Password</label>
           <input id="auth-password" name="password" type="password" autoComplete={signUp ? "new-password" : "current-password"} required minLength={signUp ? 12 : undefined} maxLength={128} disabled={pending} aria-describedby={signUp ? "password-help" : undefined} className={inputClass} />
-          {signUp && <p id="password-help" className="mt-2 text-xs text-slate-500">Use 12–128 characters.</p>}
+          {signUp && <p id="password-help" className="auth-help">Use 12–128 characters.</p>}
         </div>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-        <button disabled={pending} className="w-full rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-900 disabled:cursor-wait disabled:opacity-60">{pending ? "Please wait…" : signUp ? "Create account" : "Sign in"}</button>
+        {error && <p role="alert" className="auth-error">{error}</p>}
+        <button disabled={pending} className="archive-button auth-submit min-h-11">{pending ? "Please wait…" : signUp ? "Create account" : "Sign in"}</button>
       </form>
-      <p className="mt-6 text-sm text-slate-600">{signUp ? "Already have an account? " : "New to QuantSignal? "}<Link href={signUp ? "/sign-in" : "/sign-up"} className="rounded font-medium text-teal-800 underline">{signUp ? "Sign in" : "Create an account"}</Link></p>
-    </section><p className="auth-context">Your account keeps your watchlists together. <Link href="/market" className="text-teal-800 underline">Explore Market without signing in</Link>.</p></div>
+      <p className="auth-switch">{signUp ? "Already have an account? " : "New to QuantSignal? "}<Link href={signUp ? "/sign-in" : "/sign-up"} >{signUp ? "Sign in" : "Create an account"}</Link></p>
+    </section><p className="auth-context">Your account keeps your watchlists together. <Link href="/market">Explore Market without signing in</Link>.</p></div>
   );
 }

@@ -14,24 +14,10 @@ export function Navigation() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Main navigation" className="flex gap-1">
+    <nav aria-label="Main navigation" className="workspace-nav">
       {links.map(({ href, label }) => {
-        const active = href === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={`rounded px-3 py-2 text-sm font-medium transition-colors ${
-              active
-                ? "bg-teal-900 text-white"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
-            }`}
-          >
-            {label}
-          </Link>
-        );
+        const active = pathname === href || pathname.startsWith(`${href}/`);
+        return <Link key={href} href={href} aria-current={active ? "page" : undefined}>{label}</Link>;
       })}
     </nav>
   );

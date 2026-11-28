@@ -31,17 +31,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-lg focus:bg-white focus:p-3">
+        <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <WorkspaceFrame header={<header className="workspace-header border-b border-slate-200 bg-white">
-          <div className="workspace-width flex flex-wrap items-center gap-x-6 gap-y-2 py-2">
-            <Link href="/" className="workspace-brand" aria-label="QuantSignal home">
-              <span>Quant</span><span>Signal</span>
-            </Link>
-            <div className="order-3 w-full border-t border-slate-100 pt-2 md:order-none md:w-auto md:border-0 md:pt-0"><Navigation /></div>
-            <div className="order-4 w-full md:order-none md:ml-auto md:w-auto"><StockSearch /></div>
-            <div className="ml-auto md:ml-0"><AccountNav /></div>
+        <WorkspaceFrame header={<header className="workspace-header">
+          <div className="workspace-width workspace-header-row">
+            <Link href="/" className="workspace-brand" aria-label="QuantSignal home">QuantSignal<span aria-hidden="true">✳</span></Link>
+            <Navigation />
+            <div className="workspace-search"><StockSearch /></div>
+            <div className="workspace-account"><AccountNav /></div>
           </div>
         </header>}>
           {children}

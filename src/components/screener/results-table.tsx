@@ -24,10 +24,10 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
   function heading(key: SortKey, label: string, active = false) {
     const selected = state.sort === key;
     const direction = selected ? state.direction === "asc" ? "desc" : "asc" : key === "symbol" ? "asc" : "desc";
-    return <th key={key} scope="col" aria-sort={selected ? state.direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-slate-50 sm:w-48 sm:min-w-48 sm:max-w-48" : ""} ${active ? "bg-teal-50" : ""}`}>
-      <Link href={screenerUrl({ ...state, sort: key, direction })} className="inline-flex min-h-11 items-center rounded hover:text-teal-800">{label}<span aria-hidden="true"> {selected ? state.direction === "asc" ? "↑" : "↓" : "↕"}</span></Link>
+    return <th key={key} scope="col" aria-sort={selected ? state.direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-[var(--paper)] sm:w-48 sm:min-w-48 sm:max-w-48" : ""} ${active ? "column-active" : ""}`}>
+      <Link href={screenerUrl({ ...state, sort: key, direction })} className="sort-link">{label}<span aria-hidden="true"> {selected ? state.direction === "asc" ? "↑" : "↓" : "↕"}</span></Link>
       <ColumnHelp metric={key} />
-      {active && <span className="mt-1 block text-xs text-teal-800">Filter active</span>}
+      {active && <span className="filter-active">Filter active</span>}
     </th>;
   }
   return <>
@@ -35,13 +35,13 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
     <div className="max-h-[70vh] max-w-full overflow-auto overscroll-contain table-surface" role="region" aria-label="Screener results" aria-describedby={scrollHintId} tabIndex={0}>
     <table className="data-table w-full min-w-[1250px] text-left text-sm">
       <caption className="sr-only">Matching securities. Column links sort results and preserve filters. Unavailable values sort last.</caption>
-      <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600"><tr>
+      <thead className="sticky top-0 z-20"><tr>
         {heading("symbol", "Symbol / company")}{heading("price", "Price")}
         {columns.map((column) => heading(column.key, column.label, !!state.numeric[column.key]))}
         {smaFilters.map((key) => heading(key, key === "aboveSma20" ? "Price vs. SMA20" : "Price vs. SMA50", state.sma[key] !== undefined))}
       </tr></thead>
       <tbody className="divide-y divide-slate-100">{rows.map((row) => <tr key={row.symbol}>
-        <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-white px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
+        <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-[var(--paper)] px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
           <SecurityIdentity symbol={row.symbol} name={row.name} />
           <span className="mt-1 block text-xs text-slate-500">{row.metrics.asOf ? `Metrics · ${sessionLabel(row.metrics.asOf)}` : "History unavailable"}</span>
           {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Refresh needs attention</span>}

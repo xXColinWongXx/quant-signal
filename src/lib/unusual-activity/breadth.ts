@@ -13,3 +13,12 @@ export function universeBreadth(rows: readonly ActivityRow[]) {
   }
   return { session, advancing, declining, unchanged, unavailable };
 }
+
+/** Latest-session 1D returns with the same eligibility as `universeBreadth`, ordered for display. Descriptive only. */
+export function sessionReturns(rows: readonly ActivityRow[]) {
+  const { session } = universeBreadth(rows);
+  return rows
+    .filter(row => !row.failed && !!session && row.metrics.asOf === session && row.metrics.return1d.value !== null && Number.isFinite(row.metrics.return1d.value))
+    .map(row => ({ symbol: row.symbol, value: row.metrics.return1d.value as number, flagged: row.anomalies.status === "flagged" }))
+    .sort((a, b) => a.value - b.value || a.symbol.localeCompare(b.symbol));
+}

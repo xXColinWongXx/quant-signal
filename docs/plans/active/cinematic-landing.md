@@ -83,3 +83,43 @@ Comparison: Focus places an enormous headline low/right over a dimensional lands
 ## Review instructions
 
 Open `http://localhost:3100/design/cinematic`. Choose each study and scroll from top to bottom. In Relative scale, change observed volume; in the capability gallery, use pointer, click or keyboard to select a product area. Use Pause motion for the static reading alternative. Choose the opening direction before any production integration. Existing development server was reused, not started or stopped by this task. Nothing committed, pushed, merged, deployed or submitted as a PR.
+
+# Selected direction: Session Archive production implementation
+
+27 November 2026. User approved Session Archive and explicitly authorized integration at `/`, retaining the original previews and prohibiting commits/pushes/PRs. Current branch `feat/session-archive-landing` predates the experiments; restored only the cinematic components, preview routes, plan and screenshot evidence from local `redesign/cinematic-landing`, without changing Git history or staging files.
+
+## Refinement plan
+
+- Keep the dark engraved archive, low-set asymmetric two-line headline and floating observation readout recognizable. Consolidate SVG marks into paths to reduce DOM cost without changing their pattern.
+- Replace the review toolbar with restrained production navigation, existing account/session controls and an always-available motion toggle. Only `/` and `/design/cinematic` bypass the analytical shell.
+- Tie the hero to an off-white observation document with a persistent session-strip motif, scroll-linked settling and staged internal reveals. Introduce a keyboard-accessible observed-volume control backed by the existing calculation.
+- Recompose the explanation around the actual 20-prior/one-observed distinction rather than repeat large slogans and the same chart.
+- Make the product gallery a dark, offset research composition with proper keyboard tabs and concrete miniature evidence views. Explicit links go to unchanged product destinations.
+- Develop the historical scene as a large-scale extraction from the archive: baseline first, observed session second, interpretation last. Native scroll, no wheel interception, full reduced-motion/paused reading alternative.
+- Close on contrasting off-white with a large research statement, clear next step, freshness/limits and an oversized wordmark. No new accent, generated decoration or third-party imagery.
+
+Revisited the live Focus site, especially staggered technical information, poster entry and dark-stage continuity. The original reference findings still apply. Frame-perfect easing and the original proprietary implementation are not claimed. Original preview components remain unchanged to make comparison meaningful. New production component and stylesheet stay independent from experimental styles.
+
+## Refinement pass and validation — 27 November 2026
+
+Reviewed the rendered production page top to bottom at 1440 × 900 and 390 × 844, against the original `/design/cinematic/archive` prototype and the Focus Industries notes above. Earlier session-archive captures remain in `session-archive-review/`.
+
+Corrections made after review:
+- Hero exit is now a continuous handoff instead of a plain scroll-away. A `--hero-progress` scroll variable splits the two headline lines in opposite directions. The archive field scales up and dims, the observation readout rises faster than the field, and the field label and hero footer fade out first. Hover on the readout now moves only the number, so it no longer conflicts with the scroll transform.
+- Replaced the single repeated clip-wipe reveal with two distinct behaviors. Statements reveal line by line inside individual masks, staggered by 110 ms (`lines.tsx`; each line keeps a trailing space for assistive technology). Measurements build session by session, with the observed bar arriving last (session strips and the report's volume study).
+- History scene: moved the large `2.40×` away from the fully grown observed bar, which it collided with at full progress on both desktop and mobile.
+- Method: separated the `+1` from the `20` in the lookback specimen.
+- Mobile: the fixed motion control becomes a 44 px icon button with a visually hidden label, so it no longer covers links and captions.
+- Footer: the oversized wordmark reveals in its own mask, and its mark rotates on hover.
+
+Verified: original prototype routes still render. `/sign-in` and `/learn` keep the workspace header, and only `/` and `/design/cinematic*` bypass it. No horizontal overflow at 390 px. Pause motion turns off pinned/transformed scenes and leaves every reveal visible. No console errors.
+
+Tests: added a Session Archive render test (synthetic labels, real destinations, 120 ÷ 50 = 2.40× calculation, range control, four tabs, delayed-data notice, no prediction language). The shared TSX test loader now stubs CSS Modules and resolves `next/navigation` for source imports. `pnpm lint`, `pnpm typecheck`, `pnpm test` (276 pass) and `pnpm build` pass.
+
+Remaining improvements:
+- Hero → document handoff is still two scenes. A stronger version would extract the highlighted archive column into the bridge session strip.
+- The research gallery's off-white specimen panel is the closest element to a card. Consider integrating the specimens into the graphite field.
+- The mobile hero leaves a gap between the navigation and the field label.
+- Operating-system reduced motion was not toggled in the browser. The media-query path is implemented, and the equivalent manual pause path was exercised.
+- `src/components/landing/signal-landing.tsx` is now unused by `/` but still exists. Remove it, along with its legacy test, once the new landing is accepted.
+- Frame-rate profiling has not been run.

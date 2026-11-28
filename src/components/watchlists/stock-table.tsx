@@ -34,21 +34,21 @@ export function WatchlistStockTable({ id, name, rows }: { id: string; name: stri
     setDirection(next === key ? direction === "asc" ? "desc" : "asc" : next === "symbol" ? "asc" : "desc");
     setKey(next);
   }
-  if (!rows.length) return <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">No stocks saved yet. Use stock search above, open a stock, and choose <strong>Add to watchlist</strong>. <Link href="/screener" className="text-teal-800 underline">Explore supported stocks</Link>.</p>;
+  if (!rows.length) return <p className="watchlist-empty">No stocks saved yet. Use stock search above, open a stock, and choose <strong>Add to watchlist</strong>. <Link href="/screener" className="text-teal-800 underline">Explore supported stocks</Link>.</p>;
   return <>
     <p id={scrollHintId} className="text-xs leading-5 text-slate-500">Scroll horizontally to see all metrics and stock actions. The security column stays visible.</p>
     <div className="max-h-[70vh] max-w-full overflow-auto overscroll-contain table-surface" role="region" aria-label={`${name} stocks`} aria-describedby={scrollHintId} tabIndex={0}>
       <table className="data-table w-full min-w-[900px] text-left text-sm">
         <caption className="sr-only">{name}: saved stocks and daily metrics. Use column buttons to sort. Unavailable values sort last.</caption>
-        <thead className="sticky top-0 z-20 bg-slate-50 text-slate-600"><tr>
-          {columns.map((column) => <th key={column.key} scope="col" aria-sort={key === column.key ? direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${column.key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-slate-50 sm:w-48 sm:min-w-48 sm:max-w-48" : ""}`}>
-            <button className="min-h-11 rounded text-left hover:text-teal-800" onClick={() => sort(column.key)}>{column.label}<span aria-hidden="true"> {key === column.key ? direction === "asc" ? "↑" : "↓" : "↕"}</span></button><ColumnHelp metric={column.key} />
+        <thead className="sticky top-0 z-20"><tr>
+          {columns.map((column) => <th key={column.key} scope="col" aria-sort={key === column.key ? direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${column.key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-[var(--paper)] sm:w-48 sm:min-w-48 sm:max-w-48" : ""}`}>
+            <button className="sort-link min-h-11 text-left" onClick={() => sort(column.key)}>{column.label}<span aria-hidden="true"> {key === column.key ? direction === "asc" ? "↑" : "↓" : "↕"}</span></button><ColumnHelp metric={column.key} />
           </th>)}
           <th scope="col" className="px-4 py-3 font-medium"><MetricHelp id="anomaly" label="Activity" /></th>
           <th scope="col" className="px-4 py-3 font-medium">Manage</th>
         </tr></thead>
         <tbody className="divide-y divide-slate-100">{sortWatchlistRows(rows, key, direction).map((row) => <tr key={row.symbol}>
-          <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-white px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
+          <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-[var(--paper)] px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
             <SecurityIdentity symbol={row.symbol} name={row.name} />
             <span className="mt-1 block text-xs text-slate-500">{row.dataError ? "Data could not load. Refresh to retry." : row.metrics.asOf ? `Metrics · ${sessionLabel(row.metrics.asOf)}` : "History unavailable"}</span>
             {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Refresh needs attention</span>}

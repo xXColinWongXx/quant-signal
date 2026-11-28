@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { mutateWatchlist } from "@/app/watchlist/actions";
 import type { ActionResult, Command } from "@/lib/watchlists/commands";
 
-export const inputClass = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
-export const buttonClass = "rounded-lg bg-teal-800 px-4 py-2 text-sm font-medium text-white hover:bg-teal-900 disabled:opacity-60 disabled:cursor-wait";
+export const inputClass = "archive-input min-h-11";
+export const buttonClass = "archive-button min-h-11";
 
 export function MutationForm({ command, children, label, confirmation, resetOnSuccess, onSaved }: {
   command: Command; children: ReactNode; label: string; confirmation?: string;
@@ -37,12 +37,12 @@ export function MutationForm({ command, children, label, confirmation, resetOnSu
     });
   }
   return (
-    <form onSubmit={submit} aria-label={label} aria-busy={pending} className="space-y-2">
-      <fieldset disabled={pending} className="flex flex-wrap items-end gap-2">
+    <form onSubmit={submit} aria-label={label} aria-busy={pending} className="mutation-form">
+      <fieldset disabled={pending}>
         {children}
         <button className={buttonClass} disabled={pending}>{pending ? "Saving…" : label}</button>
       </fieldset>
-      {result && <p role={result.ok ? "status" : "alert"} className={`text-sm ${result.ok ? "text-teal-800" : "text-red-700"}`}>
+      {result && <p role={result.ok ? "status" : "alert"} className="mutation-result">
         {result.message} {result.unauthenticated && <Link className="underline" href="/sign-in">Sign in</Link>}
       </p>}
     </form>

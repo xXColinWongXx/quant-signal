@@ -1,0 +1,99 @@
+# QuantSignal Design Language
+
+The visual rules for every QuantSignal surface: the landing page, the analytical workspace, education and account pages. The Session Archive landing (`src/components/landing/session-archive/`) is the reference implementation. When a page and this document disagree, the page is wrong.
+
+## 1. Premise
+
+**The data is the artwork.** QuantSignal presents a research archive of market observations. Every visual is built from the material the product actually measures: sessions, volumes, returns, baselines and thresholds. Nothing is decoration laid over it.
+
+The tone is a research instrument publishing its findings: calm, exact, slightly austere, and confident with empty space. It is not a fintech dashboard, a trading terminal or a marketing site.
+
+The language is also an honesty language. Austerity keeps the product from looking like it is selling a signal. Provenance (synthetic vs stored, session date, freshness) and interpretation limits are always visible. Nothing implies prediction.
+
+## 2. Material: stage and paper
+
+Two materials carry every layout.
+
+- **Stage** (`#111111`, raised areas `#242424`): the dark environment the user moves through. It holds navigation, scene openings, statements, transitions and large-scale visuals.
+- **Paper** (`#F2F2EF`): a document laid on the stage. Paper is where evidence is read closely: reports, tables, calculations, forms.
+
+Moving from stage to paper is the main contrast event, so use it deliberately. A paper sheet is a complete object: dateline header, title, body and a footer of provenance and limits. It is never a grid of small cards.
+
+## 3. Colour
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| Ink | `#111111` | Stage; text on paper |
+| Graphite | `#242424` | Raised stage areas, inactive marks on stage |
+| Gray | `#777777` | Rules on paper, secondary marks, disabled |
+| Silver | `#C8C8C8` | Secondary text on stage, hairlines, baselines |
+| Paper | `#F2F2EF` | Documents; primary text on stage |
+
+- Hierarchy comes from value contrast, never hue. Active means the full-contrast value. Inactive means silver on stage and gray on paper.
+- **There is no accent colour.** Do not use blue selection, teal links, orange flags or red/green returns. Sign and status are carried by glyphs (`+` / `−`, `↑` / `↓`), weight, fill versus outline, position relative to a baseline, and words.
+- Any future accent must encode one meaning, such as the observed session versus its baseline, and must be decided explicitly.
+
+## 4. Typography
+
+One family: Geist, with Geist Mono only where tabular alignment truly needs it.
+
+| Role | Size (desktop) | Weight | Tracking / leading |
+| --- | --- | --- | --- |
+| Display (scene headlines, key readings such as `2.40×`) | clamp(64px, 8.7vw, 160px) | 500–550 | −0.055em to −0.075em / 0.9–0.95 |
+| Statement | 32–62px | 400–500 | −0.04em / 1.08–1.15 |
+| Section heading | 38–88px | 500 | −0.055em / ~1 |
+| Subheading | 24–29px | 500 | −0.025em / 1.1 |
+| Body | 15–16px | 400 | normal / 1.5–1.6 |
+| Annotation (labels, datelines, captions, units) | 12–14px | 400 | normal |
+
+- Scale contrast is the drama. Pair very large type with very small annotation and avoid an undifferentiated middle.
+- Headlines are short declarative statements, usually two lines. Do not use italic accent words, exclamation marks or marketing adjectives.
+- Important numbers are objects. Set a reading large and alone, with its unit at about half size (`2.40×`). Use tabular figures for every column of numbers.
+- Annotation is a draughtsman's margin layer. Use forms such as "Session archive / Volume / successive observations" and "Synthetic teaching example" to say what a thing is and where it comes from.
+- Never go below 12px. Interactive text is at least 13px.
+
+## 5. Composition
+
+- **Asymmetry on an offset grid.** Indent headlines, let statements alternate positions and let marginal notes sit in a narrow outer column. Centred symmetric layouts are the exception.
+- **Hairlines, not containers.** Use 1px rules, a single left border to mark a reading, square corners and no shadows. Do not use rounded cards, pills, badges, filled chips or icon boxes.
+- **Vary density.** A sparse statement, then a dense document, then an open scene. Empty space must look chosen. A void that looks like something failed to load is a bug.
+- **Controls are typographic.** Actions are underlined text links, or a label with a `+` / `↓` / `→` glyph on a hairline. There is at most one primary action per view. Tabs are large type with `+` / `−` states. Form fields are bottom-ruled, not boxed.
+- **Bleed and scale.** Visuals may run to the viewport edges. Do not shrink a visual into a frame when it can occupy the scene.
+
+## 6. Data visualisation
+
+- Draw with the archive vocabulary: thin vertical marks, bars, hairline baselines (dashed for reference values) and the single highlighted observation (full-contrast, slightly wider).
+- Every chart states its comparison: what the baseline is, how many sessions it covers and which session is observed. The observed session never sits inside its own baseline.
+- Monochrome encodings: the observation in paper or ink, the baseline in silver or gray, unavailable values as an explicit gap with a label (never zero).
+- Prefer small exact visuals beside their numbers over large decorative charts. Do not use oversized scatterplots, gradients or 3D.
+- Label illustrative data at the point of display ("Synthetic names & values", "Not live market data"). Real data carries its session date and source.
+
+## 7. Motion
+
+- The site is one continuous composition that changes with scroll. Native scroll only, with no scroll-jacking.
+- **Independent layers:** background, headline lines and readings travel at different rates to create depth.
+- **Reveal, don't fade.** Statements rise line by line inside masks (110 ms stagger). Measurements build session by session, with the observation last. Documents settle into place. Easing is long and decelerating, around `cubic-bezier(.16, 1, .3, 1)` over 0.8–1.2 s.
+- **Motion carries order:** baseline → observation → interpretation. Cut any animation that doesn't explain something.
+- **Hover is small and precise:** a short translate, a `+` rotating 90°, an underline drawing in (≈0.3 s).
+- **Analytical pages animate less.** Reserve scroll choreography for scene openings and transitions. Tables, forms and charts respond instantly.
+- Respect `prefers-reduced-motion`. On scroll-choreographed pages, also provide a manual pause. All content must be fully visible without motion.
+
+## 8. Voice
+
+- Short, factual and second person where it helps: "Start with what changed." "Read the difference."
+- Precise labels from METRICS.md (Large Price Move, High Relative Volume). Do not use "signal", "whale", "smart money", "institutional" or "bullish".
+- A ranking is not a flag. Historical outcomes are not forecasts. Say so where confusion is possible.
+
+## 9. Translating the language to the analytical workspace
+
+Decisions (27 November 2026): the workspace uses **paper on stage**, signs are **strict monochrome**, and the rollout is **shared foundation first, then page by page** with a rendered review after each.
+
+- The workspace is the same building as the landing, with brighter reading rooms. Each route opens on the stage with an annotated header (route name, session date, provenance), then hands over to paper for reading-heavy evidence.
+- Tables are paper documents: hairline row rules, tabular figures, sign glyphs instead of colour, and an explicit "Unavailable" in place of blanks.
+- The "flagged" status is typographic: full-contrast weight plus rule names, with a left rule on the row or reading. It never uses colour.
+- Charts follow §6. Lightweight Charts must be themed to the palette (ink and silver series, hairline grid, no coloured candles).
+- Navigation matches the landing: wordmark with `✳`, small text links, underline-on-hover, account link at the right. There is no boxed white header bar.
+
+## 10. Prohibited
+
+Generic SaaS feature grids, rounded cards and badges, gradients, glows, glass, 3D objects or abstract sculptures, generated or arbitrary background shapes, floating dashboard mock-ups, oversized scatterplots, single italic accent words, coloured status chips, and red/green as the only carrier of sign.

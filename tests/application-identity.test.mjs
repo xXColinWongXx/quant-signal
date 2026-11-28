@@ -7,7 +7,6 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 const {ActivityMap}=await import('../src/components/market/activity-map.tsx');
 const {BaselineLab}=await import('../src/components/education/baseline-lab.tsx');
-const {SignalLanding}=await import('../src/components/landing/signal-landing.tsx');
 const date='2026-11-23';
 const row=(symbol,z,volume,dateValue=date)=>({symbol,name:symbol,failed:false,metrics:{asOf:dateValue,return1d:{value:.01},relativeVolume:{value:volume}},anomalies:{asOf:dateValue,status:'flagged',reasons:[{label:'Large Price Move'}],rules:[{id:'returnZScore',result:{value:z}}]}});
 test('activity map excludes missing, failed and mixed-session observations without fake zeros',()=>{
@@ -31,10 +30,19 @@ test('evidence ordering ignores stale-session rows and breaks equal deviations b
  const brief={session:date,entries,changes:{returnZScore:[],relativeVolume:[],volatilityPercentile:[],return20d:[]}};
  assert.deepEqual(prioritizeBrief(brief,3,[row('A',-3,2),row('B',3,3),row('C',3,3),row('OLD',99,99,'2026-11-20')]).map(x=>x.entry.symbol),['B','C','A']);
 });
-test('landing teaches through explicitly synthetic data and keeps real navigation separate',()=>{
- const html=renderToStaticMarkup(createElement(SignalLanding));
- assert.match(html,/Synthetic teaching data/);assert.match(html,/href="\/market"/);assert.match(html,/href="\/watchlist"/);assert.doesNotMatch(html,/<canvas|<em>|live market/);
- const lab=renderToStaticMarkup(createElement(BaselineLab));assert.match(lab,/type="range"/);assert.match(lab,/3.97σ/);assert.match(lab,/0.99σ/);assert.match(lab,/learn\/glossary#returnZScore/);
+test('baseline lab teaches with labelled synthetic data and the shared engine',()=>{
+ const lab=renderToStaticMarkup(createElement(BaselineLab));assert.match(lab,/type="range"/);assert.match(lab,/3.97σ/);assert.match(lab,/0.99σ/);assert.match(lab,/learn\/glossary#returnZScore/);assert.match(lab,/Synthetic teaching data/);assert.doesNotMatch(lab,/#[0-9a-f]{6}/i,'lab colours come from the design tokens');
+});
+test('Session Archive landing labels illustrative data, links to real destinations and keeps the calculation consistent',async()=>{
+ const {SessionArchive}=await import('../src/components/landing/session-archive/session-archive.tsx');
+ const html=renderToStaticMarkup(createElement(SessionArchive));
+ assert.match(html,/Synthetic visual study/);assert.match(html,/Not live market data/);assert.match(html,/Synthetic teaching example/);assert.match(html,/Synthetic names &amp; values/);
+ for (const href of ['/market','/screener','/watchlist','/learn','/learn/glossary#relativeVolume','/learn#limits']) assert.match(html,new RegExp(`href="${href}"`));
+ assert.match(html,/120 ÷ 50 = 2.40×/);assert.match(html,/type="range"[^>]*min="40"[^>]*max="120"/);
+ assert.match(html,/role="tablist"/);assert.equal((html.match(/role="tab"/g)||[]).length,4);
+ assert.match(html,/Pause motion/);assert.match(html,/Data is delayed or end-of-day/);
+ assert.doesNotMatch(html,/<canvas|<em>|NaN|Infinity|institutional|guarantee/i);
+ assert.match(html,/Measure the activity\. <\/span>/,'masked lines keep a word boundary for assistive technology');
 });
 
 test('filter categories retain inactive inputs in the form and expose tab relationships',async()=>{
