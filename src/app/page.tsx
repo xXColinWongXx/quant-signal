@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SignalLanding } from "@/components/landing/signal-landing";
+import { SessionArchive } from "@/components/landing/session-archive/session-archive";
 
 
 export const metadata: Metadata = {
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <SignalLanding />;
+  return <SessionArchive />;
 }
