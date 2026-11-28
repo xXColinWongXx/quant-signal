@@ -7,9 +7,13 @@ import ts from "typescript";
 const sourceRoot = new URL("../../src/", import.meta.url);
 const require = createRequire(import.meta.url);
 const nextLinkUrl = pathToFileURL(require.resolve("next/link")).href;
+const nextNavigationUrl = pathToFileURL(require.resolve("next/navigation")).href;
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "next/link") return nextResolve(nextLinkUrl, context);
+    if (specifier === "next/navigation" && context.parentURL?.startsWith(sourceRoot.href)) return nextResolve(nextNavigationUrl, context);
+    // CSS Modules resolve to their own class names so markup can be asserted without a bundler.
+    if (specifier.endsWith(".module.css")) return { shortCircuit: true, url: "data:text/javascript,export default new Proxy({},{get:(_,key)=>typeof key==='string'?key:undefined})" };
     let target;
     if (specifier.startsWith("@/")) target = new URL(specifier.slice(2), sourceRoot);
     else if (specifier.startsWith(".") && context.parentURL?.startsWith(sourceRoot.href)) target = new URL(specifier, context.parentURL);

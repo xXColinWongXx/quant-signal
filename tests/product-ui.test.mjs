@@ -3,7 +3,7 @@ import test from 'node:test';
 import './helpers/register-tsx.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { universeBreadth } from '../src/lib/unusual-activity/breadth.ts';
+import { sessionReturns, universeBreadth } from '../src/lib/unusual-activity/breadth.ts';
 const { ActivityBadges, MetricValue, PercentileScale } = await import('../src/components/market/presentation.tsx');
 const render = (component, props) => renderToStaticMarkup(createElement(component, props));
 test('breadth counts only finite latest-session returns without mutating rows', () => {
@@ -76,4 +76,33 @@ test('chart retains the full session domain when edge closes are missing', () =>
  assert.match(html,/Close unavailable/);
  assert.match(html,/4 daily observations/);
  assert.ok(!html.includes('<polyline'));
+});
+
+test('session field draws only latest-session finite returns, ordered, with engine flags and no mutation', () => {
+ const row = (symbol, value, date='2026-10-20', failed=false, status='not_flagged') => ({ symbol, failed, metrics:{asOf:date,return1d:{value}}, anomalies:{status} });
+ const rows=[row('B',.02),row('A',-.03,'2026-10-20',false,'flagged'),row('C',.02),row('OLD',.5,'2026-10-19'),row('FAIL',.1,'2026-10-20',true),row('NULL',null),row('INF',Infinity)];
+ const before=structuredClone(rows);
+ assert.deepEqual(sessionReturns(rows),[{symbol:'A',value:-.03,flagged:true},{symbol:'B',value:.02,flagged:false},{symbol:'C',value:.02,flagged:false}]);
+ const breadth=universeBreadth(rows);assert.equal(sessionReturns(rows).length,breadth.advancing+breadth.declining+breadth.unchanged);
+ assert.deepEqual(rows,before);assert.deepEqual(sessionReturns([]),[]);
+});
+
+test('stock volume study derives its baseline from the engine ratio and never fabricates volume', async () => {
+ const { StockVolumeStudy } = await import('../src/components/stock-volume-study.tsx');
+ const history = Array.from({length:25},(_,i)=>({date:`2026-10-${String(i+1).padStart(2,'0')}`,volume:i===24?120:i===10?null:50}));
+ const html = renderToStaticMarkup(createElement(StockVolumeStudy,{history,relativeVolume:2.4}));
+ assert.equal((html.match(/<rect/g)||[]).length,20);assert.match(html,/volume-gap/);assert.match(html,/prior mean 50 shares, relative volume 2.40×/);assert.match(html,/volume-baseline/);
+ const missing = renderToStaticMarkup(createElement(StockVolumeStudy,{history,relativeVolume:null}));
+ assert.match(missing,/Relative volume unavailable · no baseline drawn/);assert.doesNotMatch(missing,/volume-baseline/);
+ assert.match(renderToStaticMarkup(createElement(StockVolumeStudy,{history:history.slice(0,5),relativeVolume:2})),/fewer than 21 stored sessions/);
+});
+
+test('screener census shows every screened security once, matches first, unavailable never as a result', async () => {
+ const { ScreenerCensus } = await import('../src/components/screener/census.tsx');
+ const row = symbol => ({ symbol });
+ const results = { matches:[row('B'),row('A')], excluded:[{row:row('D'),status:'unavailable'},{row:row('C'),status:'no_match'},{row:row('E'),status:'failed'}], counts:{total:5,nonMatching:1,unavailable:1,failed:1} };
+ const html = renderToStaticMarkup(createElement(ScreenerCensus,{results}));
+ assert.deepEqual([...html.matchAll(/data-status="([a-z_]+)"/g)].map(m=>m[1]),['match','match','no_match','unavailable','failed']);
+ assert.deepEqual([...html.matchAll(/href="\/stocks\/([A-Z])"/g)].map(m=>m[1]),['B','A','C','D','E']);
+ assert.match(html,/5 securities screened: 2 match, 1 do not match, 1 lack an active filter’s data, 1 failed to load/);
 });

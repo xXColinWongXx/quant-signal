@@ -37,7 +37,7 @@ test("responsive filter controls retain every input, URL values, and reset navig
   const params = { return20d: "10", return20dOp: "lt", aboveSma20: "true" };
   const html = render(ScreenerFilterForm, { params, state: parseScreenerQuery(params).state, errors: [] });
   assert.match(html, /method="get"/);
-  assert.match(html, /grid-cols-\[minmax\(0,3fr\)_minmax\(0,2fr\)\]/);
+  assert.equal((html.match(/class="condition-inputs"/g) ?? []).length, 6, "each numeric condition pairs comparison and threshold in one responsive row");
   assert.equal((html.match(/inputMode="decimal"/g) ?? []).length, 2);
   for (const key of ["return1d", "return20d", "relVolume", "volatility", "returnZScore", "volumeZScore", "aboveSma20", "aboveSma50"]) {
     assert.ok(html.includes('name="' + key + '"'));
