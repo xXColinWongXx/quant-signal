@@ -17,6 +17,8 @@ import { StockActivityMetrics } from "@/components/market/stock-activity-metrics
 import { StockMetrics } from "@/components/stock-metrics";
 import { calculateMetrics } from "@/lib/metrics";
 import { PriceChart } from "@/components/price-chart";
+import { ArchiveStatement } from "@/components/archive-state";
+import { StockVolumeStudy } from "@/components/stock-volume-study";
 import { getStockPrices } from "@/lib/market-data/service";
 import { dailyChange } from "@/lib/market-data/prices";
 import { MarketDataNotice } from "@/components/market-data-notice";
@@ -34,7 +36,7 @@ export default async function StockPage({ params }: Props) {
   const stock = await findStock((await params).symbol);
   if (!stock) {
     if (!isSupportedSymbol((await params).symbol)) notFound();
-    return <section role="status"><h1 className="text-2xl font-semibold">Market data unavailable</h1><p className="mt-3">Reference data has not been loaded for this supported security.</p></section>;
+    return <ArchiveStatement role="status" area="Stock analysis / Unavailable" title="Market data unavailable."><p>Reference data has not been loaded for this supported security.</p></ArchiveStatement>;
   }
 
   const data = await getStockPrices(stock.symbol);
@@ -44,31 +46,43 @@ export default async function StockPage({ params }: Props) {
   const money = new Intl.NumberFormat("en-US", { style: "currency", currency: data.currency });
   const signed = (value: number) => `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(2)}`;
 
+  const flagged = anomalies.status === "flagged" && anomalies.asOf === metrics.asOf;
   return (
-    <div className="space-y-5">
-      <header className="security-header">
-      <div>
-
-        <h1 className="text-3xl font-semibold tracking-tight">{stock.symbol}</h1>
-        <p className="mt-2 text-slate-600">{stock.name}</p>
-      </div>
-      <section aria-label="Price quote" className="quote-block">
-        <h2 className="text-sm font-medium text-slate-500">Latest daily close · {data.currency}</h2><MetricHelp id="price" label="About the close" />
-        {data.quote ? (
-          <div className="security-quote">
-            <p className="price numeric">{money.format(data.quote.price)}</p>
-            {change ? (
-              <p className={`text-sm font-medium tabular-nums ${change.amount < 0 ? "text-red-700" : change.amount > 0 ? "text-teal-700" : "text-slate-600"}`}>
-                {signed(change.amount)} {data.currency} ({signed(change.percent)}%) <span className="font-normal text-slate-500">1D</span>
-              </p>
-            ) : <p className="mt-3 text-sm text-slate-500">Daily change unavailable.</p>}
-            <p className="w-full text-xs text-slate-500">Latest stored session · {sessionLabel(data.quote.asOf)}</p>
+    <div className="stock-page archive-page">
+      <section className="stock-opening" aria-labelledby="stock-heading">
+        <header className="stock-dateline">
+          <span>Stock analysis / {stock.name}</span>
+          <span>{metrics.asOf ? <>Latest stored session · <time dateTime={metrics.asOf}>{sessionLabel(metrics.asOf)}</time></> : "No stored session"} · Daily / EOD · {data.currency}</span>
+          <div className="stock-save"><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
+        </header>
+        <div className="security-header">
+          <div className="stock-identity">
+            <h1 id="stock-heading">{stock.symbol}</h1>
+            <p>{stock.name}</p>
           </div>
-        ) : <p className="mt-3 text-slate-600">No price data available for this security. Historical data has not been loaded yet.</p>}
-      <MetricHelp id="dailyChange" label="About daily change" />
+          <section aria-label="Price quote" className="quote-block">
+            <h2>Latest daily close · {data.currency}</h2>
+            {data.quote ? (
+              <div className="security-quote">
+                <p className="price numeric">{money.format(data.quote.price)}</p>
+                {change ? (
+                  <p className="quote-change numeric">
+                    {signed(change.amount)} {data.currency} ({signed(change.percent)}%) <span>1D</span>
+                  </p>
+                ) : <p className="quote-change">Daily change unavailable.</p>}
+                <p className="quote-session">Latest stored session · {sessionLabel(data.quote.asOf)}</p>
+              </div>
+            ) : <p className="quote-change">No price data available for this security. Historical data has not been loaded yet.</p>}
+            <div className="quote-help"><MetricHelp id="price" label="About the close" /><MetricHelp id="dailyChange" label="About daily change" /></div>
+          </section>
+        </div>
+        <div className="stock-status">
+          <p data-flagged={flagged}>{flagged ? <>◆ {anomalies.reasons.map(reason => reason.label).join(" / ")}</> : anomalies.status === "not_flagged" ? "No configured condition met in the latest session" : anomalies.status === "incomplete" ? "No configured condition met · some checks unavailable" : "Activity assessment unavailable"}</p>
+          <a href="#activity-evidence-title">Read the evidence <span aria-hidden="true">↓</span></a>
+        </div>
+        <StockVolumeStudy history={data.history} relativeVolume={metrics.relativeVolume.value} />
       </section>
-      <div><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
-      </header>
+      <div className="stock-sheet">
       <MarketDataNotice freshness={data.freshness} contextSession={data.quote?.asOf} />
       <div className="security-workspace">
       <div className="analysis-primary">
@@ -81,10 +95,11 @@ export default async function StockPage({ params }: Props) {
 
     <HistoricalContext report={historicalContext(data.history, metrics.asOf, { metrics, anomalies })} />
     <nav className="reference-links" aria-label="Analysis reference"><Link href="/learn#reading">Read the evidence</Link><Link href="/learn/glossary">Metric definitions</Link></nav>
-      <details className="border-t border-slate-200 py-3 text-xs">
-        <summary className="cursor-pointer font-medium text-teal-800">Activity calculation and rule details</summary>
+      <details className="stock-diagnostics">
+        <summary>Activity calculation and rule details</summary>
         <div className="mt-4"><StockAnomalies snapshot={anomalies} /></div>
       </details>
+      </div>
     </div>
   );
 }
