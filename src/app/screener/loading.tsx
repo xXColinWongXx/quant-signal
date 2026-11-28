@@ -1,2 +1,2 @@
 import { WorkspaceLoading } from "@/components/market/loading-state";
-export default function Loading() { return <WorkspaceLoading title="Loading screener" message="Loading tracked stocks and checking your filters…" />; }
+export default function Loading() { return <WorkspaceLoading area="Screener / Tracked universe" title="Screener" message="Loading tracked stocks and checking your filters…" />; }
