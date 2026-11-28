@@ -43,3 +43,7 @@ next-env.d.ts
 
 # Private/local project reference
 .local/
+
+# Local design reference videos
+/docs/design-references/*.mov
+/docs/design-references/*.mp4
