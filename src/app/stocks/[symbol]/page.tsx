@@ -21,6 +21,7 @@ import { ArchiveStatement } from "@/components/archive-state";
 import { StockVolumeStudy } from "@/components/stock-volume-study";
 import { getStockPrices } from "@/lib/market-data/service";
 import { dailyChange } from "@/lib/market-data/prices";
+import { directionClass } from "@/lib/semantic-colors";
 import { MarketDataNotice } from "@/components/market-data-notice";
 import { isSupportedSymbol } from "@/lib/stocks/universe";
 import { findStock } from "@/lib/stocks/catalog";
@@ -66,7 +67,7 @@ export default async function StockPage({ params }: Props) {
               <div className="security-quote">
                 <p className="price numeric">{money.format(data.quote.price)}</p>
                 {change ? (
-                  <p className="quote-change numeric">
+                  <p className={`quote-change numeric ${directionClass(change.amount)}`}>
                     {signed(change.amount)} {data.currency} ({signed(change.percent)}%) <span>1D</span>
                   </p>
                 ) : <p className="quote-change">Daily change unavailable.</p>}
