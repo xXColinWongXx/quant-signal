@@ -25,7 +25,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
     const selected = state.sort === key;
     const direction = selected ? state.direction === "asc" ? "desc" : "asc" : key === "symbol" ? "asc" : "desc";
     return <th key={key} scope="col" aria-sort={selected ? state.direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-[var(--paper)] sm:w-48 sm:min-w-48 sm:max-w-48" : ""} ${active ? "column-active" : ""}`}>
-      <Link href={screenerUrl({ ...state, sort: key, direction })} className="sort-link">{label}<span aria-hidden="true"> {selected ? state.direction === "asc" ? "↑" : "↓" : "↕"}</span></Link>
+      <Link href={screenerUrl({ ...state, sort: key, direction })} className="sort-link"><span className="sort-label">{label.split(" · ").map((part, index) => <span key={part}>{index > 0 && " · "}<span className="whitespace-nowrap">{part}</span></span>)}</span><span aria-hidden="true"> {selected ? state.direction === "asc" ? "↑" : "↓" : "↕"}</span></Link>
       <ColumnHelp metric={key} />
       {active && <span className="filter-active">Filter active</span>}
     </th>;
