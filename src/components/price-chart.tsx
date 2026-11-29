@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { IChartApi, ISeriesApi, Time } from "lightweight-charts";
 import { chartWindow, chartSeries, type ChartRange } from "@/lib/market-data/chart-view";
 import type { PricePoint } from "@/lib/market-data/prices";
+import { directionColors } from "@/lib/semantic-colors";
 
 export function PriceChart({ history, symbol, currency = "USD" }: { history: PricePoint[]; symbol: string; currency?: string }) {
   const [range, setRange] = useState<ChartRange>("3M");
@@ -39,7 +40,7 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
       });
       const points = chartWindow(history, range);
       const data = chartSeries(points);
-      const series = style === "candles" ? chart.addSeries(CandlestickSeries, { upColor: "#f2f2ef", downColor: "#111111", borderUpColor: "#111111", borderDownColor: "#111111", wickUpColor: "#111111", wickDownColor: "#111111", borderVisible: true }) : chart.addSeries(LineSeries, { color: "#111111", lineWidth: 2, priceLineVisible: true, crosshairMarkerRadius: 4 });
+      const series = style === "candles" ? chart.addSeries(CandlestickSeries, { upColor: "#f2f2ef", downColor: directionColors.paper.down, borderUpColor: directionColors.paper.up, borderDownColor: directionColors.paper.down, wickUpColor: directionColors.paper.up, wickDownColor: directionColors.paper.down, borderVisible: true, priceLineColor: "#111111" }) : chart.addSeries(LineSeries, { color: "#111111", lineWidth: 2, priceLineVisible: true, crosshairMarkerRadius: 4 });
       series.setData(style === "candles" ? data.candles : data.line);
       if (data.volume.some(point => "value" in point)) {
         const volume = chart.addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: false }, 1);
@@ -78,7 +79,7 @@ export function PriceChart({ history, symbol, currency = "USD" }: { history: Pri
     <p className="sr-only" role="status">{selected?.date}: {selected?.close == null ? "Close unavailable" : `close ${price(selected.close)} ${currency}`}</p>
     {available !== window.length && <p className="px-4 text-xs text-amber-800">Some closes are missing; inspect the data table for unavailable sessions.</p>}
     {style === "candles" && window.some(point => point.open == null || point.high == null || point.low == null) && <p className="px-4 text-xs text-amber-800">Some OHLC values are missing; those candles are unavailable.</p>}
-    <div className="chart-foot"><div className="flex flex-wrap justify-between gap-2"><span>{window.length} daily observations · Drag to pan · Scroll to zoom · Arrow keys to inspect</span><span>Missing observations stay unavailable</span></div>
+    <div className="chart-foot"><div className="flex flex-wrap justify-between gap-2"><span>{window.length} daily observations · Drag to pan · Scroll to zoom · Arrow keys to inspect</span><span>Missing observations stay unavailable</span></div><p className="chart-key">{style === "candles" ? "Candles and volume" : "Volume bars"}: green when a session closed at or above its open, red when it closed below. The 1D return compares with the previous close, so the two can differ.</p>
       <details className="mt-2"><summary className="w-fit text-teal-800">View price data</summary><div className="max-h-60 overflow-auto" tabIndex={0} role="region" aria-label={`${symbol} price observations`}><table className="data-table w-full"><caption className="sr-only">{symbol} daily prices for {range}</caption><thead><tr><th scope="col">Date</th><th scope="col"><MetricHelp id="price" label={`Close (${currency})`} /></th><th scope="col"><MetricHelp id="volume" /></th></tr></thead><tbody>{window.map(point => <tr key={point.date}><th scope="row" className="text-left font-normal">{point.date}</th><td>{price(point.close)}</td><td>{point.volume?.toLocaleString("en-US") ?? "Unavailable"}</td></tr>)}</tbody></table></div></details>
       <p className="mt-2 text-[10px]">TradingView Lightweight Charts™ · Copyright (с) 2025 TradingView, Inc. <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="underline">TradingView</a></p>
     </div>
