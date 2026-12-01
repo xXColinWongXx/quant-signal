@@ -23,8 +23,8 @@ test('metric help exposes units and historical comparison without adding signals
   assert.match(html, /Learn how these measurements fit together/);
 });
 test('zero and unavailable returns have no directional styling and percentile is not a score', () => {
-  for (const value of [0,null]) assert.doesNotMatch(render(MetricValue,{value,format:'return'}), /text-teal-800|text-red-700/);
-  assert.match(render(MetricValue,{value:-.1,format:'return'}), /text-red-700/);
+  for (const value of [0,null]) assert.doesNotMatch(render(MetricValue,{value,format:'return'}), /value-up|value-down/);
+  assert.match(render(MetricValue,{value:-.1,format:'return'}), /value-down/);
   assert.match(render(PercentileScale,{value:1}), /Percentile · 1.0/);
   assert.doesNotMatch(render(PercentileScale,{value:1}), /1.0th/);
 });

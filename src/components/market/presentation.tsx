@@ -1,9 +1,11 @@
 import type { AnomalySnapshot } from "@/lib/anomalies";
 import { formatActivityValue, type ActivityFormat } from "@/lib/unusual-activity/formatting";
+import { directionClass } from "@/lib/semantic-colors";
 
 export function MetricValue({ value, format, currency = "USD" }: { value: number | null; format: ActivityFormat; currency?: string }) {
-  const direction = format === "return" && value !== null ? value > 0 ? "text-teal-800" : value < 0 ? "text-red-700" : "" : "";
-  return <span className={`numeric ${direction}`}>{formatActivityValue(value, format, currency)}</span>;
+  // Only returns carry direction colour; ratios, z-scores, volatility and percentiles stay neutral.
+  const direction = format === "return" ? directionClass(value) : "";
+  return <span className={direction ? `numeric ${direction}` : "numeric"}>{formatActivityValue(value, format, currency)}</span>;
 }
 
 export function ActivityBadges({ snapshot }: { snapshot?: AnomalySnapshot }) {

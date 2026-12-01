@@ -13,6 +13,7 @@ import type { WatchlistRow } from "@/lib/watchlists/rows";
 import { sortWatchlistRows, type SortDirection, type SortKey } from "@/lib/watchlists/sorting";
 import type { MetricResult } from "@/lib/metrics/types";
 import { MutationForm } from "./mutation-form";
+import { directionClass } from "@/lib/semantic-colors";
 
 const columns: { key: SortKey; label: string }[] = [
   { key: "symbol", label: "Symbol / company" }, { key: "price", label: "Price" },
@@ -23,7 +24,7 @@ const percent = new Intl.NumberFormat("en-US", { style: "percent", minimumFracti
 const signedPercent = new Intl.NumberFormat("en-US", { style: "percent", signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function MetricCell({ result, format, signed = false }: { result: MetricResult; format: (value: number) => string; signed?: boolean }) {
   return result.value === null ? <UnavailableValue reason={unavailableMessage(result.reason)} />
-    : <span className={`tabular-nums ${signed ? result.value > 0 ? "text-teal-800" : result.value < 0 ? "text-red-700" : "" : ""}`}>{format(result.value)}</span>;
+    : <span className={`tabular-nums ${signed ? directionClass(result.value) : ""}`}>{format(result.value)}</span>;
 }
 
 export function WatchlistStockTable({ id, name, rows }: { id: string; name: string; rows: WatchlistRow[] }) {

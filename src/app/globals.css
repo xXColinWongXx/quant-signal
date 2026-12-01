@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Evidence workspace in the Session Archive language: paper documents on a dark stage. */
-:root { color-scheme:light; --ink:#111111; --graphite:#242424; --gray:#777777; --silver:#c8c8c8; --paper:#f2f2ef; --paper-shade:#e8e8e4; --background:var(--ink); --foreground:var(--ink); --surface:var(--paper); --line:var(--silver); --muted:#555555; --accent:var(--ink); --selection:var(--ink); --positive:var(--ink); --negative:var(--ink); --forest:var(--ink); --sage:var(--paper-shade); --type-meta:.8125rem; --type-body:.9375rem; --type-section:1.125rem; --type-value:1.25rem; --type-title:2rem; --workspace-gap:24px; --ease-archive:cubic-bezier(.16,1,.3,1); }
+:root { color-scheme:light; --ink:#111111; --graphite:#242424; --gray:#777777; --silver:#c8c8c8; --paper:#f2f2ef; --paper-shade:#e8e8e4; --background:var(--ink); --foreground:var(--ink); --surface:var(--paper); --line:var(--silver); --muted:#555555; --accent:var(--ink); --selection:var(--ink); --up-stage:#78b69a; --down-stage:#d48080; --up-paper:#2b6e50; --down-paper:#a33f3c; --up:var(--up-paper); --down:var(--down-paper); --forest:var(--ink); --sage:var(--paper-shade); --type-meta:.8125rem; --type-body:.9375rem; --type-section:1.125rem; --type-value:1.25rem; --type-title:2rem; --workspace-gap:24px; --ease-archive:cubic-bezier(.16,1,.3,1); }
 /* Session Archive is strictly monochrome: every legacy hue resolves to the ink/paper scale. See docs/DESIGN_LANGUAGE.md. */
 @theme inline { --color-background:var(--background); --color-foreground:var(--foreground); --font-sans:var(--font-geist-sans); --font-mono:var(--font-geist-mono); --color-slate-50:#f2f2ef; --color-slate-100:#e8e8e4; --color-slate-200:#c8c8c8; --color-slate-300:#b4b4b1; --color-slate-400:#8a8a88; --color-slate-500:#666666; --color-slate-600:#555555; --color-slate-700:#3a3a3a; --color-slate-800:#242424; --color-slate-900:#1a1a1a; --color-slate-950:#111111; --color-teal-50:#e8e8e4; --color-teal-100:#e8e8e4; --color-teal-200:#c8c8c8; --color-teal-300:#b4b4b1; --color-teal-400:#8a8a88; --color-teal-500:#111111; --color-teal-600:#111111; --color-teal-700:#111111; --color-teal-800:#111111; --color-teal-900:#111111; --color-teal-950:#111111; --color-red-50:#e8e8e4; --color-red-100:#e8e8e4; --color-red-200:#c8c8c8; --color-red-300:#b4b4b1; --color-red-400:#8a8a88; --color-red-500:#111111; --color-red-600:#111111; --color-red-700:#111111; --color-red-800:#111111; --color-red-900:#111111; --color-red-950:#111111; --color-amber-50:#e8e8e4; --color-amber-100:#e8e8e4; --color-amber-200:#c8c8c8; --color-amber-300:#b4b4b1; --color-amber-400:#8a8a88; --color-amber-500:#111111; --color-amber-600:#111111; --color-amber-700:#111111; --color-amber-800:#111111; --color-amber-900:#111111; --color-amber-950:#111111; --color-green-50:#e8e8e4; --color-green-100:#e8e8e4; --color-green-200:#c8c8c8; --color-green-300:#b4b4b1; --color-green-400:#8a8a88; --color-green-500:#111111; --color-green-600:#111111; --color-green-700:#111111; --color-green-800:#111111; --color-green-900:#111111; --color-green-950:#111111; --color-emerald-50:#e8e8e4; --color-emerald-100:#e8e8e4; --color-emerald-200:#c8c8c8; --color-emerald-300:#b4b4b1; --color-emerald-400:#8a8a88; --color-emerald-500:#111111; --color-emerald-600:#111111; --color-emerald-700:#111111; --color-emerald-800:#111111; --color-emerald-900:#111111; --color-emerald-950:#111111; --color-blue-50:#e8e8e4; --color-blue-100:#e8e8e4; --color-blue-200:#c8c8c8; --color-blue-300:#b4b4b1; --color-blue-400:#8a8a88; --color-blue-500:#111111; --color-blue-600:#111111; --color-blue-700:#111111; --color-blue-800:#111111; --color-blue-900:#111111; --color-blue-950:#111111; --color-sky-50:#e8e8e4; --color-sky-100:#e8e8e4; --color-sky-200:#c8c8c8; --color-sky-300:#b4b4b1; --color-sky-400:#8a8a88; --color-sky-500:#111111; --color-sky-600:#111111; --color-sky-700:#111111; --color-sky-800:#111111; --color-sky-900:#111111; --color-sky-950:#111111; --color-orange-50:#e8e8e4; --color-orange-100:#e8e8e4; --color-orange-200:#c8c8c8; --color-orange-300:#b4b4b1; --color-orange-400:#8a8a88; --color-orange-500:#111111; --color-orange-600:#111111; --color-orange-700:#111111; --color-orange-800:#111111; --color-orange-900:#111111; --color-orange-950:#111111; --color-rose-50:#e8e8e4; --color-rose-100:#e8e8e4; --color-rose-200:#c8c8c8; --color-rose-300:#b4b4b1; --color-rose-400:#8a8a88; --color-rose-500:#111111; --color-rose-600:#111111; --color-rose-700:#111111; --color-rose-800:#111111; --color-rose-900:#111111; --color-rose-950:#111111; --radius-xs:0; --radius-sm:0; --radius-md:0; --radius-lg:0; --radius-xl:0; --radius-2xl:0; --radius-3xl:0; }
 body { background:var(--background); color:var(--foreground); font-family:var(--font-geist-sans),Arial,sans-serif; font-size:15px; line-height:1.5; }
@@ -12,7 +12,9 @@ button,summary { cursor:pointer; } button:disabled { cursor:not-allowed; }
 input,select { accent-color:var(--selection); color:var(--foreground); } input::placeholder { color:var(--muted); }
 summary { min-height:32px; } details[open]>summary { margin-bottom:10px; }
 .numeric,.data-table,.activity-table,.security-quote { font-variant-numeric:tabular-nums lining-nums; }
-.sign-positive,.text-teal-700 { color:var(--positive); }.sign-negative,.text-red-700,.text-red-800 { color:var(--negative); }
+/* Semantic direction colour (DESIGN_LANGUAGE §3.1): price direction only, always alongside its printed sign. */
+.value-up { color:var(--up); }.value-down { color:var(--down); }
+:is(.market-opening,.stock-opening) { --up:var(--up-stage); --down:var(--down-stage); }
 .text-amber-800,.text-amber-900,.text-amber-950 { color:#111111; }.bg-amber-50,.bg-amber-100 { background:#e8e8e4; }
 .workspace-header { background:transparent; border-bottom:1px solid var(--line); position:relative; z-index:20; }
 .workspace-width { width:100%; max-width:1800px; padding-inline:clamp(20px,3vw,48px); margin-inline:auto; }
@@ -117,7 +119,6 @@ summary { min-height:32px; } details[open]>summary { margin-bottom:10px; }
 .brief-quiet { padding:20px 0; font-size:16px; }
 /* The introduction teaches the same comparison used in the workspace. */
 
-.numeric.text-teal-800,.tabular-nums.text-teal-800 { color:var(--positive); }
 .map-mobile-scale { display:none; }
 @media(max-width:600px) { .map-mobile-scale { display:block; font-size:12px; color:var(--muted); }.map-canvas text { display:none; }.map-canvas .selected-map-label { display:block; font-size:14px; }.map-canvas svg { min-height:180px; }.lab-comparison svg text { font-size:15px; } }
 
@@ -190,6 +191,8 @@ h1,h2,h3 { letter-spacing:-.035em!important; font-weight:500!important; }
 .metric-help-content { border-left:1px solid var(--ink)!important; border-top:0!important; padding:4px 0 4px 16px!important; }
 
 /* Links, controls and forms: typographic, square, ruled. */
+.reference-links { display:flex; flex-wrap:wrap; gap:12px 28px; }
+.data-notice summary { list-style:none; }.data-notice summary::-webkit-details-marker { display:none; }.data-notice summary::after { content:"+"; margin-left:10px; font-size:15px; font-weight:300; }.data-notice details[open]>summary::after { content:"−"; }
 .workspace-main a[class*="text-teal"],.workspace-main .reference-links a { color:var(--ink); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; }
 .workspace-main button[class*="bg-teal"],.workspace-main a[class*="bg-teal"],.primary-action { background:var(--ink)!important; color:var(--paper)!important; border-radius:0; padding:12px 20px; min-height:44px; font-weight:450; transition:background .3s; }
 .workspace-main button[class*="bg-teal"]:hover,.workspace-main a[class*="bg-teal"]:hover,.primary-action:hover { background:var(--graphite)!important; }
@@ -209,7 +212,7 @@ input,select { accent-color:var(--ink); }
 .security-link:hover { color:var(--ink); }
 
 /* Signs and status are typographic in strict monochrome. */
-.sign-positive,.sign-negative,.text-teal-700,.text-red-700,.text-red-800 { color:var(--ink); }
+.text-teal-700,.text-red-700,.text-red-800 { color:var(--ink); }
 .activity-label,.evidence-triggered h3 { color:var(--ink); font-weight:550; }
 .activity-label+.activity-label::before { content:" / "; font-weight:400; color:var(--muted); }
 
@@ -259,9 +262,11 @@ input,select { accent-color:var(--ink); }
 .session-mark::before { content:""; position:absolute; left:22%; right:22%; background:var(--gray); transition:background .25s; transform-origin:bottom; }
 .session-mark[data-direction=up]::before,.session-mark[data-direction=flat]::before { bottom:50%; height:calc(var(--h) / 2); }
 .session-mark[data-direction=down]::before { top:50%; height:calc(var(--h) / 2); transform-origin:top; }
-.session-mark[data-flagged=true]::before { background:var(--paper); }
+/* Direction carries hue (above/below the line already encodes it); flagged marks keep full strength, the rest are muted. */
+.session-mark[data-direction=up]::before { background:color-mix(in srgb,var(--up-stage) 34%,var(--ink)); }.session-mark[data-direction=down]::before { background:color-mix(in srgb,var(--down-stage) 34%,var(--ink)); }
+.session-mark[data-flagged=true]::before { background:var(--paper); }.session-mark[data-flagged=true][data-direction=up]::before { background:var(--up-stage); }.session-mark[data-flagged=true][data-direction=down]::before { background:var(--down-stage); }
 .session-mark>span { position:absolute; left:50%; top:-4px; transform:translate(-50%,-100%); font-size:11px; color:var(--paper); white-space:nowrap; opacity:0; transition:opacity .2s; pointer-events:none; }
-.session-mark:hover::before { background:var(--paper); }
+.session-mark:hover::before { filter:brightness(1.35); }
 .session-mark:hover>span { opacity:1; }
 .session-field figcaption { display:grid; grid-template-columns:auto 1fr auto; gap:24px; margin-top:14px; font-size:12px; color:var(--silver); font-variant-numeric:tabular-nums; }
 .session-field figcaption>span:nth-child(2) { text-align:center; }
@@ -356,6 +361,8 @@ input,select { accent-color:var(--ink); }
 .activity-research select { font-size:13px; }
 .market-daily-workspace .activity-research .panel { border-top:0!important; }
 .market-daily-workspace .activity-table { min-width:1000px; }
+/* Numeric headings align with their right-aligned figures; the text column and its heading stay left. */
+.activity-table thead th:not(:first-child):not(:last-child) .metric-help>summary { margin-left:auto; }.activity-table thead th:last-child { text-align:left; }.activity-table .metric-help-content { text-align:left; }
 .activity-table tbody th { font-size:16px; }
 .activity-table tbody th>span { white-space:nowrap; }
 .activity-table details>summary { font-size:13px; font-weight:550; color:var(--ink)!important; }
@@ -464,6 +471,7 @@ input,select { accent-color:var(--ink); }
 .chart-readout>span:first-child { color:var(--ink); }
 .chart-stage { height:clamp(320px,34vw,460px); min-width:0; position:relative; margin-top:8px; }
 .chart-foot { padding:12px 0; color:var(--muted); font-size:12px; border-top:1px solid var(--silver); }
+.chart-key { margin-top:6px; max-width:62ch; }
 .chart-foot summary { color:var(--ink); text-decoration:underline; text-underline-offset:4px; width:fit-content; }
 
 /* Baselines: three rails, one row. */
