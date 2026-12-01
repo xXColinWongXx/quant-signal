@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MetricHelp } from "@/components/education/metric-help";
 import { SecurityIdentity } from "./security-identity";
 import { sessionLabel } from "@/lib/session-label";
+import { stockHref } from "@/lib/market-data/sessions";
 import { formatActivityValue, type ActivityFormat } from "@/lib/unusual-activity/formatting";
 import type { BriefEntry, BriefMetric, DailyBrief } from "@/lib/daily-brief/compare";
 
@@ -14,11 +15,11 @@ const metrics: { key: BriefMetric; title: string; format: ActivityFormat }[] = [
   { key: "volatilityPercentile", title: "Volatility percentile", format: "percentile" },
   { key: "return20d", title: "20-session momentum", format: "return" },
 ];
-function TransitionRows({ title, entries }: { title: string; entries: BriefEntry[] }) {
+function TransitionRows({ title, entries, session }: { title: string; entries: BriefEntry[]; session?: string | null }) {
   if (!entries.length) return null;
   const render = (entry: BriefEntry) => <li key={entry.symbol} className="py-3">
-    <SecurityIdentity symbol={entry.symbol} name={entry.name} compact />
-    {entry.transition === "cleared" ? <p className="mt-1 text-sm text-slate-600">Previously: {entry.previousReasons.join(" · ")}. No configured conditions met in the latest session.</p> : <>
+    <SecurityIdentity symbol={entry.symbol} name={entry.name} compact session={session} />
+    {entry.transition === "cleared" ? <p className="mt-1 text-sm text-slate-600">Previously: {entry.previousReasons.join(" · ")}. No configured conditions met in this session.</p> : <>
       {entry.added.length > 0 && <p className="mt-1 text-sm text-amber-800">New reason: {entry.added.join(" · ")}</p>}
       {entry.removed.length > 0 && <p className="mt-1 text-sm text-slate-600">No longer triggered: {entry.removed.join(" · ")}</p>}
       {!entry.added.length && !entry.removed.length && <p className="mt-1 text-sm text-slate-600">Still triggered: {entry.currentReasons.join(" · ")}</p>}
@@ -29,7 +30,7 @@ function TransitionRows({ title, entries }: { title: string; entries: BriefEntry
     {entries.length > 3 && <details className="text-sm"><summary>Show {entries.length-3} more</summary><ul className="divide-y divide-slate-200">{entries.slice(3).map(render)}</ul></details>}
   </section>;
 }
-export function DailyMarketBrief({ brief, rows = [], compact=false }: { brief: DailyBrief; rows?: readonly ActivityRow[]; compact?:boolean }) {
+export function DailyMarketBrief({ brief, rows = [], compact=false, session, latest }: { brief: DailyBrief; rows?: readonly ActivityRow[]; compact?:boolean; session?: string | null; latest?: string | null }) {
   const { counts } = brief;
   const changedReasons = brief.entries.filter(entry => entry.transition === "persistent" && (entry.added.length || entry.removed.length));
   return <section aria-labelledby="daily-brief-heading" className={`daily-workspace-brief ${compact ? "brief-compact" : ""}`}>
@@ -45,10 +46,10 @@ export function DailyMarketBrief({ brief, rows = [], compact=false }: { brief: D
       <p><strong className="numeric">{counts.normal}</strong> normal in both</p>
       {counts.unavailable > 0 && <p><strong className="numeric">{counts.unavailable}</strong> not fully comparable</p>}
     </div>
-    {rows.length>0 && <FreshnessSummary rows={rows} compact contextSession={brief.session} />}
+    {rows.length>0 && (session ? <HistoricalCoverage rows={rows} session={brief.session} latest={latest ?? null} /> : <FreshnessSummary rows={rows} compact contextSession={brief.session} />)}
     {rows.length===0 && brief.stale > 0 && <p className="text-sm text-amber-900">Freshness needs attention for {brief.stale} tracked stocks. This compares the displayed stored dates, not today’s market.</p>}
     {brief.previousSession && counts.new === 0 && <p className="text-sm text-slate-600">No new anomalies among fully comparable stocks.{counts.unavailable > 0 ? " Incomplete comparisons remain unknown." : ""} Current-session leaders remain below.</p>}
-    <BriefFocus brief={brief} rows={rows} compact={compact} />
+    <BriefFocus session={session} brief={brief} rows={rows} compact={compact} />
     <details className="brief-all"><summary>All session changes</summary>
       <details className="brief-method text-sm text-slate-600"><summary>Comparison method</summary>
         <dl className="mt-2 space-y-2"><div><dt className="font-medium">New anomaly</dt><dd>One or more configured conditions are met in the latest session, but none were met in the previous session.</dd></div>
@@ -59,9 +60,9 @@ export function DailyMarketBrief({ brief, rows = [], compact=false }: { brief: D
 
     <p className="my-3 text-xs text-slate-600">Comparable current flags are ordered by absolute return z-score, then relative volume, then symbol. Session transitions fill remaining places. With no transitions, separate metric rankings supply examples. No composite score. Price previews use independent scales.</p>
     <div className="grid gap-5 md:grid-cols-3">
-      <TransitionRows title="New unusual activity" entries={brief.entries.filter(entry => entry.transition === "new")} />
-      <TransitionRows title="Changed reasons · still unusual" entries={changedReasons} />
-      <TransitionRows title="Returned to normal" entries={brief.entries.filter(entry => entry.transition === "cleared")} />
+      <TransitionRows title="New unusual activity" entries={brief.entries.filter(entry => entry.transition === "new")} session={session} />
+      <TransitionRows title="Changed reasons · still unusual" entries={changedReasons} session={session} />
+      <TransitionRows title="Returned to normal" entries={brief.entries.filter(entry => entry.transition === "cleared")} session={session} />
     </div>
     {Object.values(brief.changes).some(list => list.length > 0) && <div className="border-t border-slate-200 pt-4">
       <h3 className="font-semibold">Largest available changes</h3><p className="mt-1 text-sm text-slate-600">Ranked separately by size of change. A ranking alone is not an anomaly.</p>
@@ -69,14 +70,24 @@ export function DailyMarketBrief({ brief, rows = [], compact=false }: { brief: D
         const changes = brief.changes[metric.key].filter(change => formatActivityValue(change.before,metric.format) !== formatActivityValue(change.after,metric.format)).slice(0,3);
         return changes.length > 0 && <section key={metric.key} className="min-w-0"><MetricHelp id={metric.key} label={metric.title} />
           <ul className="divide-y divide-slate-200">{changes.map(change => <li key={change.symbol} className="py-3 text-sm">
-            <div className="flex flex-wrap items-baseline justify-between gap-2"><Link className="font-semibold hover:underline" href={`/stocks/${encodeURIComponent(change.symbol)}`}>{change.symbol}</Link>
+            <div className="flex flex-wrap items-baseline justify-between gap-2"><Link className="font-semibold hover:underline" href={stockHref(change.symbol, session)}>{change.symbol}</Link>
               <span className="numeric whitespace-nowrap"><span className="text-slate-500">{formatActivityValue(change.before,metric.format)}</span> → {formatActivityValue(change.after,metric.format)}</span></div>
             <p className="mt-1 text-xs text-slate-500">{metric.key === "returnZScore" ? Math.abs(change.after) > Math.abs(change.before) ? "Farther from its own prior return mean." : Math.abs(change.after) < Math.abs(change.before) ? "Closer to its own prior return mean." : "Same distance from the mean; opposite side." : metric.key === "relativeVolume" ? `${change.after > change.before ? "Higher" : "Lower"} volume relative to each session’s prior average.` : metric.key === "volatilityPercentile" ? `${change.after > change.before ? "Higher" : "Lower"} rank within its own volatility history.` : `${change.after > change.before ? "Higher" : "Lower"} trailing 20-session price return.`}</p>
           </li>)}</ul>
         </section>;
       })}</div>
     </div>}
-    <details className="text-sm text-slate-600"><summary>Comparison coverage and unchanged activity</summary><ul className="mt-2 divide-y divide-slate-200">{brief.entries.map(entry => <li key={entry.symbol} className="flex flex-wrap justify-between gap-2 py-2"><Link className="font-medium hover:underline" href={`/stocks/${encodeURIComponent(entry.symbol)}`}>{entry.symbol}</Link><span>{entry.unavailable ?? (entry.transition === "normal" ? "No conditions met in either session." : entry.transition === "persistent" ? `Remains unusual: ${entry.currentReasons.join(" · ")}` : entry.transition === "new" ? "New anomaly." : "No configured conditions met now.")}</span></li>)}</ul></details>
+    <details className="text-sm text-slate-600"><summary>Comparison coverage and unchanged activity</summary><ul className="mt-2 divide-y divide-slate-200">{brief.entries.map(entry => <li key={entry.symbol} className="flex flex-wrap justify-between gap-2 py-2"><Link className="font-medium hover:underline" href={stockHref(entry.symbol, session)}>{entry.symbol}</Link><span>{entry.unavailable ?? (entry.transition === "normal" ? "No conditions met in either session." : entry.transition === "persistent" ? `Remains unusual: ${entry.currentReasons.join(" · ")}` : entry.transition === "new" ? "New anomaly." : "No configured conditions met now.")}</span></li>)}</ul></details>
     </details>
   </section>;
+}
+
+/** Historical view: coverage of the selected session replaces latest-refresh freshness, which describes other data. */
+function HistoricalCoverage({ rows, session, latest }: { rows: readonly ActivityRow[]; session: string | null; latest: string | null }) {
+  const observed = rows.filter(row => !row.failed && session !== null && row.metrics.asOf === session).length;
+  const missing = rows.length - observed;
+  return <aside aria-label="Historical session coverage" className={`text-sm border-b py-2 ${missing ? "text-amber-900 border-amber-200" : "text-slate-500 border-slate-200"}`}>
+    <p>Historical session · {observed} of {rows.length} tracked stocks observed on this date{latest ? <> · stored data runs through {sessionLabel(latest)}</> : null}.</p>
+    {missing > 0 && <p className="mt-1">{missing} without an observation on this session remain unavailable here; they are not counted as normal.</p>}
+  </aside>;
 }

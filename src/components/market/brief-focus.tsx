@@ -1,3 +1,4 @@
+import { stockHref } from "@/lib/market-data/sessions";
 import Link from "next/link";
 import { interpretValue } from "@/lib/education/interpretation";
 import type { DailyBrief } from "@/lib/daily-brief/compare";
@@ -8,7 +9,7 @@ import { MetricValue } from "./presentation";
 import { BriefPricePreview, PercentileRail } from "./evidence-visuals";
 import { BriefComparisons } from "./brief-comparisons";
 
-export function BriefFocus({ brief, rows, compact=false }: { brief: DailyBrief; rows: readonly ActivityRow[]; compact?:boolean }) {
+export function BriefFocus({ brief, rows, compact=false, session }: { brief: DailyBrief; rows: readonly ActivityRow[]; compact?:boolean; session?: string | null }) {
   const focus = prioritizeBrief(brief, 3, rows);
   if (!focus.length) return <p className="brief-quiet">No comparable changes to highlight. Explore current-session leaders below; missing comparisons remain unknown.</p>;
   const stories = focus.map(item => {
@@ -27,7 +28,7 @@ export function BriefFocus({ brief, rows, compact=false }: { brief: DailyBrief; 
         : "Metric changed; ranking alone does not mean unusual activity.";
       return <article key={entry.symbol} className={`brief-feature ${index === 0 ? "brief-lead" : "brief-support"}`}>
         <div className="brief-security">
-          <div><h3><Link href={`/stocks/${encodeURIComponent(entry.symbol)}`} aria-label={`Analyze ${entry.symbol}`} className="brief-symbol">{entry.symbol}</Link><span className="brief-transition-state">{category}</span></h3><p title={entry.name}>{entry.name}</p></div>
+          <div><h3><Link href={stockHref(entry.symbol, session)} aria-label={`Analyze ${entry.symbol}`} className="brief-symbol">{entry.symbol}</Link><span className="brief-transition-state">{category}</span></h3><p title={entry.name}>{entry.name}</p></div>
           <div className="brief-move"><strong><MetricValue value={row?.metrics.return1d.value ?? null} format="return" /></strong><span>1D</span></div>
         </div>
         {!compact && index === 0 && <BriefPricePreview symbol={entry.symbol} history={row?.sparkline} previousSession={brief.previousSession} currency={row?.currency} />}
