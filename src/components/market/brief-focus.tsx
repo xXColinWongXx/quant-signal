@@ -1,5 +1,5 @@
 import { stockHref } from "@/lib/market-data/sessions";
-import Link from "next/link";
+import { ResearchLink as Link } from "@/components/market/exploration";
 import { interpretValue } from "@/lib/education/interpretation";
 import type { DailyBrief } from "@/lib/daily-brief/compare";
 import type { ActivityRow } from "@/lib/unusual-activity/query";
@@ -20,6 +20,10 @@ export function BriefFocus({ brief, rows, compact=false, session }: { brief: Dai
   return <div className="brief-focus">
     <div className="brief-stories">{stories.map(({ entry, category, metric, row }, index) => {
       const leadReason = row?.anomalies.reasons.find(reason => entry.added.includes(reason.label)) ?? row?.anomalies.reasons[0];
+      const evidenceMetric = metric ?? (leadReason?.id === 'volumeZScore' ? 'relativeVolume' : leadReason?.id ?? null);
+      const evidenceChange = evidenceMetric ? brief.changes[evidenceMetric].find(change => change.symbol === entry.symbol) : null;
+      const evidenceFormat = evidenceMetric === 'relativeVolume' ? 'ratio' : evidenceMetric === 'volatilityPercentile' ? 'percentile' : evidenceMetric === 'return20d' ? 'return' : 'z-score';
+      const evidenceLabel = evidenceMetric === 'relativeVolume' ? 'Relative volume' : evidenceMetric === 'volatilityPercentile' ? 'Volatility historical rank' : evidenceMetric === 'return20d' ? '20-session return' : 'Return z-score';
       const change = metric ? brief.changes[metric].find(change => change.symbol === entry.symbol) : null;
       const explanation = entry.transition === "cleared" ? "No configured anomaly conditions remain."
         : entry.added.length ? `${entry.transition === "persistent" ? "Additional condition" : "New"}: ${entry.added.join(" · ")}`
@@ -33,7 +37,8 @@ export function BriefFocus({ brief, rows, compact=false, session }: { brief: Dai
         </div>
         {!compact && index === 0 && <BriefPricePreview symbol={entry.symbol} history={row?.sparkline} previousSession={brief.previousSession} currency={row?.currency} />}
         <p className="brief-evidence">{explanation}{index === 0 && leadReason && <small>{interpretValue(leadReason.id, leadReason.result.value)}</small>}</p>
-        {change && metric !== "returnZScore" && <p className="brief-fallback-change numeric">{metric === "relativeVolume" ? "Relative volume" : metric === "volatilityPercentile" ? "Volatility percentile" : "20-session return"}: {format(change.before,metric === "relativeVolume" ? "ratio" : metric === "volatilityPercentile" ? "percentile" : "return")} → {format(change.after,metric === "relativeVolume" ? "ratio" : metric === "volatilityPercentile" ? "percentile" : "return")}</p>}
+        {compact && evidenceChange && <p className="brief-paired-evidence"><span>{evidenceLabel}</span><span className="numeric">{format(evidenceChange.before, evidenceFormat)} <span aria-label="to">→</span> <strong>{format(evidenceChange.after, evidenceFormat)}</strong></span><small>Preceding → selected session</small></p>}
+        {!compact && change && metric !== "returnZScore" && <p className="brief-fallback-change numeric">{metric === "relativeVolume" ? "Relative volume" : metric === "volatilityPercentile" ? "Volatility percentile" : "20-session return"}: {format(change.before,metric === "relativeVolume" ? "ratio" : metric === "volatilityPercentile" ? "percentile" : "return")} → {format(change.after,metric === "relativeVolume" ? "ratio" : metric === "volatilityPercentile" ? "percentile" : "return")}</p>}
         {metric === "volatilityPercentile" && <PercentileRail value={row?.anomalies.rules.find(rule => rule.id === "volatilityPercentile")?.result.value} />}
       </article>;
     })}</div>
