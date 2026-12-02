@@ -25,22 +25,40 @@ import { directionClass } from "@/lib/semantic-colors";
 import { MarketDataNotice } from "@/components/market-data-notice";
 import { isSupportedSymbol } from "@/lib/stocks/universe";
 import { findStock } from "@/lib/stocks/catalog";
+import { loadSessionCatalog } from "@/lib/market-data/batch";
+import { marketHref, pricesAsOf, selectSession, stockHref } from "@/lib/market-data/sessions";
 
-type Props = { params: Promise<{ symbol: string }> };
+type Props = { params: Promise<{ symbol: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const stock = await findStock((await params).symbol);
   return { title: stock ? `${stock.symbol} — ${stock.name}` : "Stock not found" };
 }
 
-export default async function StockPage({ params }: Props) {
+export default async function StockPage({ params, searchParams }: Props) {
   const stock = await findStock((await params).symbol);
   if (!stock) {
     if (!isSupportedSymbol((await params).symbol)) notFound();
     return <ArchiveStatement role="status" area="Stock analysis / Unavailable" title="Market data unavailable."><p>Reference data has not been loaded for this supported security.</p></ArchiveStatement>;
   }
 
-  const data = await getStockPrices(stock.symbol);
+  const raw = (await searchParams).date;
+  const stored = await getStockPrices(stock.symbol);
+  // A historical view is the same page over history truncated at the selected session. Nothing later is read.
+  let historicalDate: string | null = null;
+  if (raw !== undefined) {
+    const selection = selectSession(raw, await loadSessionCatalog());
+    if (selection.status !== "selected") return <ArchiveStatement role="status" area={`Stock analysis / ${stock.symbol}`} title="Session not available.">
+      <p>{selection.status === "invalid" ? "The session date is not a calendar date in the form YYYY-MM-DD." : `${"date" in selection ? sessionLabel(selection.date) : "This date"} is not a selectable stored market session.`} No other session is substituted.</p>
+      <div className="state-offers"><Link className="stage-link" href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></div>
+    </ArchiveStatement>;
+    if (!stored.history.some(point => point.date === selection.navigation.date)) return <ArchiveStatement role="status" area={`Stock analysis / ${stock.symbol}`} title="No observation on this session.">
+      <p>{stock.symbol} has no stored observation on {sessionLabel(selection.navigation.date)}. An earlier session is not shown in its place.</p>
+      <div className="state-offers"><Link className="stage-link" href={marketHref(selection.navigation.date)}>Market · {sessionLabel(selection.navigation.date)}</Link><Link className="stage-link" href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></div>
+    </ArchiveStatement>;
+    if (selection.navigation.historical) historicalDate = selection.navigation.date;
+  }
+  const data = historicalDate ? { ...pricesAsOf(stored, historicalDate), freshness: undefined } : stored;
   const change = dailyChange(data.quote);
   const metrics = calculateMetrics(data.history, data.history.at(-1)?.date ?? null);
   const anomalies = calculateAnomalies(data.history, metrics.asOf);
@@ -53,7 +71,7 @@ export default async function StockPage({ params }: Props) {
       <section className="stock-opening" aria-labelledby="stock-heading">
         <header className="stock-dateline">
           <span>Stock analysis / {stock.name}</span>
-          <span>{metrics.asOf ? <>Latest stored session · <time dateTime={metrics.asOf}>{sessionLabel(metrics.asOf)}</time></> : "No stored session"} · Daily / EOD · {data.currency}</span>
+          <span>{metrics.asOf ? <>{historicalDate ? "Historical session" : "Latest stored session"} · <time dateTime={metrics.asOf}>{sessionLabel(metrics.asOf)}</time></> : "No stored session"} · Daily / EOD · {data.currency}</span>
           <div className="stock-save"><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
         </header>
         <div className="security-header">
@@ -62,7 +80,7 @@ export default async function StockPage({ params }: Props) {
             <p>{stock.name}</p>
           </div>
           <section aria-label="Price quote" className="quote-block">
-            <h2>Latest daily close · {data.currency}</h2>
+            <h2>{historicalDate ? "Daily close" : "Latest daily close"} · {data.currency}</h2>
             {data.quote ? (
               <div className="security-quote">
                 <p className="price numeric">{money.format(data.quote.price)}</p>
@@ -71,20 +89,23 @@ export default async function StockPage({ params }: Props) {
                     {signed(change.amount)} {data.currency} ({signed(change.percent)}%) <span>1D</span>
                   </p>
                 ) : <p className="quote-change">Daily change unavailable.</p>}
-                <p className="quote-session">Latest stored session · {sessionLabel(data.quote.asOf)}</p>
+                <p className="quote-session">{historicalDate ? "Historical session" : "Latest stored session"} · {sessionLabel(data.quote.asOf)}</p>
               </div>
             ) : <p className="quote-change">No price data available for this security. Historical data has not been loaded yet.</p>}
             <div className="quote-help"><MetricHelp id="price" label="About the close" /><MetricHelp id="dailyChange" label="About daily change" /></div>
           </section>
         </div>
         <div className="stock-status">
-          <p data-flagged={flagged}>{flagged ? <>◆ {anomalies.reasons.map(reason => reason.label).join(" / ")}</> : anomalies.status === "not_flagged" ? "No configured condition met in the latest session" : anomalies.status === "incomplete" ? "No configured condition met · some checks unavailable" : "Activity assessment unavailable"}</p>
+          <p data-flagged={flagged}>{flagged ? <>◆ {anomalies.reasons.map(reason => reason.label).join(" / ")}</> : anomalies.status === "not_flagged" ? `No configured condition met in ${historicalDate ? "this" : "the latest"} session` : anomalies.status === "incomplete" ? "No configured condition met · some checks unavailable" : "Activity assessment unavailable"}</p>
           <a href="#activity-evidence-title">Read the evidence <span aria-hidden="true">↓</span></a>
         </div>
         <StockVolumeStudy history={data.history} relativeVolume={metrics.relativeVolume.value} />
       </section>
       <div className="stock-sheet">
-      <MarketDataNotice freshness={data.freshness} contextSession={data.quote?.asOf} />
+      {historicalDate ? <aside className="historical-notice" aria-label="Historical session">
+        <p><strong>Historical view · {sessionLabel(historicalDate)}.</strong> Prices, metrics, rules and similar past events use only observations stored through this session. Later sessions are not shown or used.</p>
+        <p><Link href={marketHref(historicalDate)}>Back to Market · {sessionLabel(historicalDate)}</Link><Link href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></p>
+      </aside> : <MarketDataNotice freshness={data.freshness} contextSession={data.quote?.asOf} />}
       <div className="security-workspace">
       <div className="analysis-primary">
       <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />
@@ -94,7 +115,7 @@ export default async function StockPage({ params }: Props) {
       <div className="analysis-sidebar"><StockExplanation symbol={stock.symbol} metrics={metrics} snapshot={anomalies} quote={data.quote} freshness={data.freshness} currency={data.currency} /><ActivityEvidence snapshot={anomalies} /></div>
       </div>
 
-    <HistoricalContext report={historicalContext(data.history, metrics.asOf, { metrics, anomalies })} />
+    <HistoricalContext report={historicalContext(data.history, metrics.asOf, { metrics, anomalies })} pointInTime={!!historicalDate} />
     <nav className="reference-links" aria-label="Analysis reference"><Link href="/learn#reading">Read the evidence</Link><Link href="/learn/glossary">Metric definitions</Link></nav>
       <details className="stock-diagnostics">
         <summary>Activity calculation and rule details</summary>
