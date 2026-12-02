@@ -42,7 +42,15 @@ export function prioritizeBrief(brief: DailyBrief, limit = 3, rows: readonly Act
       ? "Conditions cleared" : entry.added.length ? "New reasons" : "Reasons cleared",
     metric: null,
   }));
-  const result = [...extreme, ...transitions.filter(item=>!extreme.some(e=>e.entry.symbol===item.entry.symbol))].slice(0,limit);
+  // Lead with measured deviation, not novelty. Reserve the last place for a
+  // distinct transition so a session change is not buried by repeated rankings.
+  const result: BriefFocus[] = extreme.slice(0, Math.max(1, limit - 1));
+  const transition = transitions.find(item => !result.some(other => other.entry.symbol === item.entry.symbol));
+  if (transition && result.length < limit) result.push(transition);
+  for (const item of [...extreme, ...transitions]) {
+    if (result.length >= limit) break;
+    if (!result.some(other => other.entry.symbol === item.entry.symbol)) result.push(item);
+  }
   // Quiet sessions use separate existing rankings, excluding changes invisible at display precision.
   if (!result.length) for (const metric of ["returnZScore", "relativeVolume", "volatilityPercentile", "return20d"] as const) {
     for (const change of brief.changes[metric]) {
