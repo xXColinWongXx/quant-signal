@@ -4,12 +4,13 @@ import { horizons } from "@/lib/historical-context";
 import { formatActivityValue as format } from "@/lib/unusual-activity/formatting";
 import { sessionLabel } from "@/lib/session-label";
 
-export function HistoricalContext({report}:{report:HistoricalReport}) {
+export function HistoricalContext({report,pointInTime=false}:{report:HistoricalReport;pointInTime?:boolean}) {
   const {criteria,events}=report;
   const direction=(sign:number)=>sign>0?"positive":sign<0?"negative":"zero";
   return <section id="historical-context" aria-labelledby="historical-context-heading" className="scroll-mt-6 border-t border-slate-200 py-4 space-y-3">
-    <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 id="historical-context-heading" className="text-lg font-semibold">Historical context · Similar past events</h2><span className="text-xs text-slate-500">Current condition · {sessionLabel(report.asOf)}</span></div>
+    <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 id="historical-context-heading" className="text-lg font-semibold">Historical context · Similar past events</h2><span className="text-xs text-slate-500">{pointInTime ? "Condition on" : "Current condition"} · {sessionLabel(report.asOf)}</span></div>
     <p className="text-sm text-slate-600">Historical outcomes describe this stock’s past, not a forecast of its next move.</p>
+    {pointInTime && <p className="text-sm text-slate-600">As known on {sessionLabel(report.asOf)}: matches and their forward outcomes use only sessions stored through this date, so recent matches may have incomplete horizons. What followed this session is not included.</p>}
     {report.message ? <p role="status" className="text-sm">{report.message}</p> : criteria && <>
       <p className="text-sm"><strong>{events.length} matching sessions</strong> among {report.eligible} evaluable prior sessions. {report.excluded} lack required history or values.</p>
       <p className="text-sm">Match: <strong>{criteria.label}</strong> triggered, {direction(criteria.momentumSign)} 20-session return{criteria.returnZSign!==null ? `, and ${direction(criteria.returnZSign)} return z-score` : ""}.</p>

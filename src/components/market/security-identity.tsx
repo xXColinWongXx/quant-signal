@@ -1,9 +1,10 @@
+import { stockHref } from "@/lib/market-data/sessions";
 import Link from "next/link";
 
 /** A shared identity treatment; never changes the security's name or destination. */
-export function SecurityIdentity({ symbol, name, compact = false, flagged = false }: { symbol: string; name?: string; compact?: boolean; flagged?: boolean }) {
+export function SecurityIdentity({ symbol, name, compact = false, flagged = false, session }: { symbol: string; name?: string; compact?: boolean; flagged?: boolean; session?: string | null }) {
   return <span className={`security-identity${compact ? " security-identity-compact" : ""}`}>
-    <Link className="security-link" href={`/stocks/${encodeURIComponent(symbol)}`}>{symbol}</Link>{flagged && <span className="ml-2 text-amber-800" aria-label="Unusual activity flagged">◆</span>}
+    <Link className="security-link" href={stockHref(symbol, session)}>{symbol}</Link>{flagged && <span className="ml-2 text-amber-800" aria-label="Unusual activity flagged">◆</span>}
     {name && <span className="security-company" title={compact ? name : undefined}>{name}</span>}
   </span>;
 }

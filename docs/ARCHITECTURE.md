@@ -110,3 +110,17 @@ outcomes and an expandable chronological event table. Guided Analysis links to
 its anchor when flagged. Canonical historical-outcome education lives alongside
 the existing glossary. The chart remains unchanged; no event-marker integration
 is included. Profile with `node scripts/profile-historical-context.mjs` (read-only).
+
+### Historical Market sessions
+
+`/market?date=YYYY-MM-DD` and `/stocks/[symbol]?date=YYYY-MM-DD` analyse a stored
+session as of that date. `src/lib/market-data/sessions.ts` derives selectable
+sessions from stored coverage (at least half the universe with a valid close and
+82 sessions of history), validates the parameter without substitution, and
+provides `pricesAsOf`, which removes later observations before any calculation.
+`getUnusualActivity` applies it to every security and then runs the unchanged
+metric, anomaly, Brief, breadth, leader and map code. Storage gains a bounded
+`recentHistories(..., through)` tail and one grouped `sessionCoverage` query; no
+provider calls, migrations or precomputation. Historical rows omit latest-refresh
+freshness and show session coverage instead. Details, limits and measurements:
+`docs/plans/active/market-session-history.md`.

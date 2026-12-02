@@ -97,3 +97,35 @@ test('bounded bulk failure preserves independent per-symbol fallback and error s
  const result=await readPriceBatch(repo,['OK','BAD'],new Map(),new Date(),81);
  assert.equal(result.get('OK').status,'fulfilled');assert.equal(result.get('BAD').status,'rejected');
 });
+
+test('historical SQL: bounded tails stop at the session and coverage counts valid closes per date', async t => {
+ const {activityHistoryDepth}=await import('../src/lib/market-data/batch.ts');
+ const {getUnusualActivity}=await import('../src/lib/unusual-activity/query.ts');
+ const {sessionCatalog}=await import('../src/lib/market-data/sessions.ts');
+ const pg=new PGlite();t.after(()=>pg.close());
+ for(const file of ['0000_initial_schema.sql','0001_better_auth.sql','0002_amused_purple_man.sql'])await pg.exec(await readFile(new URL('../drizzle/'+file,import.meta.url),'utf8'));
+ let queries=0;const db=drizzle(pg,{schema,logger:{logQuery(){queries++;}}});const repo=marketRepository(db);
+ const symbols=['AAA','BBB','CCC'];const now=new Date('2026-11-30T12:00:00Z');
+ await db.insert(schema.stocks).values(symbols.map(symbol=>({symbol,companyName:symbol,providerSymbol:symbol,exchange:'NASDAQ',mic:'XNAS',currency:'USD',timezone:'America/New_York',referenceUpdatedAt:now})));
+ const dates=[];for(const d=new Date('2026-04-01T00:00:00Z');dates.length<160;d.setUTCDate(d.getUTCDate()+1))if(d.getUTCDay()%6)dates.push(d.toISOString().slice(0,10));
+ for(const [s,symbol] of symbols.entries())await db.insert(schema.dailyPrices).values(dates
+  .filter((date,i)=>!(symbol==='CCC'&&i>=150)) // CCC stops early: partial coverage on the final dates
+  .map((date,i)=>({symbol,date,open:100,high:110,low:90,close:symbol==='BBB'&&i===120?null:100+s+Math.sin(i),volume:1000+i,source:'twelve-data',adjustment:'splits',fetchedAt:now})));
+ const session=dates[130];
+ queries=0;
+ const bounded=await readPriceBatch(repo,symbols,repo.references(symbols),now,activityHistoryDepth+1,session);
+ assert.equal(queries,3,'the historical read is still three queries for the universe');
+ for(const symbol of symbols){const history=bounded.get(symbol).value.history;assert.equal(history.length,activityHistoryDepth+1);assert.equal(history.at(-1).date,session);assert.ok(history.every(point=>point.date<=session));}
+ // The bounded historical read and the full-history read give identical point-in-time reports.
+ const full=await readPriceBatch(repo,symbols,repo.references(symbols),now);
+ const universe=symbols.map(symbol=>({symbol,name:symbol}));
+ const options={brief:true,asOf:session,historical:true};
+ assert.deepEqual(await getUnusualActivity(universe,async symbol=>bounded.get(symbol).value,options),await getUnusualActivity(universe,async symbol=>full.get(symbol).value,options));
+ const coverage=await repo.sessionCoverage(symbols);
+ assert.equal(coverage.length,dates.length);
+ assert.deepEqual(coverage.find(row=>row.date===dates[120]),{date:dates[120],covered:2},'a null close is not coverage');
+ assert.deepEqual(coverage.at(-1),{date:dates.at(-1),covered:2});
+ const catalog=sessionCatalog(coverage,3,activityHistoryDepth+1);
+ assert.equal(catalog.sessions.length,dates.length);assert.equal(catalog.earliest,dates[activityHistoryDepth]);assert.equal(catalog.latest,dates.at(-1));
+ assert.deepEqual(await repo.sessionCoverage([]),[]);
+});

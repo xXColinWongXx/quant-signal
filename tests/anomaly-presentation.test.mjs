@@ -86,7 +86,7 @@ test("quiet, incomplete, and unavailable assessments never claim to be flagged",
 });
 
 test("stock route groups chart and metrics beside evidence with diagnostics last", async () => {
-  const html = renderToStaticMarkup(await StockPage({ params: Promise.resolve({ symbol: "AAPL" }) }));
+  const html = renderToStaticMarkup(await StockPage({ params: Promise.resolve({ symbol: "AAPL" }), searchParams: Promise.resolve({}) }));
   before(html, 'aria-label="Price quote"', "Price history");
   before(html, "Price history", 'id="activity-evidence-title"');
   assert.match(html, /class="analysis-primary"/);

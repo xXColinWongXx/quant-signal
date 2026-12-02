@@ -63,6 +63,12 @@ Stock Detail provides explicit shared-condition matches, 1/5/20-session descript
 forward outcomes, per-horizon coverage and individual historical evidence. Guided
 Analysis links to the section. No predictive score, backtest or chart redesign.
 
+### Historical Market sessions — implemented, awaiting review
+
+- Market session navigation (previous, next, pick, return to latest) with shareable `?date=` URLs and server-side validation.
+- Every Market section and the linked Stock Detail are computed from observations through the selected stored session; plan in `docs/plans/active/market-session-history.md`.
+- Historical Screener and a retrospective "after this session" view are deferred.
+
 ### Market daily workspace — implemented
 
 - Brief-first hierarchy with deterministic session-change highlights and static evidence visuals.
