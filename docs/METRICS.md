@@ -229,6 +229,19 @@ Rules:
 - always display sample size,
 - do not describe historical averages as guaranteed future results.
 
+## Point-in-Time Evaluation (historical sessions)
+
+A historical Market or Stock Detail view evaluates every formula above as of the
+selected stored session `t`: observations dated after `t` are removed before any
+calculation, and the same lookbacks, thresholds and units apply. Baselines keep
+their full prior depth. A security without an observation on `t` is unavailable
+for that session's breadth, rankings, activity map and Brief comparison; it is
+never treated as normal or cleared. The Brief compares `t` with the latest stored
+date before it. Historical forward outcomes on a historical page use only
+sessions stored through `t`. The current universe, current anomaly configuration
+and current split-adjusted history are applied to past sessions (survivorship and
+adjustment limits).
+
 ## Missing-History Rules
 
 Return an explicit unavailable/null result when history is insufficient.
