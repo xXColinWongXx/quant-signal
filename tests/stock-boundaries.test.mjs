@@ -16,7 +16,7 @@ const { default: StockPage } = await import("../src/app/stocks/[symbol]/page.tsx
 const { default: ScreenerPage } = await import("../src/app/screener/page.tsx");
 const { default: MarketPage } = await import("../src/app/market/page.tsx");
 const render = (component, props = {}) => renderToStaticMarkup(createElement(component, props));
-const page = (symbol) => StockPage({ params: Promise.resolve({ symbol }) });
+const page = (symbol, searchParams = {}) => StockPage({ params: Promise.resolve({ symbol }), searchParams: Promise.resolve(searchParams) });
 function repository() {
   return {
     references: async function(symbols) { const refs=await Promise.all(symbols.map(symbol=>this.reference(symbol))); return new Map(refs.filter(Boolean).map(ref=>[ref.symbol,ref])); },
@@ -79,7 +79,7 @@ test("invalid screener parameters avoid storage; failed scans reject instead of 
   const html = renderToStaticMarkup(await ScreenerPage({ searchParams: Promise.resolve({ return1d: ["1", "2"] }) }));
   assert.match(html, /Correct the filters/);
   globalThis.qaMarket.repository = { ...repository(), history: async () => { throw Error("private-storage-detail"); } };
-  await assert.rejects(MarketPage(), /Unusual activity data could not be loaded/);
+  await assert.rejects(MarketPage({ searchParams: Promise.resolve({}) }), /Unusual activity data could not be loaded/);
   await assert.rejects(ScreenerPage({ searchParams: Promise.resolve({}) }), /Screener data could not be loaded/);
   globalThis.qaMarket.repository.history = async symbol => {
     if (symbol === "AAPL") throw Error("private-storage-detail");
