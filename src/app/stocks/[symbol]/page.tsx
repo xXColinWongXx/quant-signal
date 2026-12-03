@@ -27,7 +27,7 @@ import { MarketDataNotice } from "@/components/market-data-notice";
 import { isSupportedSymbol } from "@/lib/stocks/universe";
 import { findStock } from "@/lib/stocks/catalog";
 import { loadSessionCatalog } from "@/lib/market-data/batch";
-import { marketHref, pricesAsOf, selectSession, stockHref } from "@/lib/market-data/sessions";
+import { marketHref, isSessionDate, pricesAsOf, selectSession, stockHref } from "@/lib/market-data/sessions";
 
 type Props = { params: Promise<{ symbol: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -45,6 +45,7 @@ export default async function StockPage({ params, searchParams }: Props) {
 
   const query = await searchParams;
   const raw = query.date;
+  const marketReturnDate = typeof query.marketDate === "string" && isSessionDate(query.marketDate) ? query.marketDate : typeof raw === "string" ? raw : null;
   const stored = await getStockPrices(stock.symbol);
   // A historical view is the same page over history truncated at the selected session. Nothing later is read.
   let historicalDate: string | null = null;
@@ -74,7 +75,7 @@ export default async function StockPage({ params, searchParams }: Props) {
         <header className="stock-dateline">
           <span>Stock analysis / {stock.name}</span>
           <span>{metrics.asOf ? <>{historicalDate ? "Historical session" : "Latest stored session"} · <time dateTime={metrics.asOf}>{sessionLabel(metrics.asOf)}</time></> : "No stored session"} · Daily / EOD · {data.currency}</span>
-          <div className="stock-save"><AddToWatchlist key={stock.symbol} symbol={stock.symbol} /></div>
+          <div className="stock-save"><AddToWatchlist key={stock.symbol} symbol={stock.symbol} historical={!!historicalDate} /></div>
         </header>
         <div className="security-header">
           <div className="stock-identity">
@@ -104,14 +105,15 @@ export default async function StockPage({ params, searchParams }: Props) {
         <StockVolumeStudy history={data.history} relativeVolume={metrics.relativeVolume.value} />
       </section>
       <div className="stock-sheet">
-      {query.market !== undefined && !historicalDate && <p className="historical-notice"><Link href={marketReturnHref(query.market, typeof raw === "string" ? raw : null)}>Back to Market results</Link></p>}
+      <nav className="stock-section-nav" aria-label="Stock research sections"><a href="#price-history">Price &amp; volume</a><a href="#stock-metrics-heading">Quantitative context</a><a href="#stock-explanation-heading">Guided analysis</a><a href="#historical-context">Similar past events</a></nav>
+      {query.market !== undefined && !historicalDate && <p className="historical-notice"><Link href={marketReturnHref(query.market, marketReturnDate)}>Back to Market results</Link></p>}
       {historicalDate ? <aside className="historical-notice" aria-label="Historical session">
         <p><strong>Historical view · {sessionLabel(historicalDate)}.</strong> Prices, metrics, rules and similar past events use only observations stored through this session. Later sessions are not shown or used.</p>
-        <p><Link href={query.market !== undefined ? marketReturnHref(query.market, historicalDate) : marketHref(historicalDate)}>Back to Market · {sessionLabel(historicalDate)}</Link><Link href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></p>
+        <p><Link href={query.market !== undefined ? marketReturnHref(query.market, marketReturnDate) : marketHref(historicalDate)}>Back to Market · {sessionLabel(query.market !== undefined ? marketReturnDate : historicalDate)}</Link><Link href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></p>
       </aside> : <MarketDataNotice freshness={data.freshness} contextSession={data.quote?.asOf} />}
       <div className="security-workspace">
       <div className="analysis-primary">
-      <PriceChart key={stock.symbol} history={data.history} symbol={stock.symbol} currency={data.currency} />
+      <PriceChart key={`${stock.symbol}:${metrics.asOf}`} history={data.history} symbol={stock.symbol} currency={data.currency} marketContext={typeof query.market === "string" ? query.market : undefined} marketReturnDate={marketReturnDate} />
       <section className="stock-baselines" aria-label="Current observations against historical baselines"><h2>Current observation vs. its history</h2><DeviationRail after={anomalies.rules.find(rule=>rule.id==='returnZScore')?.result.value}/><VolumeRail value={metrics.relativeVolume.value}/><PercentileRail value={anomalies.rules.find(rule=>rule.id==='volatilityPercentile')?.result.value}/></section>
       <StockMetrics quote={data.quote} metrics={metrics} currency={data.currency} activity={<StockActivityMetrics snapshot={anomalies} volatility={metrics.volatility20d.value} relativeVolume={metrics.relativeVolume.value} />} />
       </div>
