@@ -1,4 +1,6 @@
 "use client";
+import Form from "next/form";
+import { ExplorationFields } from "./exploration";
 import { sessionLabel } from "@/lib/session-label";
 
 const month = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -10,11 +12,11 @@ export function SessionPicker({ sessions, date }: { sessions: readonly string[];
     const key = month.format(new Date(`${sessions[i]}T00:00:00Z`));
     groups.set(key, [...(groups.get(key) ?? []), sessions[i]]);
   }
-  return <form key={date} action="/market" method="get" className="session-pick">
-    <label htmlFor="session-date">Session</label>
+  return <Form key={date} action="/market" scroll={false} className="session-pick">
+    <ExplorationFields /><label htmlFor="session-date">Session</label>
     <select id="session-date" name="date" defaultValue={date}>
       {[...groups].map(([label, dates]) => <optgroup key={label} label={label}>{dates.map(value => <option key={value} value={value}>{sessionLabel(value)}</option>)}</optgroup>)}
     </select>
     <button type="submit">View</button>
-  </form>;
+  </Form>;
 }
