@@ -9,10 +9,12 @@ const require = createRequire(import.meta.url);
 export function applicationBoundaries(replacements) {
   const modules = Object.fromEntries(Object.entries(replacements).map(([key, source]) =>
     [key, "data:text/javascript," + encodeURIComponent(source)]));
+  const form = pathToFileURL(require.resolve("next/form")).href;
   const link = pathToFileURL(require.resolve("next/link")).href;
   return registerHooks({
     resolve(specifier, context, next) {
       if (modules[specifier]) return { url: modules[specifier], shortCircuit: true };
+      if (specifier === "next/form") return next(form, context);
       if (specifier === "next/link") return next(link, context);
       const target = specifier.startsWith("@/") ? new URL(specifier.slice(2), root)
         : specifier.startsWith(".") && context.parentURL?.startsWith(root.href) ? new URL(specifier, context.parentURL) : null;

@@ -6,10 +6,12 @@ import ts from "typescript";
 // in this test process; use the real React renderer and Next Link component.
 const sourceRoot = new URL("../../src/", import.meta.url);
 const require = createRequire(import.meta.url);
+const nextFormUrl = pathToFileURL(require.resolve("next/form")).href;
 const nextLinkUrl = pathToFileURL(require.resolve("next/link")).href;
 const nextNavigationUrl = pathToFileURL(require.resolve("next/navigation")).href;
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "next/form") return nextResolve(nextFormUrl, context);
     if (specifier === "next/link") return nextResolve(nextLinkUrl, context);
     if (specifier === "next/navigation" && context.parentURL?.startsWith(sourceRoot.href)) return nextResolve(nextNavigationUrl, context);
     // CSS Modules resolve to their own class names so markup can be asserted without a bundler.
