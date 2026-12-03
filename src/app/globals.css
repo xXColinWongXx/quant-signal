@@ -924,3 +924,32 @@ meter::-moz-meter-bar { background:var(--ink); }
 }
 .session-step,.session-latest { position:relative; }
 .session-pending { position:absolute; top:100%; left:0; white-space:nowrap; font-size:12px; color:var(--silver); }
+
+/* Stock research: fixed readout geometry and explicit chart inspection controls. */
+.stock-section-nav { display:flex; flex-wrap:wrap; gap:12px 28px; padding-block:16px; margin-bottom:24px; border-bottom:1px solid var(--silver); font-size:14px; }
+.stock-section-nav a { min-height:36px; display:inline-flex; align-items:center; text-decoration:underline; text-underline-offset:5px; }
+.stock-chart .chart-options { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 24px; margin-block:12px; font-size:13px; }
+.stock-chart button { min-height:44px; }
+.stock-chart button:disabled { opacity:.45; cursor:default; }
+.chart-analysis-date { font-size:12px; color:var(--muted); margin-block:12px; }
+.stock-chart .chart-readout { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); min-height:76px; gap:8px 16px; }
+.stock-chart .chart-readout>span { white-space:normal; }
+.chart-inspector { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding-block:12px; border-bottom:1px solid var(--silver); font-size:13px; }
+.chart-inspector label { display:flex; align-items:center; gap:12px; }
+.chart-inspector select { border-bottom:1px solid var(--gray); min-height:44px; }
+.chart-inspector button,.chart-options>button { text-decoration:underline; text-underline-offset:5px; }
+.chart-observation { padding-block:16px; font-size:13px; }
+.chart-observation dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-block:14px; }
+.chart-observation dt { font-size:12px; color:var(--muted); }
+.chart-observation dd { font-variant-numeric:tabular-nums; margin-top:5px; }
+.chart-observation>p:not(:first-child) { color:var(--muted); font-size:12px; margin-top:8px; }
+.chart-observation>a { display:inline-block; margin-top:12px; min-height:36px; text-decoration:underline; text-underline-offset:5px; }
+.stock-chart tr[aria-selected=true] { background:var(--silver); }
+.stock-chart tbody button { text-decoration:underline; text-underline-offset:4px; }
+#price-history,#stock-metrics-heading,#stock-explanation-heading { scroll-margin-top:24px; }
+@media(max-width:600px) {
+  .stock-chart .chart-readout { grid-template-columns:repeat(2,minmax(0,1fr)); min-height:110px; }
+  .stock-chart .chart-readout>span:first-child,.stock-chart .chart-readout>span:last-child { grid-column:1/-1; }
+  .chart-observation dl { grid-template-columns:1fr 1fr; }
+  .chart-inspector { gap:6px 18px; }
+}
