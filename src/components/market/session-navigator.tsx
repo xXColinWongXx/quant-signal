@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SessionLink as Link } from "./exploration";
 import { sessionLabel } from "@/lib/session-label";
 import { marketHref, type SessionCatalog, type SessionNavigation } from "@/lib/market-data/sessions";
 import { SessionPicker } from "./session-picker";
