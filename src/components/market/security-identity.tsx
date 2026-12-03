@@ -1,5 +1,5 @@
 import { stockHref } from "@/lib/market-data/sessions";
-import Link from "next/link";
+import { ResearchLink as Link } from "@/components/market/exploration";
 
 /** A shared identity treatment; never changes the security's name or destination. */
 export function SecurityIdentity({ symbol, name, compact = false, flagged = false, session }: { symbol: string; name?: string; compact?: boolean; flagged?: boolean; session?: string | null }) {

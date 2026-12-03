@@ -7,7 +7,7 @@ import { supportedSymbols } from "../src/lib/stocks/universe.ts";
 globalThis.qaMarket = {};
 applicationBoundaries({
   "lib/market-data/server": "export function getMarketRepository(){return globalThis.qaMarket.repository}",
-  "next/navigation": "export function notFound(){throw new Error('NOT_FOUND')} export function useRouter(){return {refresh(){}}}",
+  "next/navigation": "export function notFound(){throw new Error('NOT_FOUND')} export function useSearchParams(){return null} export function useRouter(){return {refresh(){}}}",
   "components/watchlists/add-to-watchlist": "export function AddToWatchlist(){return null}",
 });
 const { searchStocks, listStocks } = await import("../src/lib/stocks/catalog.ts");

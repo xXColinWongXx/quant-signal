@@ -1,3 +1,4 @@
+import { readExploration } from "@/lib/unusual-activity/exploration";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getUnusualActivity } from "@/lib/unusual-activity/query";
@@ -22,12 +23,14 @@ async function catalogOrNull(): Promise<SessionCatalog | null> {
 }
 
 export default async function MarketPage({ searchParams }: Props) {
-  const raw = (await searchParams).date;
+  const query = await searchParams;
+  const raw = query.date;
+  const initial = readExploration(new URLSearchParams(Object.entries(query).flatMap(([key, value]) => typeof value === "string" ? [[key, value]] : [])));
   if (raw === undefined) {
     const [report, catalog] = await Promise.all([getUnusualActivity(undefined, undefined, { brief: true }), catalogOrNull()]);
     if (report.status === "error") throw new Error("Unusual activity data could not be loaded.");
     const navigation = catalog ? navigationFor(universeBreadth(report.rows).session, catalog) : null;
-    return <ActivityOverview report={report} navigation={navigation} catalog={catalog} />;
+    return <ActivityOverview initial={initial} report={report} navigation={navigation} catalog={catalog} />;
   }
 
   const catalog = await loadSessionCatalog();
@@ -37,7 +40,7 @@ export default async function MarketPage({ searchParams }: Props) {
   const { navigation } = selection;
   const report = await getUnusualActivity(undefined, undefined, { brief: true, asOf: navigation.date, historical: navigation.historical });
   if (report.status === "error") throw new Error("Unusual activity data could not be loaded.");
-  return <ActivityOverview report={report} navigation={navigation} catalog={catalog} />;
+  return <ActivityOverview initial={initial} report={report} navigation={navigation} catalog={catalog} />;
 }
 
 /** Invalid, missing and out-of-range dates are stated plainly; another session is offered, never substituted. */

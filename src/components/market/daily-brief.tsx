@@ -1,7 +1,8 @@
+import { MarketSelection } from "./exploration";
 import { BriefFocus } from "./brief-focus";
 import { FreshnessSummary } from "./freshness-summary";
 import type { ActivityRow } from "@/lib/unusual-activity/query";
-import Link from "next/link";
+import { ResearchLink as Link } from "@/components/market/exploration";
 import { MetricHelp } from "@/components/education/metric-help";
 import { SecurityIdentity } from "./security-identity";
 import { sessionLabel } from "@/lib/session-label";
@@ -40,11 +41,7 @@ export function DailyMarketBrief({ brief, rows = [], compact=false, session, lat
       </div>
     </header>
     <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="Session transition counts">
-      <p><strong className="numeric text-amber-800">{counts.new}</strong> newly unusual</p>
-      <p><strong className="numeric">{counts.persistent}</strong> remain unusual</p>
-      <p><strong className="numeric">{counts.cleared}</strong> returned to normal</p>
-      <p><strong className="numeric">{counts.normal}</strong> normal in both</p>
-      {counts.unavailable > 0 && <p><strong className="numeric">{counts.unavailable}</strong> not fully comparable</p>}
+      {([['new', 'newly unusual'], ['persistent', 'remain unusual'], ['cleared', 'conditions cleared'], ['normal', 'no conditions in either session'], ['comparisonUnavailable', 'not fully comparable']] as const).map(([filter, label]) => <MarketSelection key={filter} filter={filter}><strong className="numeric">{counts[filter === 'comparisonUnavailable' ? 'unavailable' : filter]}</strong> {label}</MarketSelection>)}
     </div>
     {rows.length>0 && (session ? <HistoricalCoverage rows={rows} session={brief.session} latest={latest ?? null} /> : <FreshnessSummary rows={rows} compact contextSession={brief.session} />)}
     {rows.length===0 && brief.stale > 0 && <p className="text-sm text-amber-900">Freshness needs attention for {brief.stale} tracked stocks. This compares the displayed stored dates, not today’s market.</p>}
@@ -54,15 +51,15 @@ export function DailyMarketBrief({ brief, rows = [], compact=false, session, lat
       <details className="brief-method text-sm text-slate-600"><summary>Comparison method</summary>
         <dl className="mt-2 space-y-2"><div><dt className="font-medium">New anomaly</dt><dd>One or more configured conditions are met in the latest session, but none were met in the previous session.</dd></div>
           <div><dt className="font-medium">Remains unusual</dt><dd>At least one configured condition is met in both sessions. The reasons can change.</dd></div>
-          <div><dt className="font-medium">Returned to normal</dt><dd>Previously flagged, with no configured conditions met now. This describes tested activity—not company health or a recommendation.</dd></div></dl>
+          <div><dt className="font-medium">Conditions cleared</dt><dd>Previously flagged, with no configured conditions met now. This describes tested activity—not company health or a recommendation.</dd></div></dl>
         <p className="mt-2">Transitions require all anomaly checks in both sessions. Calculations use stored adjusted history as of each date; later provider corrections cannot be undone. This is not a whole-market summary.</p>
       </details>
 
-    <p className="my-3 text-xs text-slate-600">Comparable current flags are ordered by absolute return z-score, then relative volume, then symbol. Session transitions fill remaining places. With no transitions, separate metric rankings supply examples. No composite score. Price previews use independent scales.</p>
+    <p className="my-3 text-xs text-slate-600">Comparable current flags are ordered by absolute return z-score, then relative volume, then symbol. A distinct session transition takes the last highlight when available; current extremes fill remaining places. With no transitions, separate metric rankings supply examples. No composite score. Price previews use independent scales.</p>
     <div className="grid gap-5 md:grid-cols-3">
       <TransitionRows title="New unusual activity" entries={brief.entries.filter(entry => entry.transition === "new")} session={session} />
       <TransitionRows title="Changed reasons · still unusual" entries={changedReasons} session={session} />
-      <TransitionRows title="Returned to normal" entries={brief.entries.filter(entry => entry.transition === "cleared")} session={session} />
+      <TransitionRows title="Conditions cleared" entries={brief.entries.filter(entry => entry.transition === "cleared")} session={session} />
     </div>
     {Object.values(brief.changes).some(list => list.length > 0) && <div className="border-t border-slate-200 pt-4">
       <h3 className="font-semibold">Largest available changes</h3><p className="mt-1 text-sm text-slate-600">Ranked separately by size of change. A ranking alone is not an anomaly.</p>

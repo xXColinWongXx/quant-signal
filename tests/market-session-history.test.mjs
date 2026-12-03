@@ -4,7 +4,7 @@ import { registerHooks } from 'node:module';
 import './helpers/register-tsx.mjs';
 // Route renders use the local market fixtures; the watchlist control (auth/database actions) is isolated.
 registerHooks({ resolve(specifier, context, next) {
-  if (specifier === 'next/navigation') return { url: "data:text/javascript,export function useRouter(){return {refresh(){}}} export function notFound(){throw new Error('NOT_FOUND')}", shortCircuit: true };
+  if (specifier === 'next/navigation') return { url: "data:text/javascript,export function useSearchParams(){return null} export function useRouter(){return {refresh(){}}} export function notFound(){throw new Error('NOT_FOUND')}", shortCircuit: true };
   if (specifier === '@/components/watchlists/add-to-watchlist') return { url: 'data:text/javascript,export function AddToWatchlist(){return null}', shortCircuit: true };
   return next(specifier, context);
 } });
@@ -192,7 +192,8 @@ test('the navigator distinguishes historical from latest and disables boundaries
   assert.match(historical, /aria-disabled="true"[^>]*title="Earliest selectable session"/);
   assert.match(historical, /href="\/market\?date=2026-11-23"[^>]*rel="next"|rel="next"[^>]*href="\/market\?date=2026-11-23"/);
   assert.match(historical, /Return to latest/);
-  assert.match(historical, /<form[^>]*action="\/market"[^>]*method="get"/);
+  assert.match(historical, /<form[^>]*action="\/market"/);
+  assert.doesNotMatch(historical, /method="post"/, "Next Form retains native GET semantics");
   assert.match(historical, /<option value="2026-11-20" selected="">/);
   assert.doesNotMatch(historical, /2026-11-21|2026-11-22/, 'only stored sessions are offered');
   const latest = html(createElement(SessionNavigator, { navigation: navigationFor('2026-11-24', catalog), catalog }));
@@ -222,8 +223,8 @@ test('Market page: latest by default, historical by URL, explicit states for bad
   const historical = html(await MarketPage({ searchParams: Promise.resolve({ date }) }));
   assert.match(historical, /Market \/ Historical session/);
   assert.match(historical, new RegExp(`compared with`));
-  assert.match(historical, new RegExp(`href="/stocks/(AAPL|MSFT)\\?date=${date}"`));
-  assert.match(historical, /Unusual activity in this session|No unusual activity found/);
+  assert.match(historical, new RegExp(`href="/stocks/(AAPL|MSFT)\\?date=${date}&amp;market="`));
+  assert.match(historical, /Session results/);
   assert.match(html(await MarketPage({ searchParams: Promise.resolve({ date: 'not-a-date' }) })), /Session date not recognised/);
   const weekend = html(await MarketPage({ searchParams: Promise.resolve({ date: '2026-03-07' }) }));
   assert.match(weekend, /No session on this date/);
