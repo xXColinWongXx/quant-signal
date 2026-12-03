@@ -1,10 +1,14 @@
+import { MarketExploration } from "@/components/market/exploration";
+import { ConditionExplorer } from "@/components/market/condition-explorer";
+import { universeBreadth } from "@/lib/unusual-activity/breadth";
+import type { Exploration } from "@/lib/unusual-activity/exploration";
 import { ActivityMap } from "@/components/market/activity-map";
 import { activityMap } from "@/lib/unusual-activity/activity-map";
 import { FreshnessSummary } from "@/components/market/freshness-summary";
 import { DailyMarketBrief } from "@/components/market/daily-brief";
 import { SessionSummary } from "@/components/market/session-summary";
 import { MarketDataNotice } from "@/components/market-data-notice";
-import Link from "next/link";
+import { ResearchLink as Link } from "@/components/market/exploration";
 import type { ActivityReport } from "@/lib/unusual-activity/query";
 import { unavailableMessage } from "@/lib/unusual-activity/formatting";
 import { ActivityDashboard } from "./dashboard";
@@ -13,22 +17,19 @@ import { MarketLeaders } from "./market-leaders";
 
 const coverageLabels = { flagged: "Flagged", not_flagged: "No conditions met", incomplete: "No conditions met · incomplete", unavailable: "Unavailable" };
 
-export function ActivityOverview({ report, navigation = null, catalog = null }: { report: ActivityReport; navigation?: SessionNavigation | null; catalog?: SessionCatalog | null }) {
+export function ActivityOverview({ report, navigation = null, catalog = null, initial }: { report: ActivityReport; navigation?: SessionNavigation | null; catalog?: SessionCatalog | null; initial?: Exploration }) {
   const { coverage } = report;
   // One analysis session drives every section; historical links carry it to Stock Detail.
   const session = navigation?.historical ? navigation.date : null;
-  return <div className="market-daily-workspace archive-page min-w-0">
+  return <MarketExploration date={navigation?.date ?? universeBreadth(report.rows).session} initial={initial}><div className="market-daily-workspace archive-page min-w-0">
     <SessionSummary report={report} navigation={navigation} catalog={catalog} />
     <div className="market-sheet">
     <div className="market-discovery-grid">{report.brief ? <DailyMarketBrief brief={report.brief} rows={report.rows} compact session={session} latest={navigation?.latest ?? null} /> : <FreshnessSummary rows={report.rows} />}
-    <ActivityMap model={activityMap(report.rows)} session={session} /></div>
+    <ConditionExplorer rows={report.rows} brief={report.brief} session={navigation?.date ?? universeBreadth(report.rows).session} historical={!!session} /></div>
+    <details className="market-map-disclosure"><summary>Compare return deviation and relative volume</summary><ActivityMap model={activityMap(report.rows)} session={session} /></details>
     <MarketLeaders rows={report.rows} session={session} />
     <div>
-    {report.flagged.length > 0 ? <ActivityDashboard rows={report.flagged} showHighlights={false} uniformlyStale={report.rows.length > 0 && report.rows.every(row => row.freshness?.status === "stale")} session={session} /> : <section className="market-empty">
-      <h2 className="text-xl font-semibold">{coverage.evaluated ? "No unusual activity found in available data" : "No securities could be evaluated"}</h2>
-      <p className="mt-3 text-sm leading-6 text-slate-600">{coverage.evaluated ? "No evaluated condition triggered. Explore the session leaders; missing checks remain unknown." : "There is not enough valid data to check the configured conditions. See data coverage below for details."}</p>
-      {report.rows[0] && <Link href={stockHref(report.rows[0].symbol, session)} className="mt-4 inline-block text-sm font-medium text-teal-800 underline">Explore stock analysis</Link>}
-    </section>}
+    <ActivityDashboard rows={report.rows.map(row => ({ ...row, sparkline: undefined }))} brief={report.brief ? { entries: report.brief.entries } : undefined} explorationSession={navigation?.date ?? universeBreadth(report.rows).session} showHighlights={false} uniformlyStale={report.rows.length > 0 && report.rows.every(row => row.freshness?.status === "stale")} session={session} />
     </div>
     <footer className="market-reference"><nav aria-label="Market reference"><Link href="/learn#reading">Reading market activity</Link><Link href="/learn/glossary">Metric definitions</Link></nav>
     <MarketDataNotice />
@@ -49,5 +50,5 @@ export function ActivityOverview({ report, navigation = null, catalog = null }: 
     </section>
     </footer>
     </div>
-  </div>;
+  </div></MarketExploration>;
 }
