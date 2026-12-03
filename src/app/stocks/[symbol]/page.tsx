@@ -1,3 +1,4 @@
+import { marketReturnHref } from "@/lib/unusual-activity/exploration";
 import { HistoricalContext } from "@/components/historical-context";
 import { historicalContext } from "@/lib/historical-context";
 import { MetricHelp } from "@/components/education/metric-help";
@@ -42,7 +43,8 @@ export default async function StockPage({ params, searchParams }: Props) {
     return <ArchiveStatement role="status" area="Stock analysis / Unavailable" title="Market data unavailable."><p>Reference data has not been loaded for this supported security.</p></ArchiveStatement>;
   }
 
-  const raw = (await searchParams).date;
+  const query = await searchParams;
+  const raw = query.date;
   const stored = await getStockPrices(stock.symbol);
   // A historical view is the same page over history truncated at the selected session. Nothing later is read.
   let historicalDate: string | null = null;
@@ -54,7 +56,7 @@ export default async function StockPage({ params, searchParams }: Props) {
     </ArchiveStatement>;
     if (!stored.history.some(point => point.date === selection.navigation.date)) return <ArchiveStatement role="status" area={`Stock analysis / ${stock.symbol}`} title="No observation on this session.">
       <p>{stock.symbol} has no stored observation on {sessionLabel(selection.navigation.date)}. An earlier session is not shown in its place.</p>
-      <div className="state-offers"><Link className="stage-link" href={marketHref(selection.navigation.date)}>Market · {sessionLabel(selection.navigation.date)}</Link><Link className="stage-link" href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></div>
+      <div className="state-offers"><Link className="stage-link" href={query.market !== undefined ? marketReturnHref(query.market, selection.navigation.date) : marketHref(selection.navigation.date)}>Market · {sessionLabel(selection.navigation.date)}</Link><Link className="stage-link" href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></div>
     </ArchiveStatement>;
     if (selection.navigation.historical) historicalDate = selection.navigation.date;
   }
@@ -102,9 +104,10 @@ export default async function StockPage({ params, searchParams }: Props) {
         <StockVolumeStudy history={data.history} relativeVolume={metrics.relativeVolume.value} />
       </section>
       <div className="stock-sheet">
+      {query.market !== undefined && !historicalDate && <p className="historical-notice"><Link href={marketReturnHref(query.market, typeof raw === "string" ? raw : null)}>Back to Market results</Link></p>}
       {historicalDate ? <aside className="historical-notice" aria-label="Historical session">
         <p><strong>Historical view · {sessionLabel(historicalDate)}.</strong> Prices, metrics, rules and similar past events use only observations stored through this session. Later sessions are not shown or used.</p>
-        <p><Link href={marketHref(historicalDate)}>Back to Market · {sessionLabel(historicalDate)}</Link><Link href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></p>
+        <p><Link href={query.market !== undefined ? marketReturnHref(query.market, historicalDate) : marketHref(historicalDate)}>Back to Market · {sessionLabel(historicalDate)}</Link><Link href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></p>
       </aside> : <MarketDataNotice freshness={data.freshness} contextSession={data.quote?.asOf} />}
       <div className="security-workspace">
       <div className="analysis-primary">
