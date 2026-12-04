@@ -12,6 +12,7 @@ export function ActivityEvidence({ snapshot }: { snapshot: AnomalySnapshot }) {
       <div className="flex items-start justify-between gap-3"><div><h3 className="text-xs font-medium">{rule.label}</h3><MetricHelp id={rule.id} label="Understand this metric" value={rule.result.value} /></div><span className="numeric shrink-0 text-sm font-semibold"><MetricValue value={rule.result.value} format={rule.id === "relativeVolume" ? "ratio" : rule.id === "volatilityPercentile" ? "percentile" : "z-score"} /></span></div>
       <p className="mt-1">{rule.status === "triggered" ? "◆ Flagged" : rule.status === "unavailable" ? "Unavailable" : "Not flagged"}</p>
       <p className="mt-1 text-xs leading-5">{interpretRuleBrief(rule)}</p>
+      <p className="mt-2 text-xs">Configured threshold: {rule.absolute ? "absolute value" : "value"} ≥ {rule.threshold} {rule.unit}.</p>
       <details className="mt-2 text-xs"><summary className="cursor-pointer text-teal-800">Rule methodology</summary><p className="mt-2">{rule.absolute ? "Absolute value" : "Value"} ≥ {rule.threshold} {rule.unit}. Baseline: {rule.baseline}. Rules compare full-precision values.</p></details>
       {rule.status === "unavailable" && <p className="text-xs">{unavailableMessage(rule.result.reason)}</p>}
     </div>;

@@ -16,3 +16,8 @@ test('chart series retain missing OHLC and volume without fabricating candles, z
 test('close-only histories support lines but not invented candlesticks or volume',()=>{
  const data=chartSeries([{date:'2026-10-23',close:20}]);assert.deepEqual(data.candles,[{time:'2026-10-23'}]);assert.deepEqual(data.volume,[{time:'2026-10-23'}]);
 });
+
+test('invalid OHLC is unavailable rather than a fabricated or inverted candle',()=>{
+ const invalid=[{date:'2026-10-21',open:9,high:8,low:7,close:10,volume:0},{date:'2026-10-22',open:Infinity,high:12,low:8,close:10,volume:-1},{date:'2026-10-23',close:NaN,volume:Infinity}];
+ const series=chartSeries(invalid);assert.ok(series.candles.every(point=>!('open' in point)));assert.deepEqual(series.line.at(-1),{time:'2026-10-23'});assert.deepEqual(series.volume.at(-1),{time:'2026-10-23'});assert.equal(series.volume[0].value,0);
+});

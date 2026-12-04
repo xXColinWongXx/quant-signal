@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { loadWatchlists } from "@/app/watchlist/actions";
 import type { ListResult } from "@/lib/watchlists/commands";
 import { MutationForm, buttonClass, inputClass } from "./mutation-form";
 
-export function AddToWatchlist({ symbol }: { symbol: string }) {
+export function AddToWatchlist({ symbol, historical = false }: { symbol: string; historical?: boolean }) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = () => { setOpen(false); requestAnimationFrame(() => trigger.current?.focus()); };
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ListResult | null>(null);
@@ -21,13 +23,14 @@ export function AddToWatchlist({ symbol }: { symbol: string }) {
       setResult({ ok: false, message: "Could not load watchlists. Check your connection and try again." });
     } finally { setLoading(false); }
   }
-  if (!open) return <button className={buttonClass} onClick={() => { setOpen(true); void load(); }}>Add to watchlist</button>;
+  if (!open) return <button ref={trigger} aria-expanded={false} className={buttonClass} onClick={() => { setOpen(true); void load(); }}>Add to watchlist</button>;
   return (
-    <section aria-label={`Save ${symbol} to a watchlist`} className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+    <section onKeyDown={event => { if (event.key === "Escape") close(); }} aria-label={`Save ${symbol} to a watchlist`} className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="font-semibold">Add {symbol} to watchlist</h2>
-        <button className="rounded text-sm text-slate-600 underline" onClick={() => setOpen(false)}>Close</button>
+        <button className="rounded text-sm text-slate-600 underline" onClick={close}>Close</button>
       </div>
+      {historical && <p className="text-sm">Watchlists monitor the latest stored data. Adding this security does not save the historical session.</p>}
       {loading ? <p role="status" className="text-sm text-slate-600">Loading your watchlists…</p> : result && !result.ok ? (
         <div role="alert" className="text-sm text-slate-600">
           <p>{result.message}</p>
