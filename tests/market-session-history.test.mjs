@@ -259,3 +259,11 @@ test('chart research preserves the original Market return session and filters', 
   assert.match(markup,new RegExp(`Page analysis: ${date}`));
   assert.doesNotMatch(markup,/javascript:|evil\.example/);
 });
+
+test('matched event analysis keeps a safe return to its original research selection',async()=>{
+ const catalog=await loadSessionCatalog(),prices=await getStockPrices('AAPL'),date=catalog.supported.filter(date=>prices.history.some(p=>p.date===date)).at(-2),origin=catalog.supported.at(-1);
+ const research=new URLSearchParams({date:origin,condition:'relativeVolume',horizon:'20',order:'lowest'}).toString();
+ const output=html(await StockPage({params:Promise.resolve({symbol:'AAPL'}),searchParams:Promise.resolve({date,research,market:'view=declining&sort=symbol',marketDate:origin})}));
+ assert.match(output,/Back to historical research/);assert.ok(output.includes('condition=relativeVolume&amp;horizon=20&amp;order=lowest&amp;date='+origin));
+ assert.ok(output.includes('Page analysis: '+date));
+});
