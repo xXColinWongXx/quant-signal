@@ -439,9 +439,10 @@ required for screener inclusion.
 
 ## Historical Signal Explorer matching (V1)
 
-For the latest stored session, choose the first triggered anomaly rule in the
+For the selected analysis session, default to the first triggered anomaly rule in the
 engine's declared order: Large Price Move, Elevated Volume, High Relative Volume,
-Elevated Volatility. Require historical triggering of that selected rule and the
+Elevated Volatility. Users may select another rule that actually triggered on the
+analysis date; no custom or non-triggered conditions are offered. Require historical triggering of that selected rule and the
 same sign (positive, zero, negative) of 20-session return. For Large Price Move,
 also require the same return-z-score sign; that sign is not price direction.
 Other reasons need not match. No distance score, numerical proximity band or
@@ -466,3 +467,10 @@ this is a presentation caution, not a statistical sufficiency guarantee. Larger
 samples are not automatically reliable. Stored adjusted prices are not a vintage
 archive; later provider revisions cannot be undone. Missing exchange sessions
 cannot be inferred. Outcomes exclude dividend reinvestment and are not forecasts.
+
+
+### Historical Context exploration
+
+Condition switching reuses one reconstruction and the same qualification/outcome functions. It does not intersect all triggered rules or widen a condition to obtain matches. The original first-triggered comparison remains the default. Per-horizon unavailable counts equal matched events minus complete valid outcomes. All three summary columns remain visible while the selected horizon drives the empirical ordered-return plot and outcome sorting. Plot extents include all observed outliers and zero; no fitted distribution, statistical confidence or prediction is inferred. Zero outcomes remain available but are not positive. All-unavailable horizons have no plot.
+
+Event inspection shows the original 20-session return, selected-rule evidence and all triggered labels. Opening an event moves the entire Stock Detail cutoff to its date; no subsequent outcome is added to that point-in-time page. The return link restores the original cutoff and comparison. Retrospective condition choice and extreme-outcome sorting can introduce selection bias; counts are descriptive, with overlapping observations retained.
