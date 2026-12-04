@@ -58,10 +58,11 @@ Decided 28 November 2026. Green and red mark **the direction of a price move** a
 - Candles: hollow green up and filled red down, so fill still carries direction without colour.
 - Volume bars under the price chart, at 30% opacity.
 
+- Historical forward outcomes (Similar past events) may use the same muted direction tokens with signed values, a zero reference, sample sizes and explicit historical-only wording. They never indicate expected gains.
+
 **Keep these neutral:**
 - Relative volume, z-scores, volatility, percentiles, anomaly conditions and flags. A high value is not "good" and a negative z-score is not "bad".
 - The price line. Colouring a whole window by its net direction implies a verdict on the period, so the line stays ink. The last-price line on candles also stays ink.
-- Historical forward outcomes (Similar past events). Green there would read as an expected gain.
 - Price versus SMA, metric change rankings ("before → after"), the screener census, the watchlist roster, the volume study, education visuals and the whole landing page.
 
 **Rules:**
