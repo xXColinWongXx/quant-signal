@@ -250,3 +250,12 @@ test('Stock Detail: point-in-time view by URL, with a way back and no substitute
   assert.match(html(await StockPage({ params: Promise.resolve({ symbol: 'NVDA' }), searchParams: Promise.resolve({ date }) })), /No observation on this session/);
   assert.doesNotMatch(html(await page({})), /Historical view/);
 });
+
+test('chart research preserves the original Market return session and filters', async () => {
+  const catalog=await loadSessionCatalog();
+  const date=catalog.supported.at(-20), original=catalog.supported.at(-5);
+  const markup=html(await StockPage({params:Promise.resolve({symbol:'AAPL'}),searchParams:Promise.resolve({date,market:'view=declining&sort=symbol',marketDate:original})}));
+  assert.match(markup,new RegExp(`href="/market\\?view=declining&amp;sort=symbol&amp;date=${original}#market-results"`));
+  assert.match(markup,new RegExp(`Page analysis: ${date}`));
+  assert.doesNotMatch(markup,/javascript:|evil\.example/);
+});
