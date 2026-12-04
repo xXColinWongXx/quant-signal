@@ -15,7 +15,7 @@ const price = (value: number | null | undefined) => validChartPrice(value) ? val
 const volume = (value: number | null | undefined) => value != null && Number.isFinite(value) && value >= 0 ? value.toLocaleString('en-US') : 'Unavailable';
 const dateOf = (time: Time | undefined) => time === undefined ? null : typeof time === 'object' ? `${time.year}-${String(time.month).padStart(2,'0')}-${String(time.day).padStart(2,'0')}` : String(time);
 
-export function PriceChart({ history, symbol, currency = 'USD', marketContext, marketReturnDate }: { history: PricePoint[]; symbol: string; currency?: string; marketContext?: string; marketReturnDate?: string | null }) {
+export function PriceChart({ history, symbol, currency = 'USD', marketContext, marketReturnDate, researchContext }: { history: PricePoint[]; symbol: string; currency?: string; marketContext?: string; marketReturnDate?: string | null; researchContext?: string }) {
   const [range, setRange] = useState<ChartRange>('3M');
   const [style, setStyle] = useState<'line' | 'candles'>('line');
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -108,6 +108,7 @@ export function PriceChart({ history, symbol, currency = 'USD', marketContext, m
     pin(points[index].date);
   }
   const analysisParams = new URLSearchParams({date:selected?.date ?? ''});
+  if (researchContext) analysisParams.set('research', researchContext);
   if (marketContext !== undefined && marketReturnDate) analysisParams.set('marketDate', marketReturnDate);
   if (marketContext !== undefined) analysisParams.set('market',explorationParams(readExploration(new URLSearchParams(marketContext))).toString());
   return <section id="price-history" aria-label={`${symbol} price history`} className="panel overflow-hidden stock-chart">
