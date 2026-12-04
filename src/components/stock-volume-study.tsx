@@ -17,10 +17,11 @@ export function StockVolumeStudy({ history, relativeVolume }: { history: readonl
   const finite = window.map(volume).filter((value): value is number => value !== null && Number.isFinite(value));
   const observedVolume = volume(observed);
   const baseline = volumeReference(history, observed.date).value;
+  const relativeVolumeLabel = relativeVolume === null ? "Unavailable" : `${relativeVolume.toFixed(2)}×`;
   const max = Math.max(1, ...finite, baseline ?? 0);
   const y = (value: number) => 180 - value / max * 170;
   return <figure className="volume-study">
-    <svg viewBox="0 0 840 190" preserveAspectRatio="none" role="img" aria-label={`Stored volume for the analysis session, ${sessionLabel(observed.date)}, ${observedVolume === null ? "unavailable" : `${compact.format(observedVolume)} shares`}, against the 20 prior sessions${baseline === null ? "" : `; prior mean ${compact.format(baseline)} shares, relative volume ${(relativeVolume === null ? "Unavailable" : relativeVolume.toFixed(2))}×`}.`}>
+    <svg viewBox="0 0 840 190" preserveAspectRatio="none" role="img" aria-label={`Stored volume for the analysis session, ${sessionLabel(observed.date)}, ${observedVolume === null ? "unavailable" : `${compact.format(observedVolume)} shares`}, against the 20 prior sessions${baseline === null ? "" : `; prior mean ${compact.format(baseline)} shares, relative volume ${relativeVolumeLabel}`}.`}>
       {window.map((point, i) => {
         const last = i === window.length - 1;
         const x = i * 40 + (last ? 16 : 6);
@@ -31,6 +32,6 @@ export function StockVolumeStudy({ history, relativeVolume }: { history: readonl
       })}
       {baseline !== null && <path d={`M0 ${y(baseline)}H840`} className="volume-baseline" vectorEffect="non-scaling-stroke" />}
     </svg>
-    <figcaption><span>20 prior sessions</span><span>{baseline === null ? "Volume baseline unavailable · no reference drawn" : <>Dashed line · prior 20-session mean {compact.format(baseline)} · relative volume {(relativeVolume === null ? "Unavailable" : relativeVolume.toFixed(2))}×</>}</span><span>{sessionLabel(observed.date)} · {observedVolume === null ? "Unavailable" : compact.format(observedVolume)}</span></figcaption>
+    <figcaption><span>20 prior sessions</span><span>{baseline === null ? "Volume baseline unavailable · no reference drawn" : <>Dashed line · prior 20-session mean {compact.format(baseline)} · relative volume {relativeVolumeLabel}</>}</span><span>{sessionLabel(observed.date)} · {observedVolume === null ? "Unavailable" : compact.format(observedVolume)}</span></figcaption>
   </figure>;
 }
