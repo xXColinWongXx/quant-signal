@@ -87,13 +87,17 @@ test('session field draws only latest-session finite returns, ordered, with engi
  assert.deepEqual(rows,before);assert.deepEqual(sessionReturns([]),[]);
 });
 
-test('stock volume study derives its baseline from the engine ratio and never fabricates volume', async () => {
+test('stock volume study uses a complete shared baseline and never fabricates missing volume', async () => {
  const { StockVolumeStudy } = await import('../src/components/stock-volume-study.tsx');
- const history = Array.from({length:25},(_,i)=>({date:`2026-10-${String(i+1).padStart(2,'0')}`,volume:i===24?120:i===10?null:50}));
+ const history = Array.from({length:25},(_,i)=>({date:`2026-10-${String(i+1).padStart(2,'0')}`,volume:i===24?120:50}));
  const html = renderToStaticMarkup(createElement(StockVolumeStudy,{history,relativeVolume:2.4}));
- assert.equal((html.match(/<rect/g)||[]).length,20);assert.match(html,/volume-gap/);assert.match(html,/prior mean 50 shares, relative volume 2.40×/);assert.match(html,/volume-baseline/);
- const missing = renderToStaticMarkup(createElement(StockVolumeStudy,{history,relativeVolume:null}));
- assert.match(missing,/Relative volume unavailable · no baseline drawn/);assert.doesNotMatch(missing,/volume-baseline/);
+ assert.equal((html.match(/<rect/g)||[]).length,21);assert.match(html,/prior mean 50 shares, relative volume 2.40×/);assert.match(html,/volume-baseline/);
+ const missingHistory=history.map((point,i)=>i===10?{...point,volume:null}:point);
+ const missing = renderToStaticMarkup(createElement(StockVolumeStudy,{history:missingHistory,relativeVolume:null}));
+ assert.equal((missing.match(/<rect/g)||[]).length,20);assert.match(missing,/volume-gap/);
+ assert.match(missing,/Volume baseline unavailable · no reference drawn/);assert.doesNotMatch(missing,/volume-baseline/);
+ const zero=renderToStaticMarkup(createElement(StockVolumeStudy,{history:history.map((point,i)=>i===24?{...point,volume:0}:point),relativeVolume:0}));
+ assert.match(zero,/prior mean 50 shares, relative volume 0.00×/);assert.match(zero,/volume-baseline/);
  assert.match(renderToStaticMarkup(createElement(StockVolumeStudy,{history:history.slice(0,5),relativeVolume:2})),/fewer than 21 stored sessions/);
 });
 
