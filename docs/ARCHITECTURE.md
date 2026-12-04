@@ -124,3 +124,10 @@ metric, anomaly, Brief, breadth, leader and map code. Storage gains a bounded
 provider calls, migrations or precomputation. Historical rows omit latest-refresh
 freshness and show session coverage instead. Details, limits and measurements:
 `docs/plans/active/market-session-history.md`.
+
+
+### Historical Context maturation
+
+`historicalComparisons` extends the existing helper to the conditions actually triggered on the selected session. All choices share one prior-state reconstruction and a per-event outcome cache; `historicalContext` retains its original first-triggered result. Server-side `researchData` sends deduplicated compact event evidence and condition membership to a client explorer, omitting full metric/anomaly/configuration snapshots. Condition, horizon and sort controls update validated query state through the native History API without storage/provider requests or recalculation. Event rows are paginated in groups of 20; the compact empirical plot includes all available returns.
+
+Historical event links use the existing Stock Detail route and exact date validation. A bounded, parsed research token restores only a same-security route, cutoff and supported controls, retaining Market context separately. The session catalogue is reused on historical pages; latest pages with historical matches read it once to disable links for dates outside selectable coverage. Inline event evidence remains available for those dates. No migration, new dependency, provider access or persistent research state was added.
