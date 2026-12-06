@@ -1,3 +1,4 @@
+import { isSessionDate } from "../market-data/sessions.ts";
 export const numericFilters = [
   { key: "return1d", label: "1D return (%)", percent: true },
   { key: "return20d", label: "20D return (%)", percent: true },
@@ -18,6 +19,7 @@ export type ScreenerState = {
   sma: Partial<Record<SmaKey, boolean>>;
   sort: SortKey;
   direction: "asc" | "desc";
+  date?: string;
 };
 export type QueryParams = Record<string, string | string[] | undefined>;
 export type ParsedFilters = { state: ScreenerState; errors: string[] };
@@ -55,7 +57,9 @@ export function parseScreenerQuery(params: QueryParams): ParsedFilters {
   const direction = read("direction");
   if (direction === "asc" || direction === "desc") state.direction = direction;
   else if (direction) errors.push("Sort direction must be asc or desc.");
-  const known = new Set<string>([...numericFilters.flatMap((filter) => [filter.key, `${filter.key}Op`]), ...smaFilters, "sort", "direction"]);
+  const date = read("date");
+  if (date) { if (isSessionDate(date)) state.date = date; else errors.push("Choose a valid session date (YYYY-MM-DD)."); }
+  const known = new Set<string>([...numericFilters.flatMap((filter) => [filter.key, `${filter.key}Op`]), ...smaFilters, "sort", "direction", "date"]);
   if (Object.keys(params).some((key) => !known.has(key))) errors.push("The URL contains an unsupported screener parameter. Remove it or reset the screen.");
   return { state, errors };
 }
@@ -73,5 +77,6 @@ export function screenerUrl(state: ScreenerState): string {
   for (const key of smaFilters) if (state.sma[key] !== undefined) params.set(key, String(state.sma[key]));
   if (state.sort !== "symbol") params.set("sort", state.sort);
   if (state.direction !== "asc") params.set("direction", state.direction);
+  if (state.date) params.set("date", state.date);
   return `/screener${params.size ? `?${params}` : ""}`;
 }
