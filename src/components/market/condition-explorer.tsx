@@ -1,3 +1,5 @@
+import { defaultAnomalyConfig } from "@/lib/anomalies";
+import { parseScreenerQuery, screenerUrl } from "@/lib/screener/filters";
 import Link from 'next/link';
 import type { ActivityRow } from '@/lib/unusual-activity/query';
 import type { DailyBrief } from '@/lib/daily-brief/compare';
@@ -13,6 +15,6 @@ export function ConditionExplorer({ rows, brief, session, historical }: { rows: 
       const evaluated = rows.filter(row => !row.failed && row.anomalies.asOf === session && row.anomalies.rules.some(rule => rule.id === filter && rule.status !== 'unavailable')).length;
       return <div className="market-condition" key={filter}><MarketSelection filter={filter}><span>{marketFilters[filter]}<small>{definitions[filter]}</small></span><strong className="numeric">{count}<small>of {evaluated} checked</small></strong></MarketSelection><div className="condition-track" aria-hidden="true"><span style={{ width: `${evaluated ? count / evaluated * 100 : 0}%` }} /></div><p>{rows.length - evaluated} unavailable for this check</p></div>;
     })}</div>
-    <details><summary>Explore these conditions in Screener</summary>{historical ? <p>Screener uses latest stored data and cannot reproduce this historical session. Use the Market results for this date.</p> : <p className="reference-links"><Link href="/screener?relVolume=2">Relative volume ≥ 2× · latest data</Link><Link href="/screener?volumeZScore=2">Volume z-score ≥ 2σ · latest data</Link></p>}<p>Absolute return deviation and volatility percentile are not represented by the current Screener filters.</p></details>
+    <details><summary>Explore these conditions in Screener</summary><p className="reference-links"><Link href={screenerUrl(parseScreenerQuery({relVolume:String(defaultAnomalyConfig.relativeVolumeThreshold),...(session?{date:session}:{})}).state)}>Relative volume ≥ {defaultAnomalyConfig.relativeVolumeThreshold}× · {historical?session:"latest data"}</Link><Link href={screenerUrl(parseScreenerQuery({volumeZScore:String(defaultAnomalyConfig.volumeZThreshold),...(session?{date:session}:{})}).state)}>Volume z-score ≥ {defaultAnomalyConfig.volumeZThreshold}σ · {historical?session:"latest data"}</Link></p><p>Absolute return deviation requires both signed tails, and volatility percentile is not annualized volatility. These conditions are not approximated by a different Screener filter.</p></details>
   </section>;
 }
