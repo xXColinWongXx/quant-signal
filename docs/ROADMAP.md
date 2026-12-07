@@ -67,7 +67,7 @@ Analysis links to the section. No predictive score, backtest or chart redesign.
 
 - Market session navigation (previous, next, pick, return to latest) with shareable `?date=` URLs and server-side validation.
 - Every Market section and the linked Stock Detail are computed from observations through the selected stored session; plan in `docs/plans/active/market-session-history.md`.
-- Historical Screener and a retrospective "after this session" view are deferred.
+- Historical Screener now reuses this retrieval path; a retrospective "after this session" view remains deferred.
 
 ### Market daily workspace — implemented
 
@@ -76,7 +76,10 @@ Analysis links to the section. No predictive score, backtest or chart redesign.
 - Existing formulas, qualification rules, ingestion and persisted-data reads preserved.
 - Comprehensive comparisons, calculation coverage and education remain available through disclosure.
 
-
 ### Historical Context refinement — implemented, awaiting review
 
 Existing triggered conditions can be explored with unchanged defaults and matching rules. The section combines all-horizon summaries, one empirical outcome distribution, explicit coverage, sortable event evidence and point-in-time Stock Detail links with a research return path. No custom research engine, backtest, baseline comparison or predictive model was added. Details: `docs/plans/active/historical-context-refinement.md`.
+
+### Screener experience — implemented, awaiting review
+
+Editable research presets, individual condition removal, a shared empirical threshold plot and local draft counts reuse the canonical evaluator. Independent condition coverage explains exclusions. Session-specific screens and Stock Detail return URLs preserve filters, ordering and dates. Saved screens and monitoring remain deferred. See `plans/active/screener-experience-refinement.md`.

@@ -1018,3 +1018,55 @@ meter::-moz-meter-bar { background:var(--ink); }
   .research-outcome-grid .research-summary th:first-child { width: 34%; }
 }
 .research-summary .research-unavailable { font-size: 12px; }
+/* Screener maturation: one contextual distribution, precise inputs and existing census. */
+.applied-filter { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 24px; }
+.applied-filter a { font-size: 13px; min-height: 44px; padding: 10px 0; text-decoration: underline; text-underline-offset: 4px; }
+.screener-sessions { border-bottom: 1px solid #777; padding-bottom: 20px; margin-bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; font-size: 14px; }
+.screener-sessions p { flex-basis: 100%; }
+.screener-sessions form, .screener-sessions nav, .screener-sessions label { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.screener-sessions select, .screener-sessions button { min-height: 44px; background: transparent; border-bottom: 1px solid #777; padding: 8px 2px; }
+.screener-sessions a { padding: 12px 0; text-decoration: underline; text-underline-offset: 4px; }
+.screen-presets { margin-bottom: 24px; font-size: 14px; }
+.screen-presets p { margin: 12px 0; max-width: 75ch; }
+.screen-presets > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 24px; }
+.screen-presets button { text-align: left; border-bottom: 1px solid #c8c8c8; padding: 12px 0; min-height: 44px; }
+.screen-presets button strong { display: block; font-weight: 500; }
+.screen-presets button span { font-size: 13px; display: block; margin-top: 4px; color: #565656; }
+.threshold-context { border-top: 1px solid #777; margin: 24px 0; padding-top: 20px; }
+.threshold-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 24px; }
+.threshold-heading h3 { font-size: 22px; font-weight: 500; letter-spacing: -.03em; }
+.threshold-heading label { font-size: 13px; }
+.threshold-heading select { margin-left: 12px; border-bottom: 1px solid #777; min-height: 44px; background: transparent; max-width: 100%; }
+.threshold-context p, .threshold-context figcaption { font-size: 13px; line-height: 1.6; max-width: 85ch; margin: 12px 0; color: #565656; }
+.threshold-context .draft-count { color: #111; font-size: 14px; }
+.threshold-context .draft-count strong { font-size: 24px; font-weight: 500; }
+.threshold-context figure { max-width: 850px; }
+.threshold-context svg { width: 100%; display: block; overflow: visible; }
+.threshold-context svg text { font-family: inherit; font-size: 16px; fill: #565656; }
+.threshold-axis { stroke: #777; }
+.threshold-line { stroke: #111; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.threshold-dot { fill: var(--paper); stroke: #777; stroke-width: 1.5; }
+.threshold-dot[data-matches="true"] { fill: #111; stroke: #111; }
+.threshold-slider { font-size: 13px; display: flex; gap: 16px; align-items: center; max-width: 850px; }
+.threshold-slider input { flex: 1; min-height: 44px; accent-color: #111; min-width: 80px; }
+.threshold-values { max-height: 300px; overflow: auto; }
+.threshold-values table { width: 100%; }
+.screen-condition-evidence { border-top: 1px solid #777; border-bottom: 1px solid #777; margin: 20px 0; padding: 12px 0; font-size: 14px; }
+.screen-condition-evidence p { margin: 12px 0; line-height: 1.6; max-width: 85ch; }
+.screen-condition-evidence summary, .threshold-context summary { min-height: 44px; cursor: pointer; padding: 10px 0; }
+.condition-evidence-table { overflow-x: auto; }
+.condition-evidence-table table { width: 100%; min-width: 580px; }
+.condition-evidence-table td { text-align: right; font-variant-numeric: tabular-nums; }
+.screen-security-checks { max-height: 440px; overflow-y: auto; }
+.screen-security-checks > li { padding: 12px 0; border-bottom: 1px solid #c8c8c8; }
+.screen-security-checks > li > a { display: inline-block; min-width: 80px; text-decoration: underline; }
+.screen-security-checks ul { margin: 8px 0; font-size: 13px; color: #565656; }
+.screen-page .screener-results tbody td { text-align: right; }
+.screen-page .screener-results tbody td:last-child, .screen-page .screener-results tbody td:nth-last-child(2) { text-align: left; }
+@media (max-width: 600px) {
+ .screen-presets > div { grid-template-columns: 1fr; }
+ .threshold-heading label { display: grid; width: 100%; }
+ .threshold-heading select { margin-left: 0; }
+ .threshold-context svg text { font-size: 26px; }
+ .threshold-slider { flex-wrap: wrap; }
+}

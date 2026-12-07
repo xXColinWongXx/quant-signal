@@ -468,9 +468,12 @@ samples are not automatically reliable. Stored adjusted prices are not a vintage
 archive; later provider revisions cannot be undone. Missing exchange sessions
 cannot be inferred. Outcomes exclude dividend reinvestment and are not forecasts.
 
-
 ### Historical Context exploration
 
 Condition switching reuses one reconstruction and the same qualification/outcome functions. It does not intersect all triggered rules or widen a condition to obtain matches. The original first-triggered comparison remains the default. Per-horizon unavailable counts equal matched events minus complete valid outcomes. All three summary columns remain visible while the selected horizon drives the empirical ordered-return plot and outcome sorting. Plot extents include all observed outliers and zero; no fitted distribution, statistical confidence or prediction is inferred. Zero outcomes remain available but are not positive. All-unavailable horizons have no plot.
 
 Event inspection shows the original 20-session return, selected-rule evidence and all triggered labels. Opening an event moves the entire Stock Detail cutoff to its date; no subsequent outcome is added to that point-in-time page. The return link restores the original cutoff and comparison. Retrospective condition choice and extreme-outcome sorting can introduce selection bias; counts are descriptive, with overlapping observations retained.
+
+### Screener exploration safeguards
+
+The threshold plot shows actual cross-sectional observations from the entire tracked universe before filtering, in display units. It fits outliers without assuming a normal distribution; constant samples retain precise-input controls. Missing values and failed loads are excluded from the plot and counted separately. Filled points satisfy every draft condition. Independent condition counts overlap and must not be summed. Missing required data takes precedence over a nonmatching threshold in the combined census. Historical screens require exact-session observations and use only data through that session. Presets populate ordinary filters using the configured relative-volume/return-deviation thresholds or explicit positive momentum conditions; they do not define strategies or alter analytics.

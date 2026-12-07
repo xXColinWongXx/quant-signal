@@ -47,3 +47,9 @@ test('a shared link to a non-triggered condition explains the default instead of
  const html=renderToStaticMarkup(createElement(HistoricalExplorer,{data:single,initial:{condition:data.comparisons[1].criteria.reason,horizon:5,order:'newest'}}));
  assert.match(html,/requested condition did not trigger/);assert.match(html,/Showing the default comparison/);
 });
+test('event and research-return links carry Screener context unchanged alongside Market context',()=>{
+ const origin=researchOrigin('2026-11-30',{condition:'',horizon:5,order:'newest'}),screen='date=2026-11-27&relVolume=2';
+ const event=new URL(eventHref('NVDA','2025-01-02',origin,undefined,null,screen),'https://example.test');assert.equal(event.searchParams.get('screen'),screen);assert.equal(event.searchParams.get('market'),null);
+ const back=new URL(researchReturnHref('NVDA',event.searchParams.get('research'),undefined,null,event.searchParams.get('screen')),'https://example.test');assert.equal(back.searchParams.get('screen'),screen);
+ assert.equal(new URL(eventHref('NVDA','2025-01-02',origin),'https://example.test').searchParams.has('screen'),false);
+});

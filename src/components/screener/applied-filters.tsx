@@ -1,11 +1,7 @@
-import { numericFilters, smaFilters, type ScreenerState } from "@/lib/screener/filters";
-const signs = { gt: ">", gte: "≥", lt: "<", lte: "≤" };
+import Link from "next/link";
+import { type ScreenerState, screenerUrl } from "@/lib/screener/filters";
+import { conditionStates, removeCondition } from "@/lib/screener/exploration";
 export function AppliedFilters({ state }: { state: ScreenerState }) {
-  const labels: string[] = [];
-  for (const definition of numericFilters) {
-    const filter = state.numeric[definition.key];
-    if (filter) labels.push(`${definition.label} ${signs[filter.operator]} ${filter.value}`);
-  }
-  for (const key of smaFilters) if (state.sma[key] !== undefined) labels.push(`Price ${state.sma[key] ? "above" : "at or below"} ${key === "aboveSma20" ? "SMA20" : "SMA50"}`);
-  return <section aria-label="Applied filters" className="applied-screen"><p className="eyebrow">Applied conditions · all must match</p>{labels.length ? <ul>{labels.map(label => <li key={label} className="applied-filter">{label}</li>)}</ul> : <p className="applied-none">All supported securities · no active filters</p>}</section>;
+  const conditions=conditionStates(state);
+  return <section aria-label="Applied filters" className="applied-screen"><p className="eyebrow">Applied conditions · all must match</p>{conditions.length ? <ul>{conditions.map(item=><li key={item.key} className="applied-filter"><span>{item.label}</span><Link prefetch={false} aria-label={`Remove ${item.label}`} href={screenerUrl(removeCondition(state,item.key))}>Remove ×</Link></li>)}</ul>:<p className="applied-none">All supported securities · no active filters</p>}</section>;
 }
