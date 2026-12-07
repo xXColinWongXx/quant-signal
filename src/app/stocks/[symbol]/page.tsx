@@ -1,3 +1,4 @@
+import { watchlistReturnHref } from "@/lib/watchlists/monitoring";
 import { screenerReturnHref } from "@/lib/screener/exploration";
 import { marketReturnHref } from "@/lib/unusual-activity/exploration";
 import { HistoricalContext } from "@/components/historical-context";
@@ -50,11 +51,19 @@ export default async function StockPage({ params, searchParams }: Props) {
   // Return contexts are parsed from query data and rebuilt as local routes; they are never followed as URLs.
   const screenReturn = screenerReturnHref(query.screen);
   const screenContext = screenReturn && typeof query.screen === "string" ? query.screen : undefined;
+  const watchReturn = watchlistReturnHref(query.watch);
+  const watchContext = watchReturn && typeof query.watch === "string" ? query.watch : undefined;
   const marketReturnDate = typeof query.marketDate === "string" && isSessionDate(query.marketDate) ? query.marketDate : typeof raw === "string" ? raw : null;
   const stored = await getStockPrices(stock.symbol);
   const marketContext = typeof query.market === "string" ? query.market : undefined;
-  const backToResearch = researchReturnHref(stock.symbol, query.research, marketContext, marketReturnDate, screenContext);
-  const returnOffers = <>{backToResearch && <Link className="stage-link" href={backToResearch}>Back to historical research</Link>}{screenReturn && <Link className="stage-link" href={screenReturn}>Back to Screener results</Link>}</>;
+  const backToResearch = researchReturnHref(stock.symbol, query.research, marketContext, marketReturnDate, screenContext, watchContext);
+  // A matched event's research return is the nearest origin; Watchlist and Screener returns ride along beneath it.
+  const returns = [
+    backToResearch && { label: "historical research", href: backToResearch, restores: "the original analysis cutoff and comparison" },
+    watchReturn && { label: "Watchlists", href: watchReturn, restores: "your list, monitoring selection and sorting (membership remains current)" },
+    screenReturn && { label: "Screener results", href: screenReturn, restores: "the original Screener conditions, sorting and analysis session" },
+  ].filter(item => !!item);
+  const returnOffers = <>{returns.map(item => <Link key={item.label} className="stage-link" href={item.href}>Back to {item.label}</Link>)}</>;
   let catalog: Awaited<ReturnType<typeof loadSessionCatalog>> | undefined;
   // A historical view is the same page over history truncated at the selected session. Nothing later is read.
   let historicalDate: string | null = null;
@@ -119,7 +128,7 @@ export default async function StockPage({ params, searchParams }: Props) {
         <StockVolumeStudy history={data.history} relativeVolume={metrics.relativeVolume.value} />
       </section>
       <div className="stock-sheet">
-      {(backToResearch || screenReturn) && <p className="historical-notice">{backToResearch && <Link href={backToResearch}>← Back to historical research</Link>}{screenReturn && <Link href={screenReturn}>← Back to Screener results</Link>}<span>{backToResearch ? `Return to the original analysis cutoff and comparison${screenReturn ? ", or to the original Screener conditions, sorting and analysis session" : ""}.` : "Original conditions, sorting and analysis session."}</span></p>}
+      {returns.length > 0 && <p className="historical-notice">{returns.map(item => <Link key={item.label} href={item.href}>← Back to {item.label}</Link>)}<span>{returns.length === 1 && !backToResearch ? `${returns[0].restores[0].toUpperCase()}${returns[0].restores.slice(1)}.` : `Return to ${returns.map(item => item.restores).join(", or to ")}.`}</span></p>}
       <nav className="stock-section-nav" aria-label="Stock research sections"><a href="#price-history">Price &amp; volume</a><a href="#stock-metrics-heading">Quantitative context</a><a href="#stock-explanation-heading">Guided analysis</a><a href="#historical-context">Similar past events</a></nav>
       {query.market !== undefined && !historicalDate && <p className="historical-notice"><Link href={marketReturnHref(query.market, marketReturnDate)}>Back to Market results</Link></p>}
       {historicalDate ? <aside className="historical-notice" aria-label="Historical session">
@@ -128,14 +137,14 @@ export default async function StockPage({ params, searchParams }: Props) {
       </aside> : <MarketDataNotice freshness={data.freshness} contextSession={data.quote?.asOf} />}
       <div className="security-workspace">
       <div className="analysis-primary">
-      <PriceChart key={`${stock.symbol}:${metrics.asOf}`} history={data.history} symbol={stock.symbol} currency={data.currency} marketContext={marketContext} marketReturnDate={marketReturnDate} researchContext={backToResearch && typeof query.research === "string" ? query.research : undefined} screenContext={screenContext} />
+      <PriceChart key={`${stock.symbol}:${metrics.asOf}`} history={data.history} symbol={stock.symbol} currency={data.currency} marketContext={marketContext} marketReturnDate={marketReturnDate} researchContext={backToResearch && typeof query.research === "string" ? query.research : undefined} screenContext={screenContext} watchContext={watchContext} />
       <section className="stock-baselines" aria-label="Current observations against historical baselines"><h2>Current observation vs. its history</h2><DeviationRail after={anomalies.rules.find(rule=>rule.id==='returnZScore')?.result.value}/><VolumeRail value={metrics.relativeVolume.value}/><PercentileRail value={anomalies.rules.find(rule=>rule.id==='volatilityPercentile')?.result.value}/></section>
       <StockMetrics quote={data.quote} metrics={metrics} currency={data.currency} activity={<StockActivityMetrics snapshot={anomalies} volatility={metrics.volatility20d.value} relativeVolume={metrics.relativeVolume.value} />} />
       </div>
       <div className="analysis-sidebar"><StockExplanation symbol={stock.symbol} metrics={metrics} snapshot={anomalies} quote={data.quote} freshness={data.freshness} currency={data.currency} /><ActivityEvidence snapshot={anomalies} /></div>
       </div>
 
-    <HistoricalContext key={`${stock.symbol}:${metrics.asOf}`} report={reports[0]} reports={reports} pointInTime={!!historicalDate} symbol={stock.symbol} initial={researchSelection(researchQuery)} market={marketContext} marketDate={marketReturnDate} screen={screenContext} supported={catalog ? new Set(catalog.supported) : undefined} />
+    <HistoricalContext key={`${stock.symbol}:${metrics.asOf}`} report={reports[0]} reports={reports} pointInTime={!!historicalDate} symbol={stock.symbol} initial={researchSelection(researchQuery)} market={marketContext} marketDate={marketReturnDate} screen={screenContext} watch={watchContext} supported={catalog ? new Set(catalog.supported) : undefined} />
     <nav className="reference-links" aria-label="Analysis reference"><Link href="/learn#reading">Read the evidence</Link><Link href="/learn/glossary">Metric definitions</Link></nav>
       <details className="stock-diagnostics">
         <summary>Activity calculation and rule details</summary>
