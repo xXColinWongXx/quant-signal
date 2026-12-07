@@ -9,16 +9,16 @@ import type { ActionResult, Command } from "@/lib/watchlists/commands";
 export const inputClass = "archive-input min-h-11";
 export const buttonClass = "archive-button min-h-11";
 
-export function MutationForm({ command, children, label, confirmation, resetOnSuccess, onSaved }: {
+export function MutationForm({ command, children, label, confirmation, resetOnSuccess, onSaved, disabled = false }: {
   command: Command; children: ReactNode; label: string; confirmation?: string;
-  resetOnSuccess?: boolean; onSaved?: (result: ActionResult) => void | Promise<void>;
+  disabled?: boolean; resetOnSuccess?: boolean; onSaved?: (result: ActionResult) => void | Promise<void>;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<ActionResult | null>(null);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || (confirmation && !window.confirm(confirmation))) return;
+    if (disabled || pending || (confirmation && !window.confirm(confirmation))) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     setResult(null);
@@ -40,7 +40,7 @@ export function MutationForm({ command, children, label, confirmation, resetOnSu
     <form onSubmit={submit} aria-label={label} aria-busy={pending} className="mutation-form">
       <fieldset disabled={pending}>
         {children}
-        <button className={buttonClass} disabled={pending}>{pending ? "Saving…" : label}</button>
+        <button className={buttonClass} disabled={pending || disabled}>{pending ? "Saving…" : label}</button>
       </fieldset>
       {result && <p role={result.ok ? "status" : "alert"} className="mutation-result">
         {result.message} {result.unauthenticated && <Link className="underline" href="/sign-in">Sign in</Link>}
