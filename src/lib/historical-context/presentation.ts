@@ -18,8 +18,8 @@ export function selectionParams(selection: ResearchSelection): URLSearchParams {
 export function researchOrigin(date: string, selection: ResearchSelection): string {
   const params=selectionParams(selection); params.set("date",date); return params.toString();
 }
-/** Return destinations are rebuilt as same-security routes, never accepted as arbitrary URLs. Market and Screener context ride along unchanged and are re-validated where they are read. */
-export function researchReturnHref(symbol: string, raw: unknown, market?: string, marketDate?: string | null, screen?: string): string | null {
+/** Return destinations are rebuilt as same-security routes, never accepted as arbitrary URLs. Market, Screener and Watchlist context ride along unchanged and are re-validated where they are read. */
+export function researchReturnHref(symbol: string, raw: unknown, market?: string, marketDate?: string | null, screen?: string, watch?: string): string | null {
   if (typeof raw !== "string" || raw.length > 300) return null;
   const input=new URLSearchParams(raw),date=input.get("date");
   if (!date || !isSessionDate(date)) return null;
@@ -27,13 +27,15 @@ export function researchReturnHref(symbol: string, raw: unknown, market?: string
   if(market) params.set("market",market);
   if(marketDate && isSessionDate(marketDate)) params.set("marketDate",marketDate);
   if(screen) params.set("screen",screen);
+  if(watch) params.set("watch",watch);
   return `/stocks/${encodeURIComponent(symbol)}?${params}#historical-context`;
 }
-export function eventHref(symbol:string, date:string, origin:string, market?:string, marketDate?:string|null, screen?:string):string {
+export function eventHref(symbol:string, date:string, origin:string, market?:string, marketDate?:string|null, screen?:string, watch?:string):string {
   const params=new URLSearchParams({date,research:origin});
   if(market) params.set("market",market);
   if(marketDate && isSessionDate(marketDate)) params.set("marketDate",marketDate);
   if(screen) params.set("screen",screen);
+  if(watch) params.set("watch",watch);
   return `/stocks/${encodeURIComponent(symbol)}?${params}#price-history`;
 }
 export type ResearchEvent = { date:string; return1d:number|null; momentum:number|null; zScore:number|null; volumeZ:number|null; relativeVolume:number|null; volatility:number|null; reasons:string[]; outcomes:Record<Horizon,MetricResult>; inspectable:boolean };
