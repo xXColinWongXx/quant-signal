@@ -1,3 +1,4 @@
+import { screenerReturnHref } from "@/lib/screener/exploration";
 import { marketReturnHref } from "@/lib/unusual-activity/exploration";
 import { HistoricalContext } from "@/components/historical-context";
 import { historicalContext } from "@/lib/historical-context";
@@ -45,6 +46,7 @@ export default async function StockPage({ params, searchParams }: Props) {
 
   const query = await searchParams;
   const raw = query.date;
+  const screenReturn=screenerReturnHref(query.screen);
   const marketReturnDate = typeof query.marketDate === "string" && isSessionDate(query.marketDate) ? query.marketDate : typeof raw === "string" ? raw : null;
   const stored = await getStockPrices(stock.symbol);
   // A historical view is the same page over history truncated at the selected session. Nothing later is read.
@@ -53,11 +55,11 @@ export default async function StockPage({ params, searchParams }: Props) {
     const selection = selectSession(raw, await loadSessionCatalog());
     if (selection.status !== "selected") return <ArchiveStatement role="status" area={`Stock analysis / ${stock.symbol}`} title="Session not available.">
       <p>{selection.status === "invalid" ? "The session date is not a calendar date in the form YYYY-MM-DD." : `${"date" in selection ? sessionLabel(selection.date) : "This date"} is not a selectable stored market session.`} No other session is substituted.</p>
-      <div className="state-offers"><Link className="stage-link" href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></div>
+      <div className="state-offers">{screenReturn&&<Link className="stage-link" href={screenReturn}>Back to Screener results</Link>}<Link className="stage-link" href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></div>
     </ArchiveStatement>;
     if (!stored.history.some(point => point.date === selection.navigation.date)) return <ArchiveStatement role="status" area={`Stock analysis / ${stock.symbol}`} title="No observation on this session.">
       <p>{stock.symbol} has no stored observation on {sessionLabel(selection.navigation.date)}. An earlier session is not shown in its place.</p>
-      <div className="state-offers"><Link className="stage-link" href={query.market !== undefined ? marketReturnHref(query.market, selection.navigation.date) : marketHref(selection.navigation.date)}>Market · {sessionLabel(selection.navigation.date)}</Link><Link className="stage-link" href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></div>
+      <div className="state-offers">{screenReturn&&<Link className="stage-link" href={screenReturn}>Back to Screener results</Link>}<Link className="stage-link" href={query.market !== undefined ? marketReturnHref(query.market, selection.navigation.date) : marketHref(selection.navigation.date)}>Market · {sessionLabel(selection.navigation.date)}</Link><Link className="stage-link" href={stockHref(stock.symbol)}>{stock.symbol} · latest stored session</Link></div>
     </ArchiveStatement>;
     if (selection.navigation.historical) historicalDate = selection.navigation.date;
   }
@@ -105,6 +107,7 @@ export default async function StockPage({ params, searchParams }: Props) {
         <StockVolumeStudy history={data.history} relativeVolume={metrics.relativeVolume.value} />
       </section>
       <div className="stock-sheet">
+      {screenReturn&&<p className="historical-notice"><Link href={screenReturn}>← Back to Screener results</Link><span>Original conditions, sorting and analysis session.</span></p>}
       <nav className="stock-section-nav" aria-label="Stock research sections"><a href="#price-history">Price &amp; volume</a><a href="#stock-metrics-heading">Quantitative context</a><a href="#stock-explanation-heading">Guided analysis</a><a href="#historical-context">Similar past events</a></nav>
       {query.market !== undefined && !historicalDate && <p className="historical-notice"><Link href={marketReturnHref(query.market, marketReturnDate)}>Back to Market results</Link></p>}
       {historicalDate ? <aside className="historical-notice" aria-label="Historical session">
@@ -113,7 +116,7 @@ export default async function StockPage({ params, searchParams }: Props) {
       </aside> : <MarketDataNotice freshness={data.freshness} contextSession={data.quote?.asOf} />}
       <div className="security-workspace">
       <div className="analysis-primary">
-      <PriceChart key={`${stock.symbol}:${metrics.asOf}`} history={data.history} symbol={stock.symbol} currency={data.currency} marketContext={typeof query.market === "string" ? query.market : undefined} marketReturnDate={marketReturnDate} />
+      <PriceChart key={`${stock.symbol}:${metrics.asOf}`} history={data.history} symbol={stock.symbol} currency={data.currency} marketContext={typeof query.market === "string" ? query.market : undefined} marketReturnDate={marketReturnDate} screenContext={screenReturn&&typeof query.screen==="string"?query.screen:undefined} />
       <section className="stock-baselines" aria-label="Current observations against historical baselines"><h2>Current observation vs. its history</h2><DeviationRail after={anomalies.rules.find(rule=>rule.id==='returnZScore')?.result.value}/><VolumeRail value={metrics.relativeVolume.value}/><PercentileRail value={anomalies.rules.find(rule=>rule.id==='volatilityPercentile')?.result.value}/></section>
       <StockMetrics quote={data.quote} metrics={metrics} currency={data.currency} activity={<StockActivityMetrics snapshot={anomalies} volatility={metrics.volatility20d.value} relativeVolume={metrics.relativeVolume.value} />} />
       </div>

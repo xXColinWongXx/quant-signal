@@ -1,3 +1,4 @@
+import { screenerStockHref } from "@/lib/screener/exploration";
 import { ColumnHelp } from "@/components/education/metric-help";
 
 import { SecurityIdentity } from "@/components/market/security-identity";
@@ -25,7 +26,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
     const selected = state.sort === key;
     const direction = selected ? state.direction === "asc" ? "desc" : "asc" : key === "symbol" ? "asc" : "desc";
     return <th key={key} scope="col" aria-sort={selected ? state.direction === "asc" ? "ascending" : "descending" : "none"} className={`px-4 py-3 font-medium ${key === "symbol" ? "sticky left-0 z-10 w-36 min-w-36 max-w-36 bg-[var(--paper)] sm:w-48 sm:min-w-48 sm:max-w-48" : ""} ${active ? "column-active" : ""}`}>
-      <Link href={screenerUrl({ ...state, sort: key, direction })} className="sort-link"><span className="sort-label">{label.split(" · ").map((part, index) => <span key={part}>{index > 0 && " · "}<span className="whitespace-nowrap">{part}</span></span>)}</span><span aria-hidden="true"> {selected ? state.direction === "asc" ? "↑" : "↓" : "↕"}</span></Link>
+      <Link prefetch={false} href={`${screenerUrl({ ...state, sort: key, direction })}#screener-results-heading`} className="sort-link"><span className="sort-label">{label.split(" · ").map((part, index) => <span key={part}>{index > 0 && " · "}<span className="whitespace-nowrap">{part}</span></span>)}</span><span aria-hidden="true"> {selected ? state.direction === "asc" ? "↑" : "↓" : "↕"}</span></Link>
       <ColumnHelp metric={key} />
       {active && <span className="filter-active">Filter active</span>}
     </th>;
@@ -42,7 +43,7 @@ export function ScreenerResultsTable({ rows, state }: { rows: ActivityRow[]; sta
       </tr></thead>
       <tbody className="divide-y divide-slate-100">{rows.map((row) => <tr key={row.symbol}>
         <th scope="row" className="sticky left-0 z-10 w-36 min-w-36 max-w-36 break-words bg-[var(--paper)] px-3 py-4 font-normal sm:w-48 sm:min-w-48 sm:max-w-48 sm:px-4">
-          <SecurityIdentity symbol={row.symbol} name={row.name} />
+          <SecurityIdentity symbol={row.symbol} name={row.name} href={screenerStockHref(row.symbol,state)} />
           <span className="mt-1 block text-xs text-slate-500">{row.metrics.asOf ? `Metrics · ${sessionLabel(row.metrics.asOf)}` : "History unavailable"}</span>
           {row.freshness?.status === "stale" && <span className="block text-xs text-amber-800">Refresh needs attention</span>}
         </th>

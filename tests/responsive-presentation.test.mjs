@@ -64,7 +64,7 @@ test("wide tables retain all metrics with keyboard scroll regions and pinned sec
     for (const text of ["TEST", row.name, "1D return", "20D return", "Relative volume", "20D volatility", "Unavailable"]) {
       assert.ok(html.includes(text), text);
     }
-    assert.match(html, /href="\/stocks\/TEST"/);
+    assert.ok(html.includes(label === "Screener results" ? 'href="/stocks/TEST?screen=return20d%3D10"' : 'href="/stocks/TEST"'));
   }
   const screener = render(ScreenerResultsTable, { rows: [row], state });
   assert.match(screener, /return20d=10/);
@@ -99,7 +99,7 @@ test("grouped research controls expose errors even when valid filters are active
   const params = { return20d: "10", volatility: "-1" };
   const parsed = parseScreenerQuery(params);
   const html = render(ScreenerFilterForm, { params, ...parsed });
-  assert.match(html, /<details open=""/);
+  assert.match(html, /<details[^>]*open=""/);
   assert.match(html, /role="alert"/);
   for (const group of ["Performance", "Activity &amp; variability", "Trend"]) assert.ok(html.includes(group));
   assert.match(html, /name="return20d"[^>]*value="10"/);

@@ -134,3 +134,7 @@ Decisions (27 November 2026): the workspace uses **paper on stage**, signs were 
 ## 10. Prohibited
 
 Generic SaaS feature grids, rounded cards and badges, gradients, glows, glass, 3D objects or abstract sculptures, generated or arbitrary background shapes, floating dashboard mock-ups, oversized scatterplots, single italic accent words, coloured status chips, red/green as the only carrier of sign, and red/green on anything other than price direction (§3.1).
+
+### Screener threshold exploration
+
+Retain the population Census and use one shared contextual dot plot inside the condition editor. Neutral filled/hollow marks distinguish all-condition qualification without treating higher volatility or volume as better. A dashed threshold and precise input accompany the supplementary slider. Label draft versus applied counts explicitly, retain actual values in an accessible table, and keep independent coverage evidence behind a disclosure.

@@ -54,10 +54,10 @@ test('return field exposes exact signed observations and one keyboard entry poin
  assert.match(html,/aria-label="DOWN -1.00%"/);assert.match(html,/aria-label="UP \+3.00%, flagged"/);
  assert.equal((html.match(/tabindex="0"/g)||[]).length,1); assert.doesNotMatch(html,/role="img"/);
 });
-test('condition explorer offers exact latest Screener conditions, never approximate historical transfers',()=>{
+test('condition explorer preserves historical dates for exactly representable Screener conditions',()=>{
  const latest=renderToStaticMarkup(createElement(ConditionExplorer,{rows,brief,session:date,historical:false}));
  assert.match(latest,/screener\?relVolume=2/);assert.match(latest,/screener\?volumeZScore=2/);assert.doesNotMatch(latest,/screener\?returnZScore|screener\?volatility/);
- const historical=renderToStaticMarkup(createElement(ConditionExplorer,{rows,brief,session:date,historical:true})); assert.doesNotMatch(historical,/href="\/screener/);assert.match(historical,/cannot reproduce this historical session/);
+ const historical=renderToStaticMarkup(createElement(ConditionExplorer,{rows,brief,session:date,historical:true})); assert.match(historical,/href="\/screener\?relVolume=2&amp;date=2026-11-27"/);assert.match(historical,/href="\/screener\?volumeZScore=2&amp;date=2026-11-27"/);assert.match(historical,/not approximated/);
 });
 test('large persistent deviations lead while a distinct session transition remains discoverable',()=>{
  const b={...brief,entries:[entry('EXTREME','persistent'),entry('SECOND','persistent'),entry('THIRD','persistent'),entry('NEW','new')]};
