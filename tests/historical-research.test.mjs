@@ -53,3 +53,9 @@ test('event and research-return links carry Screener context unchanged alongside
  const back=new URL(researchReturnHref('NVDA',event.searchParams.get('research'),undefined,null,event.searchParams.get('screen')),'https://example.test');assert.equal(back.searchParams.get('screen'),screen);
  assert.equal(new URL(eventHref('NVDA','2025-01-02',origin),'https://example.test').searchParams.has('screen'),false);
 });
+test('event and research-return links carry Watchlist context alongside Screener context',()=>{
+ const origin=researchOrigin('2026-11-30',{condition:'',horizon:5,order:'newest'}),screen='relVolume=2',watch='activity=new&sort=return1d';
+ const event=new URL(eventHref('NVDA','2025-01-02',origin,undefined,null,screen,watch),'https://example.test');assert.equal(event.searchParams.get('watch'),watch);assert.equal(event.searchParams.get('screen'),screen);
+ const back=new URL(researchReturnHref('NVDA',event.searchParams.get('research'),undefined,null,event.searchParams.get('screen'),event.searchParams.get('watch')),'https://example.test');assert.equal(back.searchParams.get('watch'),watch);assert.equal(back.searchParams.get('screen'),screen);
+ assert.equal(new URL(eventHref('NVDA','2025-01-02',origin,undefined,null,screen),'https://example.test').searchParams.has('watch'),false);
+});
