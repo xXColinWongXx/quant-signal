@@ -466,3 +466,7 @@ this is a presentation caution, not a statistical sufficiency guarantee. Larger
 samples are not automatically reliable. Stored adjusted prices are not a vintage
 archive; later provider revisions cannot be undone. Missing exchange sessions
 cannot be inferred. Outcomes exclude dividend reinvestment and are not forecasts.
+
+### Screener exploration safeguards
+
+The threshold plot shows actual cross-sectional observations from the entire tracked universe before filtering, in display units. It fits outliers without assuming a normal distribution; constant samples retain precise-input controls. Missing values and failed loads are excluded from the plot and counted separately. Filled points satisfy every draft condition. Independent condition counts overlap and must not be summed. Missing required data takes precedence over a nonmatching threshold in the combined census. Historical screens require exact-session observations and use only data through that session. Presets populate ordinary filters using the configured relative-volume/return-deviation thresholds or explicit positive momentum conditions; they do not define strategies or alter analytics.

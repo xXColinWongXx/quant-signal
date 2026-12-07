@@ -124,3 +124,7 @@ metric, anomaly, Brief, breadth, leader and map code. Storage gains a bounded
 provider calls, migrations or precomputation. Historical rows omit latest-refresh
 freshness and show session coverage instead. Details, limits and measurements:
 `docs/plans/active/market-session-history.md`.
+
+### Screener exploration and session context
+
+The GET URL remains the applied state. The client editor receives compact per-security numeric/SMA values rather than histories and uses the same `evaluateValues` function as server filtering. Draft changes make no requests; applying submits the existing screen. Historical screens validate the shared session catalog and use bounded `getUnusualActivity` reads through the selected date. A missing exact-date observation is unavailable, including for an otherwise empty screen. Stock Detail carries a validated filter query in `screen`; return destinations are rebuilt as local Screener URLs, never accepted as arbitrary URLs.
