@@ -259,3 +259,23 @@ test('chart research preserves the original Market return session and filters', 
   assert.match(markup,new RegExp(`Page analysis: ${date}`));
   assert.doesNotMatch(markup,/javascript:|evil\.example/);
 });
+
+test('matched event analysis keeps a safe return to its original research selection',async()=>{
+ const catalog=await loadSessionCatalog(),prices=await getStockPrices('AAPL'),date=catalog.supported.filter(date=>prices.history.some(p=>p.date===date)).at(-2),origin=catalog.supported.at(-1);
+ const research=new URLSearchParams({date:origin,condition:'relativeVolume',horizon:'20',order:'lowest'}).toString();
+ const output=html(await StockPage({params:Promise.resolve({symbol:'AAPL'}),searchParams:Promise.resolve({date,research,market:'view=declining&sort=symbol',marketDate:origin})}));
+ assert.match(output,/Back to historical research/);assert.ok(output.includes('condition=relativeVolume&amp;horizon=20&amp;order=lowest&amp;date='+origin));
+ assert.ok(output.includes('Page analysis: '+date));
+});
+
+test('a matched event opened from Screener keeps both the research and the Screener return paths',async()=>{
+ const catalog=await loadSessionCatalog(),prices=await getStockPrices('AAPL'),date=catalog.supported.filter(date=>prices.history.some(p=>p.date===date)).at(-2),origin=catalog.supported.at(-1);
+ const research=new URLSearchParams({date:origin,condition:'relativeVolume',horizon:'20',order:'lowest'}).toString(),screen=`date=${origin}&relVolume=2`;
+ const output=html(await StockPage({params:Promise.resolve({symbol:'AAPL'}),searchParams:Promise.resolve({date,research,screen})}));
+ assert.match(output,/Back to historical research/);assert.match(output,/Back to Screener results/);
+ const back=output.match(/href="(\/stocks\/AAPL\?[^"]*#historical-context)"/)?.[1]?.replaceAll('&amp;','&');assert.ok(back);
+ assert.equal(new URL(back,'https://example.test').searchParams.get('screen'),screen);
+ assert.match(output,new RegExp(`href="/screener\\?[^"]*date=${origin}[^"]*#screener-results-heading"`));
+ const forged=html(await StockPage({params:Promise.resolve({symbol:'AAPL'}),searchParams:Promise.resolve({date,research,screen:'https://evil.example'})}));
+ assert.doesNotMatch(forged,/Back to Screener results|evil\.example/);assert.match(forged,/Back to historical research/);
+});

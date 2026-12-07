@@ -46,3 +46,23 @@ test('historical rule configuration matches the current engine configuration',()
  const h=history(100);const config={...state().anomalies.config,returnLookback:30,volumeLookback:10,volatilityLookback:25,returnZThreshold:3};
  for(const s of reconstructStates(h,config).slice(60))assert.deepEqual(s.anomalies,calculateAnomalies(h,s.date,config));
 });
+
+test('all triggered comparisons preserve default, qualification and cutoff independently', async()=>{
+ const {historicalComparisons}=await import('../src/lib/historical-context/index.ts');
+ const h=history(260);h.at(-1).close=500;h.at(-1).volume=10000;
+ const asOf=h.at(-1).date, current={metrics:calculateMetrics(h,asOf),anomalies:calculateAnomalies(h,asOf)};
+ const reports=historicalComparisons(h,asOf,current);
+ assert.ok(reports.length>=3);assert.deepEqual(reports[0],historicalContext(h,asOf,current));
+ assert.deepEqual(reports.map(r=>r.criteria.reason),current.anomalies.reasons.map(r=>r.id));
+ const states=reconstructStates(h.slice(0,-1));
+ for(const r of reports){
+   assert.deepEqual(r.events.map(e=>e.date),states.filter(s=>matchesCriteria(s,r.criteria)===true).map(s=>s.date));
+   assert.equal(r.eligible+r.excluded,h.length-1);
+   for(const n of [1,5,20])assert.deepEqual(r.summaries[n],summarizeOutcomes(r.events.map(e=>e.outcomes[n].value)));
+ }
+ const future={date:'2026-12-31',close:9000,volume:999999};
+ assert.deepEqual(historicalComparisons([...h,future],asOf,current),reports);
+ assert.equal(matchCriteria({...current,date:asOf},'arbitrary'),null);
+ const incomplete={...current,metrics:{...current.metrics,return20d:{value:null,reason:'missing_close'}}};
+ assert.match(historicalComparisons(h,asOf,incomplete)[0].message,/insufficient/);
+});

@@ -31,7 +31,7 @@ Current provider permission uncertainty and scheduler details are recorded in [M
 
 Potential later product directions, intentionally outside V1:
 
-- Expanded historical matching controls (beyond the initial shared-condition explorer).
+- Arbitrary/custom historical matching controls beyond selection among actually triggered conditions.
 - Saved screeners and end-of-day alerts.
 - Larger supported stock universe.
 - A seeded public demo using data explicitly permitted for redistribution.
@@ -75,6 +75,10 @@ Analysis links to the section. No predictive score, backtest or chart redesign.
 - Secondary Market Pulse, responsive session-leader grid and full-width expandable activity table.
 - Existing formulas, qualification rules, ingestion and persisted-data reads preserved.
 - Comprehensive comparisons, calculation coverage and education remain available through disclosure.
+
+### Historical Context refinement — implemented, awaiting review
+
+Existing triggered conditions can be explored with unchanged defaults and matching rules. The section combines all-horizon summaries, one empirical outcome distribution, explicit coverage, sortable event evidence and point-in-time Stock Detail links with a research return path. No custom research engine, backtest, baseline comparison or predictive model was added. Details: `docs/plans/active/historical-context-refinement.md`.
 
 ### Screener experience — implemented, awaiting review
 

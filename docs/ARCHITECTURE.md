@@ -125,6 +125,12 @@ provider calls, migrations or precomputation. Historical rows omit latest-refres
 freshness and show session coverage instead. Details, limits and measurements:
 `docs/plans/active/market-session-history.md`.
 
+### Historical Context maturation
+
+`historicalComparisons` extends the existing helper to the conditions actually triggered on the selected session. All choices share one prior-state reconstruction and a per-event outcome cache; `historicalContext` retains its original first-triggered result. Server-side `researchData` sends deduplicated compact event evidence and condition membership to a client explorer, omitting full metric/anomaly/configuration snapshots. Condition, horizon and sort controls update validated query state through the native History API without storage/provider requests or recalculation. Event rows are paginated in groups of 20; the compact empirical plot includes all available returns.
+
+Historical event links use the existing Stock Detail route and exact date validation. A bounded, parsed research token restores only a same-security route, cutoff and supported controls, retaining Market and Screener (`screen`) context separately; each is re-validated where it is read. The session catalogue is reused on historical pages; latest pages with historical matches read it once to disable links for dates outside selectable coverage. Inline event evidence remains available for those dates. No migration, new dependency, provider access or persistent research state was added.
+
 ### Screener exploration and session context
 
 The GET URL remains the applied state. The client editor receives compact per-security numeric/SMA values rather than histories and uses the same `evaluateValues` function as server filtering. Draft changes make no requests; applying submits the existing screen. Historical screens validate the shared session catalog and use bounded `getUnusualActivity` reads through the selected date. A missing exact-date observation is unavailable, including for an otherwise empty screen. Stock Detail carries a validated filter query in `screen`; return destinations are rebuilt as local Screener URLs, never accepted as arbitrary URLs.
