@@ -11,11 +11,11 @@ export async function getStockPrices(symbol: string): Promise<StockPrices> {
 }
 
 /** Load several securities with three database reads rather than three per symbol. */
-export async function getStockPricesBatch(symbols: readonly string[]) {
+export async function getStockPricesBatch(symbols: readonly string[], historyLimit?: number) {
   const canonical = [...new Set(symbols.map((symbol) => symbol.toUpperCase()))];
   if (canonical.some((symbol) => !isSupportedSymbol(symbol))) throw new Error("Unsupported security.");
   const { getMarketRepository } = await import("./server.ts");
   const repository = getMarketRepository();
   const references = repository.references(canonical);
-  return readPriceBatch(repository, canonical, references);
+  return readPriceBatch(repository, canonical, references, new Date(), historyLimit);
 }
