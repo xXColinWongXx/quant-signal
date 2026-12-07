@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { safeResearchReturn } from "@/lib/watchlists/research-return";
 import { authClient } from "@/lib/auth/client";
 
-export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
+export function AuthForm({ mode, returnTo }: { mode: "sign-in" | "sign-up"; returnTo?: string | null }) {
   const router = useRouter();
   const signUp = mode === "sign-up";
   const [pending, setPending] = useState(false);
@@ -33,7 +34,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             : signUp ? "Could not create your account. Check your details, or sign in if you already have an account."
               : "Could not sign in. Check your email and password.");
       } else {
-        router.replace("/account");
+        router.replace(safeResearchReturn(returnTo) ?? "/account");
         router.refresh();
       }
     } catch {
@@ -59,7 +60,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         {error && <p role="alert" className="auth-error">{error}</p>}
         <button disabled={pending} className="archive-button auth-submit min-h-11">{pending ? "Please wait…" : signUp ? "Create account" : "Sign in"}</button>
       </form>
-      <p className="auth-switch">{signUp ? "Already have an account? " : "New to QuantSignal? "}<Link href={signUp ? "/sign-in" : "/sign-up"} >{signUp ? "Sign in" : "Create an account"}</Link></p>
+      <p className="auth-switch">{signUp ? "Already have an account? " : "New to QuantSignal? "}<Link href={`${signUp ? "/sign-in" : "/sign-up"}${safeResearchReturn(returnTo) ? `?returnTo=${encodeURIComponent(returnTo!)}` : ""}`} >{signUp ? "Sign in" : "Create an account"}</Link></p>
     </section><p className="auth-context">Your account keeps your watchlists together. <Link href="/market">Explore Market without signing in</Link>.</p></div>
   );
 }
