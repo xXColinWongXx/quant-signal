@@ -34,10 +34,10 @@ test("URL roundtrip preserves applied results and sort order", async () => {
 test("page renders all catalog entries, metric columns, sorting and reset", async () => {
   const html = await page({});
   for (const text of ["Matches (12)", "Relative volume", "Return z-score", "Volume z-score", "Unavailable", "Apply filters", "Reset all", "Daily / end-of-day data"]) assert.ok(html.includes(text), text);
-  assert.match(html, /href="\/stocks\/AAPL"/);
-  assert.match(html, /href="\/stocks\/BRK.B"/);
+  assert.match(html, /href="\/stocks\/AAPL\?screen="/);
+  assert.match(html, /href="\/stocks\/BRK.B\?screen="/);
   assert.match(html, /method="get"/);
-  assert.match(html, /href="\/screener\?sort=price&amp;direction=desc"/);
+  assert.match(html, /href="\/screener\?sort=price&amp;direction=desc#screener-results-heading"/);
 });
 test("active filters are retained in sort links and reflected in results", async () => {
   const html = await page({ return20d: "-100", return20dOp: "gt" });
