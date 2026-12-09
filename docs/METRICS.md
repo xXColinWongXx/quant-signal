@@ -477,3 +477,9 @@ Event inspection shows the original 20-session return, selected-rule evidence an
 ### Screener exploration safeguards
 
 The threshold plot shows actual cross-sectional observations from the entire tracked universe before filtering, in display units. It fits outliers without assuming a normal distribution; constant samples retain precise-input controls. Missing values and failed loads are excluded from the plot and counted separately. Filled points satisfy every draft condition. Independent condition counts overlap and must not be summed. Missing required data takes precedence over a nonmatching threshold in the combined census. Historical screens require exact-session observations and use only data through that session. Presets populate ordinary filters using the configured relative-volume/return-deviation thresholds or explicit positive momentum conditions; they do not define strategies or alter analytics.
+
+### Watchlist session monitoring
+
+Watchlists reuse Market Brief security-level transitions: new, persistent, cleared, normal and unavailable. Both exact sessions and all anomaly rules must be evaluable before classifying a transition. Added/removed reasons are separate from the security-level category; persistent activity need not have identical reasons. The two comparison dates are the latest eligible shared stored market sessions, not per-security dates or calendar-day subtraction. A missing current/prior observation or incomplete rule set stays unavailable. Stale refresh status is separate from comparison classification and remains visibly dated.
+
+Recent-close previews use the same last 20 eligible stored sessions for all watched stocks and independent price scales. Missing/invalid closes break the line and remain explicit in the dated numeric alternative. These are price observations, not anomaly strips or a historical membership reconstruction. Session links retain current watchlist selection and ordering.
