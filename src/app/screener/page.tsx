@@ -40,7 +40,7 @@ export default async function ScreenerPage({ searchParams }: { searchParams: Pro
   const incomplete = results?.excluded.filter((item) => item.status === "unavailable" || item.status === "failed") ?? [];
   return <div className="screen-page archive-page">
     <section className="screener-opening" aria-labelledby="screener-heading">
-      <header className="screener-dateline"><span>Screener / Tracked universe</span><span>{report ? `${report.rows.length} tracked US stocks` : "Conditions need correction"} · Daily / EOD · Same metrics as Market and Stock Detail</span></header>
+      <header className="screener-dateline"><span>Screener / Tracked universe</span><span>{report ? `${report.rows.length} tracked US stocks` : "Conditions need correction"} · Daily / EOD</span></header>
       <div className="screener-reading">
         <div><h1 id="screener-heading">Screener</h1><p>Filter QuantSignal’s tracked stocks by performance, volume and historical activity.</p></div>
         {results && <p className="screener-count"><strong className="numeric">{results.matches.length}</strong><span>of {results.counts.total} match<br/>every active condition</span></p>}
