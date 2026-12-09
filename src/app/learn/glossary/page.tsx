@@ -7,7 +7,7 @@ export default function GlossaryPage() {
   const ids = [...conceptIds].sort((a, b) => concepts[a].name.localeCompare(concepts[b].name));
   return <div className="glossary-page learn-page archive-page">
     <section className="learn-opening glossary-opening" aria-labelledby="glossary-heading">
-      <header className="archive-dateline"><span>Learn / Metric glossary</span><span>{ids.length} terms · Windows count trading observations</span></header>
+      <header className="archive-dateline"><span>Learn / Metric glossary</span><span>{ids.length} terms</span></header>
       <div className="learn-reading"><h1 id="glossary-heading">Metric<br/>glossary.</h1><p>Daily return means 1D return; close means the displayed session’s closing price. Windows count trading observations, not calendar days. Missing values are not zero.</p><Link href="/learn" className="stage-link">Back to Learn</Link></div>
     </section>
     <div className="reading-sheet">

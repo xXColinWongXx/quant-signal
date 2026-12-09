@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "Learn" };
 export default function LearnPage() {
  return <div className="learn-page archive-page">
   <section className="learn-opening" aria-labelledby="learn-heading">
-   <header className="archive-dateline"><span>Learn / Method</span><span>Every number has a method · Synthetic examples are labelled</span></header>
-   <div className="learn-reading"><h1 id="learn-heading">Learn by<br/>comparing.</h1><p>Start with an observation. Change the example and see why its historical baseline matters.</p></div>
+   <header className="archive-dateline"><span>Learn / Method</span><span>Interactive metric examples</span></header>
+   <div className="learn-reading"><h1 id="learn-heading">Learn by<br/>comparing.</h1><p>Adjust the example to compare the same return or volume against different historical baselines.</p></div>
    <BaselineLab/>
   </section>
   <div className="reading-sheet">
