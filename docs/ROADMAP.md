@@ -83,3 +83,7 @@ Existing triggered conditions can be explored with unchanged defaults and matchi
 ### Screener experience — implemented, awaiting review
 
 Editable research presets, individual condition removal, a shared empirical threshold plot and local draft counts reuse the canonical evaluator. Independent condition coverage explains exclusions. Session-specific screens and Stock Detail return URLs preserve filters, ordering and dates. Saved screens and monitoring remain deferred. See `plans/active/screener-experience-refinement.md`.
+
+### Watchlist experience — implemented, awaiting review
+
+Personalized dated session transitions, interactive categories, one selected-list table, URL sorting and Stock Detail return continuity. Reuses Market Brief definitions, bounded unique-symbol retrieval and existing owner-scoped mutations. Recent-close previews provide dated evidence without a historical anomaly scan. Saving refreshes membership feedback, disables duplicate saves and preserves a safe sign-in return. Copy/move operations, historical membership, alerts and portfolio features remain deferred. See `plans/active/watchlist-experience-refinement.md`.
