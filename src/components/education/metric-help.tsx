@@ -6,9 +6,9 @@ export function ConceptDetails({ id }: { id: ConceptId }) {
   const concept: Concept = concepts[id];
   return <div className="space-y-2 leading-6">
     <p>{concept.short} {concept.plain}</p>
-    <p><strong>How to read it:</strong> {concept.interpretation}</p>
-    <p><strong>Why it matters here:</strong> {concept.purpose}</p>
-    <p><strong>Keep in mind:</strong> {concept.caveat}</p>
+    <p><strong>Interpretation:</strong> {concept.interpretation}</p>
+    <p><strong>Use:</strong> {concept.purpose}</p>
+    <p><strong>Limitations:</strong> {concept.caveat}</p>
     {concept.formula && <details className="pt-1"><summary className="cursor-pointer text-teal-800">How it is calculated</summary><p className="mt-2 break-words">{concept.formula}</p></details>}
     {concept.ranges && <p>{concept.ranges}</p>}
   </div>;

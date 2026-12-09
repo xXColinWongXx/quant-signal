@@ -13,12 +13,12 @@ export function BaselineLab({ compact=false }: { compact?:boolean }) {
  const [move,setMove]=useState(2); const [volume,setVolume]=useState(120);
  const ratio=demoRelativeVolume(volume);
  return <section className={`baseline-lab ${compact?'lab-compact':''}`} aria-label="Interactive historical baseline example">
-  <header><h2>Same observation. Different context.</h2><span>Synthetic teaching data</span></header>
+  <header><h2>Compare historical baselines</h2><span>Synthetic teaching data</span></header>
   <div className="lab-tabs" aria-label="Example concept"><button aria-pressed={mode==='return'} onClick={()=>setMode('return')}>Price movement</button><button aria-pressed={mode==='volume'} onClick={()=>setMode('volume')}>Trading volume</button></div>
   {mode==='return' ? <>
    <div className="lab-observation"><label htmlFor={id+'-return'}>Change the daily return</label><output htmlFor={id+'-return'}>{move>0?'+':''}{move.toFixed(1)}%</output></div>
    <input id={id+'-return'} type="range" min="-4" max="4" step="0.1" value={move} onChange={event=>setMove(Number(event.target.value))}/>
-   <div className="lab-comparison">{[{name:'A quieter history',history:quiet},{name:'A more variable history',history:variable}].map(({name,history})=><div key={name}>
+   <div className="lab-comparison">{[{name:'Lower variability',history:quiet},{name:'Higher variability',history:variable}].map(({name,history})=><div key={name}>
     <h3>{name}</h3><svg viewBox="0 0 400 100" role="img" aria-label={`${name}: current return ${move} percent, return z-score ${zScore(move,history).value?.toFixed(2)}`}>
      <line x1="20" x2="380" y1="70" y2="70" className="lab-axis"/>
      {history.map((v,i)=><circle key={i} cx={200+v*42} cy={66-Math.floor(i/2)*1.7} r="1.8" className="lab-prior"/>)}
