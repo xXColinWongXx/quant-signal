@@ -36,10 +36,10 @@ function values(metrics: MetricSnapshot, anomalies: AnomalySnapshot): Record<Bri
   };
 }
 /** Current snapshots are reused. Only the preceding state is calculated here. */
-export function compareSessions(rows: readonly ActivityRow[], histories: ReadonlyMap<string, readonly PricePoint[]>): DailyBrief {
-  const session = universeBreadth(rows).session;
+export function compareSessions(rows: readonly ActivityRow[], histories: ReadonlyMap<string, readonly PricePoint[]>, context?: { session: string | null; previousSession: string | null }): DailyBrief {
+  const session = context ? context.session : universeBreadth(rows).session;
   const dates = rows.filter(row => !row.failed).flatMap(row => (histories.get(row.symbol) ?? []).map(point => point.date));
-  const previousSession = session ? dates.filter(date => date < session).sort().at(-1) ?? null : null;
+  const previousSession = context ? context.previousSession : session ? dates.filter(date => date < session).sort().at(-1) ?? null : null;
   const changes: DailyBrief["changes"] = { relativeVolume: [], returnZScore: [], volatilityPercentile: [], return20d: [] };
   const entries = rows.map((row): BriefEntry => {
     const history = histories.get(row.symbol) ?? [];

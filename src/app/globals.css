@@ -1070,3 +1070,46 @@ meter::-moz-meter-bar { background:var(--ink); }
  .threshold-context svg text { font-size: 26px; }
  .threshold-slider { flex-wrap: wrap; }
 }
+
+/* Personalized monitoring keeps the archive's rules and typographic controls. */
+.watch-session-brief { margin: 2rem 0; max-width: 100%; }
+.watch-session-brief > p { margin: .5rem 0; color: var(--silver); }
+.watch-session-brief nav { display: flex; flex-wrap: wrap; border-block: 1px solid var(--rule-dark); margin: 1.5rem 0; }
+.watch-session-brief nav button { flex: 1 1 140px; text-align: left; padding: 1rem .8rem; border-bottom: 3px solid transparent; min-height: 44px; }
+.watch-session-brief nav button[aria-pressed="true"] { border-bottom-color: var(--paper); }
+.watch-session-brief nav strong { display: block; font-size: 2.2rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.watch-session-brief nav span { font-size: .85rem; }
+.watch-session-brief details { max-width: 780px; font-size: .85rem; line-height: 1.7; }
+.watch-session-brief summary, .watch-manage-lists > summary { cursor: pointer; padding-block: .75rem; }
+.watch-list-selector { display: grid; gap: .5rem; min-width: 0; }
+.watch-list-selector select { max-width: 100%; min-height: 44px; }
+.watch-results-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; margin-bottom: 1.5rem; }
+.watch-results-heading h2 { font-size: clamp(1.6rem,3vw,2.4rem); }
+.watch-results-heading p, .watch-preview-note { font-size: .85rem; line-height: 1.6; margin-block: .75rem; }
+.watch-change { min-width: 230px; max-width: 290px; font-size: .8rem; }
+.watch-change details { margin-block: .5rem; }
+.watch-change summary { cursor: pointer; min-height: 32px; }
+.watch-change p { margin-block: .5rem; line-height: 1.5; }
+.watch-recent svg { width: 120px; height: 40px; fill: currentColor; stroke: currentColor; stroke-width: 1.3; }
+.watch-recent svg text { stroke: none; font-size: 12px; }
+.watch-recent ul { max-height: 180px; overflow-y: auto; }
+.watch-recent a { display: inline-block; min-height: 28px; text-decoration: underline; }
+.watch-manage-lists { margin-top: 2rem; border-top: 1px solid var(--rule-light); }
+.watchlist-sheet .data-table td:nth-child(n+2):nth-child(-n+6) { text-align: right; font-variant-numeric: tabular-nums; }
+.watch-memberships { font-size: .85rem; line-height: 1.6; }
+@media (max-width: 600px) {
+  .watch-results-heading { flex-direction: column; }
+  .watch-session-brief nav button { flex-basis: 45%; }
+  .watch-list-selector { width: 100%; }
+}
+.watchlist-sheet > section, .watchlist-sheet .table-surface { min-width: 0; }
+.watchlist-sheet .data-table td.watch-change { white-space: normal; text-align: left; vertical-align: top; width: 260px; }
+.watchlist-sheet .data-table td:last-child { white-space: normal; text-align: left; min-width: 130px; max-width: 230px; }
+.watchlist-sheet .data-table td { vertical-align: top; }
+.watch-session-brief nav { border-color: var(--gray); }
+.watch-manage-lists { border-color: var(--silver); }
+.watchlist-opening .watch-list-selector select { color: var(--paper); border-color: var(--gray); }
+.watchlist-opening .watch-list-selector option { color: var(--ink); background: var(--paper); }
+.workspace-main .watchlist-opening .watch-list-selector select.archive-input { color: var(--paper); -webkit-text-fill-color: var(--paper); color-scheme: dark; }
+.watchlist-opening .watch-list-selector select:focus-visible, .watch-session-brief button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.watchlist-sheet .data-table tbody th { vertical-align: top; }

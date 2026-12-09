@@ -279,3 +279,14 @@ test('a matched event opened from Screener keeps both the research and the Scree
  const forged=html(await StockPage({params:Promise.resolve({symbol:'AAPL'}),searchParams:Promise.resolve({date,research,screen:'https://evil.example'})}));
  assert.doesNotMatch(forged,/Back to Screener results|evil\.example/);assert.match(forged,/Back to historical research/);
 });
+
+test('a matched event opened from Watchlists keeps research and Watchlist returns; forged watch state is dropped',async()=>{
+ const catalog=await loadSessionCatalog(),prices=await getStockPrices('AAPL'),date=catalog.supported.filter(date=>prices.history.some(p=>p.date===date)).at(-2),origin=catalog.supported.at(-1);
+ const research=new URLSearchParams({date:origin,condition:'relativeVolume',horizon:'20',order:'lowest'}).toString(),watch='activity=new&sort=return1d&direction=desc';
+ const output=html(await StockPage({params:Promise.resolve({symbol:'AAPL'}),searchParams:Promise.resolve({date,research,watch})}));
+ assert.match(output,/Back to historical research/);assert.match(output,/Back to Watchlists/);assert.doesNotMatch(output,/Back to Screener results/);
+ assert.ok(output.includes('href="/watchlist?activity=new&amp;sort=return1d&amp;direction=desc#watchlist-results"'));
+ const back=output.match(/href="(\/stocks\/AAPL\?[^"]*#historical-context)"/)?.[1]?.replaceAll('&amp;','&');assert.ok(back);assert.equal(new URL(back,'https://example.test').searchParams.get('watch'),watch);
+ const forged=html(await StockPage({params:Promise.resolve({symbol:'AAPL'}),searchParams:Promise.resolve({date,research,watch:'https://evil.example'})}));
+ assert.doesNotMatch(forged,/Back to Watchlists|evil\.example/);assert.match(forged,/Back to historical research/);
+});

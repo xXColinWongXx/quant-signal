@@ -139,3 +139,7 @@ Generic SaaS feature grids, rounded cards and badges, gradients, glows, glass, 3
 ### Screener threshold exploration
 
 Retain the population Census and use one shared contextual dot plot inside the condition editor. Neutral filled/hollow marks distinguish all-condition qualification without treating higher volatility or volume as better. A dashed threshold and precise input accompany the supplementary slider. Label draft versus applied counts explicitly, retain actual values in an accessible table, and keep independent coverage evidence behind a disclosure.
+
+### Watchlist monitoring
+
+Keep the archive opening and saved-security roster. Dated security-transition counts are typographic filter buttons with a visible selected rule. Use one contained table for the selected list, with precise metrics and expandable comparison evidence. Compact, neutral recent-close lines use the shared 20-session window, explicit gaps and independent scales. Management remains in secondary disclosures; dark-stage selectors and keyboard focus must retain paper-colored contrast.
