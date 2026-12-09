@@ -123,7 +123,7 @@ export default async function StockPage({ params, searchParams }: Props) {
         </div>
         <div className="stock-status">
           <p data-flagged={flagged}>{flagged ? <>◆ {anomalies.reasons.map(reason => reason.label).join(" / ")}</> : anomalies.status === "not_flagged" ? `No configured condition met in ${historicalDate ? "this" : "the latest"} session` : anomalies.status === "incomplete" ? "No configured condition met · some checks unavailable" : "Activity assessment unavailable"}</p>
-          <a href="#activity-evidence-title">Read the evidence <span aria-hidden="true">↓</span></a>
+          <a href="#activity-evidence-title">View anomaly checks <span aria-hidden="true">↓</span></a>
         </div>
         <StockVolumeStudy history={data.history} relativeVolume={metrics.relativeVolume.value} />
       </section>
@@ -145,7 +145,7 @@ export default async function StockPage({ params, searchParams }: Props) {
       </div>
 
     <HistoricalContext key={`${stock.symbol}:${metrics.asOf}`} report={reports[0]} reports={reports} pointInTime={!!historicalDate} symbol={stock.symbol} initial={researchSelection(researchQuery)} market={marketContext} marketDate={marketReturnDate} screen={screenContext} watch={watchContext} supported={catalog ? new Set(catalog.supported) : undefined} />
-    <nav className="reference-links" aria-label="Analysis reference"><Link href="/learn#reading">Read the evidence</Link><Link href="/learn/glossary">Metric definitions</Link></nav>
+    <nav className="reference-links" aria-label="Analysis reference"><Link href="/learn#reading">How to read these metrics</Link><Link href="/learn/glossary">Metric definitions</Link></nav>
       <details className="stock-diagnostics">
         <summary>Activity calculation and rule details</summary>
         <div className="mt-4"><StockAnomalies snapshot={anomalies} /></div>
