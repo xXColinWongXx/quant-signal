@@ -36,5 +36,5 @@ test('equal priority resolves by symbol and quiet highlights omit changes hidden
  const quiet={...base,entries:[entry('A','normal')],changes:{...base.changes,relativeVolume:[{symbol:'A',before:1,after:1.00001}]}};
  assert.deepEqual(prioritizeBrief(quiet),[]);
  const html=renderToStaticMarkup(createElement(DailyMarketBrief,{brief:quiet}));
- assert.match(html,/No new anomalies/);assert.match(html,/No comparable changes to highlight/);
+ assert.match(html,/No new anomalies/);assert.match(html,/No comparable session changes/);
 });

@@ -36,13 +36,15 @@ test('baseline lab teaches with labelled synthetic data and the shared engine',(
 test('Session Archive landing labels illustrative data, links to real destinations and keeps the calculation consistent',async()=>{
  const {SessionArchive}=await import('../src/components/landing/session-archive/session-archive.tsx');
  const html=renderToStaticMarkup(createElement(SessionArchive));
- assert.match(html,/Synthetic visual study/);assert.match(html,/Not live market data/);assert.match(html,/Synthetic teaching example/);assert.match(html,/Synthetic names &amp; values/);
+ assert.match(html,/Illustrative data · not live/);assert.match(html,/Synthetic teaching example/);assert.match(html,/Synthetic names &amp; values/);
  for (const href of ['/market','/screener','/watchlist','/learn','/learn/glossary#relativeVolume','/learn#limits']) assert.match(html,new RegExp(`href="${href}"`));
  assert.match(html,/120 ÷ 50 = 2.40×/);assert.match(html,/type="range"[^>]*min="40"[^>]*max="120"/);
  assert.match(html,/role="tablist"/);assert.equal((html.match(/role="tab"/g)||[]).length,4);
+ assert.match(html,/<h1[^>]*id="archive-title"[^>]*><span>Market activity\.<\/span><span>In perspective\.<\/span><\/h1>/);
+ assert.doesNotMatch(html,/Keep the distinction|From observation to investigation|Synthetic visual study/);
  assert.match(html,/Pause motion/);assert.match(html,/Data is delayed or end-of-day/);
  assert.doesNotMatch(html,/<canvas|<em>|NaN|Infinity|institutional|guarantee/i);
- assert.match(html,/Measure the activity\. <\/span>/,'masked lines keep a word boundary for assistive technology');
+ assert.match(html,/How the baseline <\/span>/,'masked lines keep a word boundary for assistive technology');
 });
 
 test('filter categories retain inactive inputs in the form and expose tab relationships',async()=>{
