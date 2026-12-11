@@ -45,7 +45,7 @@ export function DailyMarketBrief({ brief, rows = [], compact=false, session, lat
     </div>
     {rows.length>0 && (session ? <HistoricalCoverage rows={rows} session={brief.session} latest={latest ?? null} /> : <FreshnessSummary rows={rows} compact contextSession={brief.session} />)}
     {rows.length===0 && brief.stale > 0 && <p className="text-sm text-amber-900">Freshness needs attention for {brief.stale} tracked stocks. This compares the displayed stored dates, not today’s market.</p>}
-    {brief.previousSession && counts.new === 0 && <p className="text-sm text-slate-600">No new anomalies among fully comparable stocks.{counts.unavailable > 0 ? " Incomplete comparisons remain unknown." : ""} Current-session leaders remain below.</p>}
+    {brief.previousSession && counts.new === 0 && <p className="text-sm text-slate-600">No new anomalies among fully comparable stocks.{counts.unavailable > 0 ? " Incomplete comparisons remain unknown." : ""}</p>}
     <BriefFocus session={session} brief={brief} rows={rows} compact={compact} />
     <details className="brief-all"><summary>All session changes</summary>
       <details className="brief-method text-sm text-slate-600"><summary>Comparison method</summary>

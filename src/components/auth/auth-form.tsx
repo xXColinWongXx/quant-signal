@@ -46,9 +46,9 @@ export function AuthForm({ mode, returnTo }: { mode: "sign-in" | "sign-up"; retu
 
   const inputClass = "archive-input auth-input min-h-11";
   return (
-    <div className="auth-workspace archive-page"><div className="auth-statement" aria-hidden="true"><span>QuantSignal / Account</span><p>{signUp ? <>Keep your<br/>research together.</> : <>Return to<br/>your research.</>}</p><span>Watchlists are saved to your account. Market, Screener and stock analysis stay open without one.</span></div><section className="auth-panel">
+    <div className="auth-workspace archive-page"><div className="auth-statement" aria-hidden="true"><span>QuantSignal / Account</span><p>{signUp ? <>Save your<br/>watchlists.</> : <>Access your<br/>watchlists.</>}</p><span>Watchlists are saved to your account. Market, Screener and stock analysis stay open without one.</span></div><section className="auth-panel">
       <h1>{signUp ? "Create your account" : "Sign in to QuantSignal"}</h1>
-      <p className="auth-lede">{signUp ? "Use your name, email, and a password to get started." : "Welcome back. Enter your email and password."}</p>
+      <p className="auth-lede">{signUp ? "Use your name, email, and a password to get started." : "Enter your email and password."}</p>
       <form onSubmit={submit} className="auth-fields" aria-busy={pending}>
         {signUp && <div><label htmlFor="auth-name">Name</label><input id="auth-name" name="name" autoComplete="name" required maxLength={100} disabled={pending} className={inputClass} /></div>}
         <div><label htmlFor="auth-email">Email</label><input id="auth-email" name="email" type="email" autoComplete="email" required maxLength={254} disabled={pending} className={inputClass} /></div>
@@ -61,6 +61,6 @@ export function AuthForm({ mode, returnTo }: { mode: "sign-in" | "sign-up"; retu
         <button disabled={pending} className="archive-button auth-submit min-h-11">{pending ? "Please wait…" : signUp ? "Create account" : "Sign in"}</button>
       </form>
       <p className="auth-switch">{signUp ? "Already have an account? " : "New to QuantSignal? "}<Link href={`${signUp ? "/sign-in" : "/sign-up"}${safeResearchReturn(returnTo) ? `?returnTo=${encodeURIComponent(returnTo!)}` : ""}`} >{signUp ? "Sign in" : "Create an account"}</Link></p>
-    </section><p className="auth-context">Your account keeps your watchlists together. <Link href="/market">Explore Market without signing in</Link>.</p></div>
+    </section><p className="auth-context"><Link href="/market">Explore Market without signing in</Link>.</p></div>
   );
 }

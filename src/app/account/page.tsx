@@ -10,10 +10,10 @@ export default async function AccountPage() {
   const { user } = await requireSession();
   return (
     <div className="auth-workspace archive-page">
-      <div className="auth-statement" aria-hidden="true"><span>QuantSignal / Account</span><p>Signed in.<br/>Research saved.</p><span>Your watchlists are kept with this account.</span></div>
+      <div className="auth-statement" aria-hidden="true"><span>QuantSignal / Account</span><p>Your saved<br/>watchlists.</p><span>Your watchlists are kept with this account.</span></div>
       <section className="account-panel">
         <h1>Your account</h1>
-        <p className="auth-lede">You’re signed in to QuantSignal.</p>
+
         <dl className="account-details">
           <div><dt>Name</dt><dd>{user.name || "Not provided"}</dd></div>
           <div><dt>Email</dt><dd>{user.email}</dd></div>

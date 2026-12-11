@@ -17,13 +17,13 @@ export default async function WatchlistPage() {
     if (!result.unauthenticated) throw new Error("Watchlists could not be loaded.");
     return <div className="watchlist-page archive-page">
       <section className="watchlist-intro-stage" aria-labelledby="watchlist-intro-heading">
-        <header className="archive-dateline"><span>Watchlists / Your research list</span><span>Signed out · Daily / EOD</span></header>
-        <h1 id="watchlist-intro-heading">Keep your research in view.</h1>
+        <header className="archive-dateline"><span>Watchlists</span><span>Signed out · Daily / EOD</span></header>
+        <h1 id="watchlist-intro-heading">Watchlists</h1>
         <div className="watchlist-intro-body">
-          <p>Watchlists bring the stocks you follow into one monitoring view: latest closes, recent returns, trading activity and the same anomaly evidence used on Market.</p>
+          <p>Save stocks and monitor their returns, volume and anomaly conditions.</p>
           <div className="watchlist-intro-actions"><Link href="/sign-in?returnTo=%2Fwatchlist" className="stage-action">Sign in to your watchlists <span aria-hidden="true">+</span></Link><Link href="/sign-up?returnTo=%2Fwatchlist" className="stage-link">Create an account</Link></div>
         </div>
-        <aside className="watchlist-intro-note"><p>Start with a stock that interests you. Use “Add to watchlist” on its analysis page to track it here. A watchlist records securities to monitor, not holdings or trades.</p><Link href="/market" className="stage-link">Find a stock on Market →</Link></aside>
+        <aside className="watchlist-intro-note"><p>Use “Add to watchlist” on a stock’s analysis page. Watchlists track securities, not holdings or trades.</p><Link href="/market" className="stage-link">Find a stock on Market →</Link></aside>
       </section>
     </div>;
   }

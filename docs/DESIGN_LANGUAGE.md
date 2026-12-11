@@ -87,7 +87,7 @@ One family: Geist, with Geist Mono only where tabular alignment truly needs it.
 - Scale contrast is the drama. Pair very large type with very small annotation and avoid an undifferentiated middle.
 - Headlines are short declarative statements, usually two lines. Do not use italic accent words, exclamation marks or marketing adjectives.
 - Important numbers are objects. Set a reading large and alone, with its unit at about half size (`2.40×`). Use tabular figures for every column of numbers.
-- Annotation is a draughtsman's margin layer. Use forms such as "Session archive / Volume / successive observations" and "Synthetic teaching example" to say what a thing is and where it comes from.
+- Annotations identify metrics, dates, units or provenance. Use concise labels such as "Relative volume" and "Synthetic teaching example"; omit decorative terminology.
 - Never go below 12px. Interactive text is at least 13px.
 
 ## 5. Composition
@@ -118,7 +118,9 @@ One family: Geist, with Geist Mono only where tabular alignment truly needs it.
 
 ## 8. Voice
 
-- Short, factual and second person where it helps: "Start with what changed." "Read the difference."
+- Every visible phrase must identify information, explain methodology or limitations, support interpretation, guide an action, communicate state or establish necessary hierarchy. Remove copy that serves none of these purposes without automatically replacing it.
+- Use concise, factual language. Avoid abstract slogans, narrative transitions, redundant subtitles and decorative eyebrow headings. Preserve useful empty space and the established composition.
+- Consolidate repeated disclosures while retaining synthetic-data labels, session dates, freshness, missing-data states, metric definitions and historical limitations.
 - Precise labels from METRICS.md (Large Price Move, High Relative Volume). Do not use "signal", "whale", "smart money", "institutional" or "bullish".
 - A ranking is not a flag. Historical outcomes are not forecasts. Say so where confusion is possible.
 

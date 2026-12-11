@@ -11,7 +11,7 @@ import { BriefComparisons } from "./brief-comparisons";
 
 export function BriefFocus({ brief, rows, compact=false, session }: { brief: DailyBrief; rows: readonly ActivityRow[]; compact?:boolean; session?: string | null }) {
   const focus = prioritizeBrief(brief, 3, rows);
-  if (!focus.length) return <p className="brief-quiet">No comparable changes to highlight. Explore current-session leaders below; missing comparisons remain unknown.</p>;
+  if (!focus.length) return <p className="brief-quiet">No comparable session changes. Missing comparisons remain unavailable.</p>;
   const stories = focus.map(item => {
     const row = rows.find(row => row.symbol === item.entry.symbol && row.metrics.asOf === brief.session);
     const z = brief.changes.returnZScore.find(change => change.symbol === item.entry.symbol);

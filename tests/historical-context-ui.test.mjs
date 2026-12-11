@@ -11,5 +11,5 @@ test('few events have caution and horizon-specific sample counts',()=>{
  // Use an empty event table fixture with one available historical row, without changing calculations.
  const h=Array.from({length:85},(_,i)=>({date:new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10),close:100+Math.sin(i),volume:1000+Math.cos(i)*20}));h[82].close=130;h[84].close=140;
  const actual=historicalContext(h,h.at(-1).date);assert.ok(actual.events.length>0 && actual.events.length<5);
- const html=renderToStaticMarkup(createElement(HistoricalContext,{report:{...report,...actual}}));assert.match(html,/limited historical context/);assert.match(html,/Positive \/ available/);assert.match(html,/not a forecast/);assert.match(html,/Inspect/);
+ const html=renderToStaticMarkup(createElement(HistoricalContext,{report:{...report,...actual}}));assert.match(html,/limited historical context/);assert.match(html,/Positive \/ available/);assert.match(html,/not forecasts/);assert.match(html,/Inspect/);
 });
