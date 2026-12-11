@@ -5,35 +5,30 @@ import { Lines } from "./lines";
 import styles from "./session-archive.module.css";
 
 const areas = [
-  { name: "Market", title: "Session changes", text: "Compare the latest stored returns and activity flags across tracked stocks.", href: "/market", caption: "Discovery / session changes / explicit rule evidence" },
-  { name: "Screener", title: "Quantitative filters", text: "Filter stocks by returns, volume, volatility and moving averages.", href: "/screener", caption: "Conditions / shared calculations / reproducible filters" },
-  { name: "Watchlists", title: "Saved securities", text: "Save stocks and monitor session changes. Requires an account.", href: "/watchlist", caption: "Saved securities / sortable metrics / ongoing observation" },
-  { name: "Learn", title: "Metric definitions", text: "Learn the formulas, lookback periods and limitations behind each metric.", href: "/learn", caption: "Concepts / calculation methods / interpretation limits" },
+  { name: "Market", title: "Session changes", text: "Compare the latest stored returns and activity flags across tracked stocks.", href: "/market" },
+  { name: "Screener", title: "Quantitative filters", text: "Filter stocks by returns, volume, volatility and moving averages.", href: "/screener" },
+  { name: "Watchlists", title: "Saved securities", text: "Save stocks and monitor session changes. Requires an account.", href: "/watchlist" },
+  { name: "Learn", title: "Metric definitions", text: "Learn the formulas, lookback periods and limitations behind each metric.", href: "/learn" },
 ];
 
 function Specimen({ selected }: { selected: number }) {
   if (selected === 0) return <div className={styles.marketSpecimen}>
-    <div className={styles.specimenLabel}><span>Relative volume</span><span>Synthetic names & values</span></div>
     <div className={styles.observationHeadline}><strong>2.40<small>×</small></strong><span>ALPHA<br/>Relative volume</span></div>
     <div className={styles.specimenTable}><div><span>Observation</span><span>Relative volume</span></div>{[["ALPHA", "2.40×"], ["BETA", "1.60×"], ["GAMMA", "0.80×"]].map(([name, value], index) => <div key={name}><span>{name}</span><i style={{width:`${[80,53,27][index]}%`}}/><b>{value}</b></div>)}</div>
     <p>A ranking compares securities. A flag checks a security against its own historical rules.</p>
   </div>;
   if (selected === 1) return <div className={styles.screenSpecimen}>
-    <div className={styles.specimenLabel}><span>Example filters</span><span>Illustrative conditions</span></div>
     <div><span>Relative volume</span><strong>≥ 2.00×</strong></div><div><span>Price / SMA20</span><strong>Above</strong></div>
     <p>Both conditions must match.<br/>A match is not a recommendation.</p>
   </div>;
   if (selected === 2) return <div className={styles.watchSpecimen}>
-    <div className={styles.specimenLabel}><span>Research list</span><span>Synthetic example</span></div>
     <h3>Watchlist</h3>
     {[["ALPHA", "2.40×"], ["BETA", "1.60×"], ["GAMMA", "0.80×"]].map(([name, value], index) => <div className={styles.watchRow} key={name}><span>{name}</span><svg viewBox="0 0 210 50" aria-hidden="true"><path d={Array.from({length:22},(_,i)=>`${i?'L':'M'}${i*10} ${35-((i*13+index*7)%27)}`).join(' ')} stroke="currentColor" fill="none"/></svg><span>{value}</span></div>)}
     <p>Relative volume beside illustrative price traces.<br/>Traces use independent scales.</p>
   </div>;
   return <div className={styles.learnSpecimen}>
-    <div className={styles.specimenLabel}><span>Relative volume</span><span>Method note</span></div>
     <div className={styles.fraction}><div><strong>120M</strong><span>50M</span></div><b>= 2.40×</b></div>
     <p>Observed volume ÷ prior 20-session mean.<br/>The observation is excluded from its own baseline.</p>
-    <span className={styles.specimenFoot}>Missing history remains unknown. Never zero.</span>
   </div>;
 }
 
