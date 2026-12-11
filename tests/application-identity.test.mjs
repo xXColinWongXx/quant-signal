@@ -33,17 +33,22 @@ test('evidence ordering ignores stale-session rows and breaks equal deviations b
 test('baseline lab teaches with labelled synthetic data and the shared engine',()=>{
  const lab=renderToStaticMarkup(createElement(BaselineLab));assert.match(lab,/type="range"/);assert.match(lab,/3.97σ/);assert.match(lab,/0.99σ/);assert.match(lab,/learn\/glossary#returnZScore/);assert.match(lab,/Synthetic teaching data/);assert.doesNotMatch(lab,/#[0-9a-f]{6}/i,'lab colours come from the design tokens');
 });
-test('Session Archive landing labels illustrative data, links to real destinations and keeps the calculation consistent',async()=>{
+test('Session Archive landing omits floating captions, links to real destinations and keeps the calculation consistent',async()=>{
  const {SessionArchive}=await import('../src/components/landing/session-archive/session-archive.tsx');
  const html=renderToStaticMarkup(createElement(SessionArchive));
- assert.match(html,/Illustrative data · not live/);assert.match(html,/Synthetic teaching example/);assert.match(html,/Synthetic names &amp; values/);
+ assert.doesNotMatch(html,/Illustrative data · not live|Synthetic teaching example|Synthetic names &amp; values|Quantitative market activity monitor|Synthetic volume study/);
  for (const href of ['/market','/screener','/watchlist','/learn','/learn/glossary#relativeVolume','/learn#limits']) assert.match(html,new RegExp(`href="${href}"`));
  assert.match(html,/120 ÷ 50 = 2.40×/);assert.match(html,/type="range"[^>]*min="40"[^>]*max="120"/);
  assert.match(html,/role="tablist"/);assert.equal((html.match(/role="tab"/g)||[]).length,4);
  assert.match(html,/<h1[^>]*id="archive-title"[^>]*><span>Market activity\.<\/span><span>In perspective\.<\/span><\/h1>/);
  assert.doesNotMatch(html,/Keep the distinction|From observation to investigation|Synthetic visual study/);
  assert.match(html,/Pause motion/);assert.match(html,/Data is delayed or end-of-day/);
- assert.doesNotMatch(html,/<canvas|<em>|NaN|Infinity|institutional|guarantee/i);
+ // The explicitly requested GPU artwork is decorative and confined to the hero.
+ const heroStart=html.indexOf('<section class="hero"');
+ const heroEnd=html.indexOf('</section>',heroStart)+10;
+ assert.equal((html.slice(heroStart,heroEnd).match(/<canvas/g)||[]).length,1);
+ assert.doesNotMatch(html.slice(0,heroStart)+html.slice(heroEnd),/<canvas/i);
+ assert.doesNotMatch(html,/<em>|NaN|Infinity|institutional|guarantee/i);
  assert.match(html,/How the baseline <\/span>/,'masked lines keep a word boundary for assistive technology');
 });
 
